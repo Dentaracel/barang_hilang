@@ -7,21 +7,23 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <header class="navbar">
-        <div class="container">
+    <div class="container">
+        <header class="navbar glass">
             <span class="logo">BARANG HILANG</span>
+
             <nav class="menu">
-                <a href="/">Beranda</a>
+                <a href="/" class="{{ request()->is('/') ? 'active' : '' }}">Beranda</a>
                 <a href="#">Hilang</a>
                 <a href="#">Ditemukan</a>
                 <a href="#">Lapor</a>
             </nav>
-            <div class="avatar">👤</div>
-        </div>
-    </header>
 
-    <main class="container">
-        @yield('content')
-    </main>
+            <div class="avatar">👤</div>
+        </header>
+
+        <main>
+            @yield('content')
+        </main>
+    </div>
 </body>
 </html>
