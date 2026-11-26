@@ -18,7 +18,11 @@
                 <a href="#">Lapor</a>
             </nav>
 
-            <div class="avatar">👤</div>
+            @auth
+                <a href="{{ route('profil') }}" class="avatar {{ request()->is('profil') ? 'active' : '' }}" title="{{ auth()->user()->name }}">👤</a>
+            @else
+                <a href="{{ route('login') }}" class="avatar" title="Masuk">👤</a>
+            @endauth
         </header>
 
         <main>
