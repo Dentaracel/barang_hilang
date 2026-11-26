@@ -1,11 +1,36 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', fn () => view('welcome'))->name('home');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+
+    Route::get('/otp', [AuthController::class, 'showOtp'])->name('otp.form');
+    Route::post('/otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('otp.verify');
+    Route::post('/otp/kirim-ulang', [AuthController::class, 'resendOtp'])->middleware('throttle:3,1')->name('otp.resend');
+
+    Route::get('/auth/google', [AuthController::class, 'googleRedirect'])->name('google.redirect');
+    Route::get('/auth/google/callback', [AuthController::class, 'googleCallback']);
 });
 
-Route::get('/halo', function () {
-    return 'Halo Laravel!';
+Route::middleware('auth')->group(function () {
+    Route::get('/lengkapi-akun', [AuthController::class, 'showLengkapi'])->name('lengkapi');
+    Route::post('/lengkapi-akun', [AuthController::class, 'lengkapi']);
+
+    Route::get('/profil', function () {
+            if (! auth()->user()->username || ! auth()->user()->password || ! auth()->user()->no_hp) {
+                return redirect()->route('lengkapi');
+            }
+        return view('profil');
+    })->name('profil');
+
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/', fn () => view('admin.dashboard'))->name('admin.dashboard');
 });
