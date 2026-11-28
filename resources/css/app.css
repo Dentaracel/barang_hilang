@@ -144,3 +144,128 @@ body {
     inset 0 1px 0 hsl(0 0% 100% / 0.3),
     0 8px 24px rgb(0 0 0 / 0.2);
 }
+
+/* ===== Animasi Auth ===== */
+
+/* Latar bergerak pelan */
+body {
+  background-size: 140% 140%, 140% 140%, 140% 140%, 100% 100%;
+  animation: bg-drift 24s ease-in-out infinite alternate;
+}
+@keyframes bg-drift {
+  0%   { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0; }
+  100% { background-position: 20% 15%, 80% 20%, 40% 85%, 0 0; }
+}
+
+/* Kartu masuk */
+.auth-box {
+  animation: card-in .7s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(24px) scale(.97); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+/* Isi kartu muncul berurutan */
+.auth-box > * {
+  animation: item-in .6s cubic-bezier(.2, .8, .2, 1) both;
+}
+.auth-box > *:nth-child(1) { animation-delay: .10s; }
+.auth-box > *:nth-child(2) { animation-delay: .17s; }
+.auth-box > *:nth-child(3) { animation-delay: .24s; }
+.auth-box > *:nth-child(4) { animation-delay: .31s; }
+.auth-box > *:nth-child(5) { animation-delay: .38s; }
+.auth-box > *:nth-child(n+6) { animation-delay: .45s; }
+@keyframes item-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Field di dalam form juga berurutan */
+.auth-box form .field {
+  animation: item-in .55s cubic-bezier(.2, .8, .2, 1) both;
+}
+.auth-box form .field:nth-of-type(1) { animation-delay: .2s; }
+.auth-box form .field:nth-of-type(2) { animation-delay: .28s; }
+.auth-box form .field:nth-of-type(3) { animation-delay: .36s; }
+.auth-box form .field:nth-of-type(4) { animation-delay: .44s; }
+
+/* Input: fokus bercahaya */
+.input {
+  transition: border-color .25s, background .25s, box-shadow .25s, transform .25s;
+}
+.input:focus {
+  background: hsl(0 0% 100% / .13);
+  border-color: hsl(0 0% 100% / .55);
+  box-shadow: 0 0 0 4px hsl(220 100% 75% / .18);
+  transform: translateY(-1px);
+}
+
+/* Tombol: hover, tekan, kilau */
+.btn, .btn-google {
+  position: relative;
+  overflow: hidden;
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), background .25s, box-shadow .25s;
+}
+.btn:hover, .btn-google:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgb(0 0 0 / .28);
+}
+.btn:active, .btn-google:active { transform: translateY(0) scale(.98); }
+.btn::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, hsl(0 0% 100% / .35) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.btn:hover::after { transform: translateX(120%); transition: transform .7s ease; }
+
+/* Tombol sedang memproses */
+.btn.loading { pointer-events: none; opacity: .85; }
+.btn.loading::before {
+  content: "";
+  display: inline-block;
+  width: 14px; height: 14px; margin-right: .5rem;
+  border: 2px solid hsl(0 0% 100% / .4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Pesan error bergetar, sukses muncul halus */
+.error { animation: shake .45s cubic-bezier(.36, .07, .19, .97) both, item-in .3s both; }
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(3px); }
+  30%, 50%, 70% { transform: translateX(-5px); }
+  40%, 60% { transform: translateX(5px); }
+}
+
+/* Tautan */
+.auth-box a { transition: opacity .2s; }
+.auth-box a:not(.btn):not(.btn-google) {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: hsl(0 0% 100% / .35);
+}
+.auth-box a:not(.btn):not(.btn-google):hover { text-decoration-color: #fff; }
+
+/* Transisi keluar saat pindah halaman */
+body.leaving .auth-box {
+  opacity: 0;
+  transform: translateY(-12px) scale(.98);
+  filter: blur(4px);
+  transition: all .3s ease;
+}
+
+/* Hormati pengguna yang mematikan animasi */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+  }
+}
