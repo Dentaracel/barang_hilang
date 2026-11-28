@@ -28,8 +28,13 @@ Route::middleware('auth')->group(function () {
         return view('profil');
     })->name('profil');
 
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-});
+    Route::get('/riwayat-login', function () {
+        $riwayat = auth()->user()->loginHistories()->latest()->paginate(15);
+        return view('riwayat-login', compact('riwayat'));
+    })->name('riwayat.login');
+
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/', fn () => view('admin.dashboard'))->name('admin.dashboard');
