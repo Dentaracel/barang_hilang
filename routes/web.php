@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ProfileController;
 
 Route::get('/', fn () => view('welcome'))->name('home');
 
@@ -36,6 +37,10 @@ Route::middleware('auth')->group(function () {
             }
         return view('profil');
     })->name('profil');
+
+    Route::get('/profil/edit', [ProfileController::class, 'edit'])->name('profil.edit');
+    Route::post('/profil/edit', [ProfileController::class, 'update'])->name('profil.update');
+    Route::post('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
 
     Route::get('/riwayat-login', function () {
         $riwayat = auth()->user()->loginHistories()->latest()->paginate(15);
