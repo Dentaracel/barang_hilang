@@ -36,4 +36,8 @@ class User extends Authenticatable
     {
         return $this->role === 'admin';
     }
+        public function searchHistories()
+    {
+        return $this->hasMany(SearchHistory::class);
+    }
 }

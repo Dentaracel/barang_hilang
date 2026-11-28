@@ -1,3 +1,13 @@
+@php
+    $parents = [
+        'profil.edit'   => 'profil',
+        'profil'        => 'home',
+        'profil.publik' => 'pencarian',
+        'pencarian'     => 'home',
+    ];
+    $current = request()->route()?->getName();
+    $backRoute = $parents[$current] ?? 'home';
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -5,10 +15,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Barang Hilang')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>html { overflow-y: scroll; } body { overflow-x: clip; }</style>
+    <style>
+        html { overflow-y: scroll; }
+        body { overflow-x: clip; }
+
+        .back-wrap {
+            position: fixed;
+            top: calc(1rem + env(safe-area-inset-top));
+            left: 1rem;
+            z-index: 90;
+        }
+        .back-btn {
+            display: inline-flex; align-items: center; gap: .35rem;
+            padding: .5rem 1rem .5rem .7rem; border-radius: 999px;
+            color: #fff; text-decoration: none; font-weight: 500; font-size: .9rem;
+            background: hsl(0 0% 100% / .08);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border: 1px solid hsl(0 0% 100% / .18);
+            box-shadow: inset 0 1px 0 hsl(0 0% 100% / .2);
+            transition: background .25s, transform .25s;
+        }
+        .back-btn svg { width: 18px; height: 18px; }
+        .back-btn:hover { background: hsl(0 0% 100% / .18); transform: translateX(-2px); }
+        .page-main { padding-top: 4rem; }
+    </style>
 </head>
 <body>
     <main class="container page-main">
+        @unless ($current === 'home')
+            <div class="back-wrap">
+                <a href="{{ route($backRoute) }}" class="back-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    Kembali
+                </a>
+            </div>
+        @endunless
+
         @yield('content')
     </main>
 
@@ -21,7 +63,7 @@
         </a>
 
         {{-- Pencarian --}}
-        <a href="#" class="nav-item {{ request()->is('pencarian*') ? 'active' : '' }}" title="Pencarian">
+        <a href="{{ route('pencarian') }}" class="nav-item {{ request()->is('pencarian*') ? 'active' : '' }}" title="Pencarian">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         </a>
 

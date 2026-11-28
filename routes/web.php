@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SearchController;
 
 Route::get('/', fn () => view('welcome'))->name('home');
 
@@ -30,6 +31,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/lengkapi-akun', [AuthController::class, 'showLengkapi'])->name('lengkapi');
     Route::post('/lengkapi-akun', [AuthController::class, 'lengkapi']);
+
+    Route::get('/pencarian', [SearchController::class, 'index'])->name('pencarian');
+    Route::delete('/pencarian/riwayat/{history}', [SearchController::class, 'destroy'])->name('pencarian.riwayat.hapus');
+    Route::delete('/pencarian/riwayat', [SearchController::class, 'clear'])->name('pencarian.riwayat.bersih');
+    Route::get('/u/{username}', [SearchController::class, 'show'])->name('profil.publik');
 
     Route::get('/profil', function () {
             if (! auth()->user()->username || ! auth()->user()->password || ! auth()->user()->no_hp) {
