@@ -24,3 +24,27 @@ window.addEventListener('pageshow', () => {
   document.body.classList.remove('leaving');
   document.querySelectorAll('.btn.loading').forEach((b) => b.classList.remove('loading'));
 });
+
+(function () {
+  const nav = document.getElementById('bottomNav');
+  const ind = document.getElementById('navIndicator');
+  if (!nav || !ind) return;
+
+  function moveTo(item) {
+    if (!item) { ind.classList.remove('show'); return; }
+    const n = nav.getBoundingClientRect();
+    const r = item.getBoundingClientRect();
+    ind.style.transform = `translateX(${r.left - n.left + r.width / 2 - ind.offsetWidth / 2}px)`;
+    ind.classList.add('show');
+  }
+
+  const active = () => nav.querySelector('.nav-item.active');
+
+  moveTo(active());
+  window.addEventListener('resize', () => moveTo(active()));
+
+  nav.querySelectorAll('.nav-item').forEach((item) => {
+    item.addEventListener('mouseenter', () => moveTo(item));
+  });
+  nav.addEventListener('mouseleave', () => moveTo(active()));
+})();
