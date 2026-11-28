@@ -35,7 +35,7 @@ Route::middleware('auth')->group(function () {
             if (! auth()->user()->username || ! auth()->user()->password || ! auth()->user()->no_hp) {
                 return redirect()->route('lengkapi');
             }
-        return view('profil');
+        return view('profil.index');
     })->name('profil');
 
     Route::get('/profil/edit', [ProfileController::class, 'edit'])->name('profil.edit');

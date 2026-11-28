@@ -11,7 +11,7 @@ class ProfileController extends Controller
 {
     public function edit()
     {
-        return view('profil-edit');
+        return view('profil.edit');
     }
 
     public function update(Request $request)
