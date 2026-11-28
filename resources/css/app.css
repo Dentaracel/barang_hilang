@@ -74,12 +74,16 @@ body {
 
 .bottom-nav {
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
+  margin-inline: auto;          /* selalu di tengah */
+  width: max-content;           /* lebar mengikuti isi */
+  max-width: calc(100vw - 1.5rem);
   bottom: calc(1.25rem + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
   z-index: 100;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: .25rem;
   padding: .6rem .9rem;
   border-radius: 999px;
@@ -88,6 +92,7 @@ body {
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid hsl(0 0% 100% / .18);
   box-shadow: 0 12px 32px rgb(0 0 0 / .35), inset 0 1px 0 hsl(0 0% 100% / .2);
+  html { scrollbar-gutter: stable; }
 }
 
 .nav-item {
