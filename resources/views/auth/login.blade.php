@@ -4,6 +4,8 @@
 <div class="auth-box glass">
     <h1>Masuk</h1>
 
+    @if (session('status')) <p style="color:#9ff0b5;">{{ session('status') }}</p> @endif
+
     <form method="POST" action="{{ url('/login') }}">
         @csrf
         <div class="field">
@@ -15,6 +17,9 @@
             <label>Password</label>
             <input class="input" type="password" name="password" required>
         </div>
+        <p style="text-align:right; margin:-.25rem 0 1rem; font-size:.85rem;">
+            <a href="{{ route('reset.email') }}">Lupa sandi?</a>
+        </p>
         <button class="btn" type="submit">Masuk</button>
     </form>
 
