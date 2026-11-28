@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Barang Hilang')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>html { overflow-y: scroll; } body { overflow-x: clip; }</style>
 </head>
 <body>
     <main class="container page-main">
