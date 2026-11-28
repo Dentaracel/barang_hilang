@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PasswordResetController;
 
 Route::get('/', fn () => view('welcome'))->name('home');
 
@@ -15,6 +16,14 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/auth/google', [AuthController::class, 'googleRedirect'])->name('google.redirect');
     Route::get('/auth/google/callback', [AuthController::class, 'googleCallback']);
+
+    Route::get('/lupa-sandi', [PasswordResetController::class, 'showEmail'])->name('reset.email');
+    Route::post('/lupa-sandi', [PasswordResetController::class, 'sendCode'])->middleware('throttle:5,1');
+    Route::get('/lupa-sandi/verifikasi', [PasswordResetController::class, 'showVerify'])->name('reset.verify.form');
+    Route::post('/lupa-sandi/verifikasi', [PasswordResetController::class, 'verifyCode'])->middleware('throttle:10,1')->name('reset.verify');
+    Route::post('/lupa-sandi/kirim-ulang', [PasswordResetController::class, 'resend'])->middleware('throttle:3,1')->name('reset.resend');
+    Route::get('/lupa-sandi/baru', [PasswordResetController::class, 'showNew'])->name('reset.new.form');
+    Route::post('/lupa-sandi/baru', [PasswordResetController::class, 'saveNew'])->name('reset.new');
 });
 
 Route::middleware('auth')->group(function () {
@@ -28,8 +37,13 @@ Route::middleware('auth')->group(function () {
         return view('profil');
     })->name('profil');
 
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-});
+    Route::get('/riwayat-login', function () {
+        $riwayat = auth()->user()->loginHistories()->latest()->paginate(15);
+        return view('riwayat-login', compact('riwayat'));
+    })->name('riwayat.login');
+
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/', fn () => view('admin.dashboard'))->name('admin.dashboard');
