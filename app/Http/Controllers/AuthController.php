@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\LoginHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -27,6 +28,7 @@ class AuthController extends Controller
         $user = User::where('email', $data['email'])->first();
 
         if (! $user || ! $user->password || ! Hash::check($data['password'], $user->password)) {
+            $this->recordLogin($request, $user, $data['email'], 'password_otp', false);
             return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
         }
 
@@ -50,6 +52,18 @@ class AuthController extends Controller
             $m->to($user->email)->subject('Kode Verifikasi Login');
         });
     }
+
+    private function recordLogin(Request $request, ?User $user, string $email, string $method, bool $success = true): void
+{
+    LoginHistory::create([
+        'user_id'    => $user?->id,
+        'email'      => $email,
+        'method'     => $method,
+        'success'    => $success,
+        'ip_address' => $request->ip(),
+        'user_agent' => substr((string) $request->userAgent(), 0, 500),
+    ]);
+}
 
     public function showOtp(Request $request)
     {
@@ -78,8 +92,9 @@ class AuthController extends Controller
         $user->update(['otp_code' => null, 'otp_expires_at' => null, 'otp_attempts' => 0]);
         $request->session()->forget('otp_user_id');
 
-        Auth::login($user);
+        Auth::login($user, true);
         $request->session()->regenerate();
+        $this->recordLogin($request, $user, $user->email, 'password_otp');
 
         return redirect()->route($user->isAdmin() ? 'admin.dashboard' : 'profil');
     }
@@ -121,8 +136,9 @@ class AuthController extends Controller
             $user->forceFill(['email_verified_at' => now()])->save();
         }
 
-        Auth::login($user);
+        Auth::login($user, true);
         $request->session()->regenerate();
+        $this->recordLogin($request, $user, $user->email, 'google');
 
         return redirect()->route('lengkapi');
     }
