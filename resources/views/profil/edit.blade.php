@@ -14,6 +14,15 @@
             <input class="input" type="file" name="avatar" accept="image/*">
             @error('avatar') <div class="error">{{ $message }}</div> @enderror
         </div>
+        @if ($u->avatar)
+            <div style="display:flex; align-items:center; gap:.75rem; margin-top:.6rem;">
+                <img src="{{ asset('storage/'.$u->avatar) }}" alt="Foto profil"
+                    style="width:56px; height:56px; border-radius:50%; object-fit:cover;">
+                <label style="display:flex; gap:.5rem; font-size:.85rem; align-items:center;">
+                    <input type="checkbox" name="hapus_avatar" value="1"> Hapus foto profil
+                </label>
+            </div>
+        @endif
         <div class="field">
             <label>Banner profil</label>
             <input class="input" type="file" name="banner" accept="image/*">

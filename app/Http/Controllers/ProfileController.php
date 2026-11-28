@@ -36,6 +36,9 @@ class ProfileController extends Controller
                     Storage::disk('public')->delete($user->$field);
                 }
                 $data[$field] = $request->file($field)->store($folder, 'public');
+            } elseif ($request->boolean('hapus_' . $field) && $user->$field) {
+                Storage::disk('public')->delete($user->$field);
+                $data[$field] = null;
             } else {
                 unset($data[$field]);
             }
