@@ -54,6 +54,7 @@
     inset 0 1px 0 hsl(0 100% 90% / .45),
     0 10px 26px hsl(0 80% 45% / .4);
 }
+.pf-logout { margin-top: 1.2rem; }
 .pf-logout:active { transform: translateY(0) scale(.98); }
 .lg-overlay { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1rem;
   background: rgb(0 0 0 / .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
@@ -106,18 +107,17 @@
   <div class="glass pf-panel active" id="t-a">Belum ada laporan kehilangan.</div>
   <div class="glass pf-panel" id="t-b">Belum ada laporan penemuan.</div>
 
-  <form method="POST" action="{{ route('logout') }}" style="margin-top:1.2rem;">
-    <button type="button" class="pf-logout" id="openLogout">Keluar</button>
+  <button type="button" class="pf-logout" id="openLogout">Keluar</button>
 
-    <form method="POST" action="{{ route('logout') }}" id="logoutForm" style="display:none;">
-      @csrf
+  <form method="POST" action="{{ route('logout') }}" id="logoutForm">
+    @csrf
   </form>
 </div>
 
 <div class="lg-overlay" id="logoutModal" aria-hidden="true">
   <div class="lg-box glass" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
     <h2 id="lgTitle">Keluar dari akun?</h2>
-    <p>Kamu perlu masuk lagi dengan email, password, dan kode OTP. Harap ingat serta simpan username dan password kamu.</p>
+    <p>Kamu perlu masuk lagi dengan email, password, dan Verifikasi Email. Harap ingat serta simpan username dan password kamu.</p>
     <div class="lg-actions">
       <button type="button" class="lg-back" id="cancelLogout">Kembali</button>
       <button type="button" class="lg-confirm" id="confirmLogout">Ya, Keluar</button>
