@@ -55,6 +55,22 @@
     0 10px 26px hsl(0 80% 45% / .4);
 }
 .pf-logout:active { transform: translateY(0) scale(.98); }
+.lg-overlay { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1rem;
+  background: rgb(0 0 0 / .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.lg-overlay.show { opacity: 1; visibility: visible; }
+.lg-box { width: 100%; max-width: 380px; padding: 1.6rem; text-align: center;
+  transform: translateY(16px) scale(.96); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.lg-overlay.show .lg-box { transform: none; }
+.lg-box h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.lg-box p { margin: 0 0 1.3rem; opacity: .75; font-size: .92rem; }
+.lg-actions { display: flex; gap: .7rem; }
+.lg-actions button { flex: 1; padding: .75rem; border-radius: 14px; color: #fff; font-weight: 600; cursor: pointer;
+  transition: transform .2s, background .25s; }
+.lg-actions button:hover { transform: translateY(-2px); }
+.lg-back { background: hsl(0 0% 100% / .1); border: 1px solid hsl(0 0% 100% / .2); }
+.lg-confirm { background: hsl(0 85% 55% / .35); border: 1px solid hsl(0 90% 70% / .45); }
+.lg-confirm:hover { background: hsl(0 85% 55% / .5); }
 </style>
 
   <div class="pf">
@@ -91,9 +107,22 @@
   <div class="glass pf-panel" id="t-b">Belum ada laporan penemuan.</div>
 
   <form method="POST" action="{{ route('logout') }}" style="margin-top:1.2rem;">
-    @csrf
-    <button class="pf-logout" type="submit">Keluar</button>
+    <button type="button" class="pf-logout" id="openLogout">Keluar</button>
+
+    <form method="POST" action="{{ route('logout') }}" id="logoutForm" style="display:none;">
+      @csrf
   </form>
+</div>
+
+<div class="lg-overlay" id="logoutModal" aria-hidden="true">
+  <div class="lg-box glass" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+    <h2 id="lgTitle">Keluar dari akun?</h2>
+    <p>Kamu perlu masuk lagi dengan email, password, dan kode OTP. Harap ingat serta simpan username dan password kamu.</p>
+    <div class="lg-actions">
+      <button type="button" class="lg-back" id="cancelLogout">Kembali</button>
+      <button type="button" class="lg-confirm" id="confirmLogout">Ya, Keluar</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -102,5 +131,14 @@
     t.classList.add('active');
     document.getElementById('t-' + t.dataset.t).classList.add('active');
   }));
+  const modal = document.getElementById('logoutModal');
+  const openM = () => { modal.classList.add('show'); modal.setAttribute('aria-hidden', 'false'); };
+  const closeM = () => { modal.classList.remove('show'); modal.setAttribute('aria-hidden', 'true'); };
+
+  document.getElementById('openLogout').addEventListener('click', openM);
+  document.getElementById('cancelLogout').addEventListener('click', closeM);
+  document.getElementById('confirmLogout').addEventListener('click', () => document.getElementById('logoutForm').submit());
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeM(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeM(); });
 </script>
 @endsection
