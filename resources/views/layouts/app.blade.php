@@ -35,8 +35,8 @@
             box-shadow: inset 0 1px 0 hsl(0 0% 100% / .2);
             transition: background .25s, transform .25s;
         }
-        .back-btn svg { width: 18px; height: 18px; }
-        .back-btn:hover { background: hsl(0 0% 100% / .18); transform: translateX(-2px); }
+        .back-btn { color: var(--text); background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: none; }
+        .back-btn:hover { background: var(--accent-soft); }
         .page-main { padding-top: 4rem; }
     </style>
 </head>

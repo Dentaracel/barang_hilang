@@ -25,12 +25,9 @@
             padding: .5rem 1rem; border-radius: 99px; color: #fff; text-decoration: none;
             font-weight: 500; opacity: .85; transition: background .25s, opacity .25s;
         }
-        .adm-menu a:hover { background: hsl(0 0% 100% / .14); opacity: 1; }
-        .adm-menu a.active { background: hsl(0 0% 100% / .22); opacity: 1; }
-        .adm-out {
-            padding: .5rem 1rem; border-radius: 99px; color: #fff; cursor: pointer; font-weight: 600;
-            background: hsl(0 85% 55% / .25); border: 1px solid hsl(0 90% 70% / .4);
-        }
+        .adm-menu a { color: var(--text); }
+        .adm-menu a:hover, .adm-menu a.active { background: var(--accent-soft); color: var(--accent); }
+        .adm-out { color: var(--danger); background: #fff; border: 1px solid var(--line); }
         .adm-out:hover { background: hsl(0 85% 55% / .4); }
         .adm-main { max-width: 1100px; margin: 0 auto; padding: 0 1rem 3rem; }
     </style>

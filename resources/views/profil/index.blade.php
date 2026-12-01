@@ -6,7 +6,7 @@
 <style>
   .pf { max-width: 1000px; margin: 0 auto; }
   .pf-cover { height: 180px; border-radius: 22px; position: relative;
-    background: linear-gradient(135deg, hsl(260 70% 50% / .5), hsl(210 80% 55% / .4)); }
+    background: linear-gradient(135deg, hsl(260 70% 50% / .5), hsl(210 80% 55% / .4)); linear-gradient(135deg, #c7d2fe, #ddd6fe) }
   .pf-head { display: flex; align-items: flex-end; gap: 1.25rem; margin: -56px 1rem 0; position: relative; flex-wrap: wrap; }
   .pf-avatar { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center;
     font-size: 2.6rem; font-weight: 700; flex: none; border: 4px solid hsl(250 30% 12%);
@@ -17,7 +17,7 @@
   .pf-info .since { opacity: .5; font-size: .85rem; }
   .pf-actions { display: flex; gap: .6rem; padding-bottom: .4rem; }
   .pf-btn { padding: .6rem 1rem; border-radius: 14px; color: #fff; text-decoration: none; cursor: pointer;
-    background: hsl(0 0% 100% / .1); border: 1px solid hsl(0 0% 100% / .18); font-weight: 500; transition: background .25s; }
+    background: var(--accent); color:#fff; border: 1px solid hsl(0 0% 100% / .18); font-weight: 500; transition: background .25s; }
   .pf-btn:hover { background: hsl(0 0% 100% / .2); }
   .pf-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; margin: 1.5rem 0 1rem; }
   .pf-stat { padding: 1rem; text-align: center; }
@@ -26,24 +26,24 @@
   .pf-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; margin: 1.2rem 0; }
   .pf-tab { padding: .8rem; border-radius: 14px; color: #fff; cursor: pointer; font-weight: 600;
     background: hsl(0 0% 100% / .06); border: 1px solid hsl(0 0% 100% / .12); }
-  .pf-tab.active { background: linear-gradient(135deg, hsl(260 90% 68%), hsl(220 90% 62%)); border-color: transparent; }
+  .pf-tab.active { var(--accent-soft); color: var(--accent); border-color: transparent; }
   .pf-panel { display: none; padding: 2rem; text-align: center; opacity: .75; }
   .pf-panel.active { display: block; }
   .pf-logout {
   width: 100%;
   padding: .8rem 1rem;
   border-radius: 14px;
-  color: #fff;
+  color: var(--text)
   font-weight: 600;
   cursor: pointer;
-  background: hsl(0 85% 55% / .22);
+  background: #fff; border: 1px solid var(--line)
   backdrop-filter: blur(8px) saturate(140%);
   -webkit-backdrop-filter: blur(8px) saturate(140%);
-  border: 1px solid hsl(0 90% 70% / .4);
+  border: 1px solid var(--line);
   box-shadow:
-    inset 0 0 8px 1px hsl(0 90% 75% / .18),
-    inset 0 1px 0 hsl(0 100% 90% / .35),
-    0 6px 18px hsl(0 80% 40% / .25);
+    inset 0 0 8px 1px var(--shadow),
+    inset 0 1px 0 var(--highlight),
+    0 6px 18px var(--drop-shadow);
   transition: background .25s, transform .25s, box-shadow .25s;
 }
 .pf-logout:hover {
