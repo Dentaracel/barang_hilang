@@ -18,7 +18,7 @@
   .pf-stat b { display: block; font-size: 1.4rem; }
   .pf-stat span { opacity: .7; font-size: .85rem; }
   .pf-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; margin: 1.2rem 0; }
-  .pf-tab { padding: .8rem; border-radius: 14px; color: #fff; cursor: pointer; font-weight: 600;
+  .pf-tab { padding: .8rem; border-radius: 14px; color: #1f0505; cursor: pointer; font-weight: 600;
     background: hsl(0 0% 100% / .06); border: 1px solid hsl(0 0% 100% / .12); }
   .pf-tab.active { background: linear-gradient(135deg, hsl(260 90% 68%), hsl(220 90% 62%)); border-color: transparent; }
   .pf-panel { display: none; padding: 1.2rem; }
@@ -80,7 +80,6 @@
     @endforelse
   </div>
 
-  <a href="{{ route('pencarian') }}" class="btn" style="display:block; text-align:center; text-decoration:none; margin-top:1.2rem;">Kembali ke pencarian</a>
 </div>
 
 <script>
