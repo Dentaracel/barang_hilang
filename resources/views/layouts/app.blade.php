@@ -1,12 +1,7 @@
 @php
-    $parents = [
-        'profil.edit'   => 'profil',
-        'profil'        => 'home',
-        'profil.publik' => 'pencarian',
-        'pencarian'     => 'home',
-    ];
     $current = request()->route()?->getName();
-    $backRoute = $parents[$current] ?? 'home';
+    $showBack = $current === 'profil.publik';
+    $backRoute = 'pencarian';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -14,6 +9,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Barang Hilang')</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         html { overflow-y: scroll; }
@@ -35,21 +33,32 @@
             box-shadow: inset 0 1px 0 hsl(0 0% 100% / .2);
             transition: background .25s, transform .25s;
         }
-        .back-btn { color: var(--text); background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: none; }
+        .back-btn { color: var(--text); background: linear-gradient(135deg, hsl(260 90% 70%), hsl(220 90% 65%)); box-shadow: var(--shadow); backdrop-filter: none; }
         .back-btn:hover { background: var(--accent-soft); }
         .page-main { padding-top: 4rem; }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+            -webkit-font-smoothing: antialiased;
+            letter-spacing: -0.005em;
+        }
+        h1, h2 {
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+        }
+        button, input, select, textarea { font-family: inherit; }
     </style>
 </head>
 <body>
     <main class="container page-main">
-        @unless ($current === 'home')
+                @if ($showBack)
             <div class="back-wrap">
                 <a href="{{ route($backRoute) }}" class="back-btn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
                     Kembali
                 </a>
             </div>
-        @endunless
+        @endif
 
         @yield('content')
     </main>

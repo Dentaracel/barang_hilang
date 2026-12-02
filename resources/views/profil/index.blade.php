@@ -11,7 +11,7 @@
   .pf-avatar { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center;
     font-size: 2.6rem; font-weight: 700; flex: none; border: 4px solid hsl(250 30% 12%);
     background: linear-gradient(135deg, hsl(260 90% 70%), hsl(220 90% 65%)); }
-  .pf-info { flex: 1; min-width: 180px; padding-bottom: .4rem; }
+  .pf-info { flex: 1; min-width: 180px; padding-bottom: 0; margin-bottom: -.2rem; padding-top: 70px; }
   .pf-info h1 { margin: 0; font-size: 1.6rem; }
   .pf-info .un { opacity: .75; }
   .pf-info .since { opacity: .5; font-size: .85rem; }
@@ -31,6 +31,16 @@
   .pf-tab.active { var(--accent-soft); color: var(--accent); border-color: transparent; }
   .pf-panel { display: none; padding: 2rem; text-align: center; opacity: .75; }
   .pf-panel.active { display: block; }
+  .pf-gear {
+  width: 42px; height: 42px; display: grid; place-items: center; flex: none;
+  border-radius: 14px; color: var(--text, #14142b); text-decoration: none;
+  background: #fff; border: 1px solid var(--line, #e8eaf3);
+  box-shadow: 0 4px 12px rgb(30 30 80 / .06);
+  transition: transform .3s, background .25s, color .25s;
+}
+.pf-gear svg { width: 22px; height: 22px; transition: transform .5s; }
+.pf-gear:hover { background: var(--accent-soft, #eceafd); color: var(--accent, #4f46e5); }
+.pf-gear:hover svg { transform: rotate(90deg); }
   .pf-logout {
   width: 100%;
   padding: .8rem 1rem;
@@ -92,7 +102,14 @@
       <div class="since">Bergabung {{ $u->created_at->locale('id')->diffForHumans() }}</div>
     </div>
     <div class="pf-actions">
-      <a href="{{ route('profil.edit') }}" class="pf-btn">Ubah avatar</a>
+      <a href="{{ route('profil.edit') }}" class="pf-btn">Edit profil</a>
+      {{-- TODO: ganti "#" dengan route pengaturan, mis. route('pengaturan') --}}
+      <a href="#" class="pf-gear" title="Pengaturan" aria-label="Pengaturan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </a>
     </div>
   </div>
 

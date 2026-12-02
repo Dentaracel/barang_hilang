@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Admin') - Barang Hilang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         html { overflow-y: scroll; }
@@ -30,6 +33,17 @@
         .adm-out { color: var(--danger); background: #fff; border: 1px solid var(--line); }
         .adm-out:hover { background: hsl(0 85% 55% / .4); }
         .adm-main { max-width: 1100px; margin: 0 auto; padding: 0 1rem 3rem; }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+            -webkit-font-smoothing: antialiased;
+            letter-spacing: -0.005em;
+        }
+        h1, h2 {
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+        }
+        button, input, select, textarea { font-family: inherit; }
     </style>
 </head>
 <body>

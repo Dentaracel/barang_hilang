@@ -9,7 +9,7 @@
   .pf-avatar { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center;
     font-size: 2.6rem; font-weight: 700; flex: none; border: 4px solid hsl(250 30% 12%);
     background: linear-gradient(135deg, hsl(260 90% 70%), hsl(220 90% 65%)); }
-  .pf-info { flex: 1; min-width: 180px; padding-bottom: .4rem; }
+  .pf-info { flex: 1; min-width: 180px; padding-bottom: 0; margin-bottom: -.2rem; padding-top: 70px; }
   .pf-info h1 { margin: 0; font-size: 1.6rem; }
   .pf-info .un { opacity: .75; }
   .pf-info .since { opacity: .5; font-size: .85rem; }
