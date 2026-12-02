@@ -104,7 +104,7 @@
     <div class="pf-actions">
       <a href="{{ route('profil.edit') }}" class="pf-btn">Edit profil</a>
       {{-- TODO: ganti "#" dengan route pengaturan, mis. route('pengaturan') --}}
-      <a href="#" class="pf-gear" title="Pengaturan" aria-label="Pengaturan">
+      <a href="{{ route('pengaturan') }}" class="pf-gear" ...>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"/>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -125,24 +125,6 @@
 
   <div class="glass pf-panel active" id="t-a">Belum ada laporan kehilangan.</div>
   <div class="glass pf-panel" id="t-b">Belum ada laporan penemuan.</div>
-
-  <button type="button" class="pf-logout" id="openLogout">Keluar</button>
-
-  <form method="POST" action="{{ route('logout') }}" id="logoutForm">
-    @csrf
-  </form>
-</div>
-
-<div class="lg-overlay" id="logoutModal" aria-hidden="true">
-  <div class="lg-box glass" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
-    <h2 id="lgTitle">Keluar dari akun?</h2>
-    <p>Kamu perlu masuk lagi dengan email, password, dan Verifikasi Email. Harap ingat serta simpan username dan password kamu.</p>
-    <div class="lg-actions">
-      <button type="button" class="lg-back" id="cancelLogout">Kembali</button>
-      <button type="button" class="lg-confirm" id="confirmLogout">Ya, Keluar</button>
-    </div>
-  </div>
-</div>
 
 <script>
   document.querySelectorAll('.pf-tab').forEach(t => t.addEventListener('click', () => {

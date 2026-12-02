@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SettingsController;
 
 Route::get('/', fn () => view('welcome'))->name('home');
 
@@ -47,6 +48,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/profil/edit', [ProfileController::class, 'edit'])->name('profil.edit');
     Route::post('/profil/edit', [ProfileController::class, 'update'])->name('profil.update');
     Route::post('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
+
+    Route::get('/pengaturan', [SettingsController::class, 'index'])->name('pengaturan');
+    Route::post('/pengaturan/info', [SettingsController::class, 'updateInfo'])->name('pengaturan.info');
+    Route::post('/pengaturan/sandi', [SettingsController::class, 'updatePassword'])->name('pengaturan.sandi');
+    Route::delete('/pengaturan/akun', [SettingsController::class, 'destroy'])->name('pengaturan.hapus');
 
     Route::get('/riwayat-login', function () {
         $riwayat = auth()->user()->loginHistories()->latest()->paginate(15);

@@ -1,7 +1,11 @@
 @php
     $current = request()->route()?->getName();
-    $showBack = $current === 'profil.publik';
-    $backRoute = 'pencarian';
+    $backMap = [
+        'profil.publik' => 'pencarian',  // profil orang lain -> pencarian
+        'pengaturan'    => 'profil',     // pengaturan -> profil sendiri
+    ];
+    $showBack = isset($backMap[$current]);
+    $backRoute = $backMap[$current] ?? 'home';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
