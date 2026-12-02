@@ -3,10 +3,12 @@
     $backMap = [
         'profil.publik' => 'pencarian',  // profil orang lain -> pencarian
         'pengaturan'    => 'profil',     // pengaturan -> profil sendiri
+        'profil.edit'   => 'profil',     // edit profil -> profil sendiri
     ];
     $showBack = isset($backMap[$current]);
     $backRoute = $backMap[$current] ?? 'home';
 @endphp
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -15,7 +17,7 @@
     <title>@yield('title', 'Barang Hilang')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         html { overflow-y: scroll; }
@@ -30,25 +32,17 @@
         .back-btn {
             display: inline-flex; align-items: center; gap: .35rem;
             padding: .5rem 1rem .5rem .7rem; border-radius: 999px;
-            color: #fff; text-decoration: none; font-weight: 500; font-size: .9rem;
-            background: hsl(0 0% 100% / .08);
-            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-            border: 1px solid hsl(0 0% 100% / .18);
-            box-shadow: inset 0 1px 0 hsl(0 0% 100% / .2);
-            transition: background .25s, transform .25s;
+            color: var(--text); text-decoration: none; font-weight: 600; font-size: .9rem;
+            background: var(--card-solid);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            transition: background .2s, border-color .2s, transform .2s;
         }
-        .back-btn { color: var(--text); background: linear-gradient(135deg, hsl(260 90% 70%), hsl(220 90% 65%)); box-shadow: var(--shadow); backdrop-filter: none; }
-        .back-btn:hover { background: var(--accent-soft); }
+        .back-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
         .page-main { padding-top: 4rem; }
-        body {
-            font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
-            -webkit-font-smoothing: antialiased;
-            letter-spacing: -0.005em;
-        }
         h1, h2 {
-            font-family: 'DM Serif Display', Georgia, serif;
-            font-weight: 400;
-            letter-spacing: -0.01em;
+            font-weight: 700;
+            letter-spacing: -0.02em;
         }
         button, input, select, textarea { font-family: inherit; }
     </style>

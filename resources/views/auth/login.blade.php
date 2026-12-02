@@ -4,7 +4,7 @@
 <div class="auth-box glass">
     <h1>Masuk</h1>
 
-    @if (session('status')) <p style="color:#9ff0b5;">{{ session('status') }}</p> @endif
+    @if (session('status')) <p style="color:var(--success); font-weight:500;">{{ session('status') }}</p> @endif
 
     <form method="POST" action="{{ url('/login') }}">
         @csrf

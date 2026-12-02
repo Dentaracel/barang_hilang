@@ -5,7 +5,7 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans',
+        'Plus Jakarta Sans',
         ui-sans-serif,
         system-ui,
         sans-serif,
@@ -20,29 +20,30 @@
 ========================================================= */
 
 :root {
-    --bg: #f4f5fa;
-    --card: rgb(255 255 255 / 0.68);
+    --bg: #f8fafc;
+    --card: #ffffff;
     --card-solid: #ffffff;
 
-    --text: #14142b;
-    --muted: #6b6f85;
+    --text: #0f172a;
+    --muted: #64748b;
 
-    --line: rgb(255 255 255 / 0.75);
-    --line-soft: rgb(220 222 238 / 0.7);
+    --line: #e2e8f0;
+    --line-soft: #e2e8f0;
 
-    --accent: #5b5ce2;
-    --accent-light: #8b7cf6;
-    --accent-soft: rgb(91 92 226 / 0.10);
+    --accent: #2563eb;
+    --accent-light: #3b82f6;
+    --accent-soft: #eff6ff;
 
-    --danger: #e5484d;
+    --danger: #dc2626;
+    --success: #15803d;
 
     --shadow:
-        0 10px 35px rgb(40 40 90 / 0.08),
-        0 2px 8px rgb(40 40 90 / 0.04);
+        0 4px 16px rgb(15 23 42 / 0.06),
+        0 1px 3px rgb(15 23 42 / 0.04);
 
     --glass-shadow:
-        0 12px 40px rgb(40 40 90 / 0.10),
-        inset 0 1px 0 rgb(255 255 255 / 0.9);
+        0 8px 24px rgb(15 23 42 / 0.06),
+        0 1px 3px rgb(15 23 42 / 0.04);
 }
 
 html {
@@ -59,35 +60,11 @@ body {
 
     color: var(--text);
 
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.005em;
 
-    background:
-        radial-gradient(
-            circle at 10% 10%,
-            rgb(255 255 255 / 0.95) 0,
-            transparent 35%
-        ),
-        radial-gradient(
-            circle at 90% 10%,
-            rgb(180 176 255 / 0.22) 0,
-            transparent 35%
-        ),
-        radial-gradient(
-            circle at 60% 90%,
-            rgb(150 160 255 / 0.16) 0,
-            transparent 40%
-        ),
-        var(--bg);
-
-    background-attachment: fixed;
-
-    background-size:
-        140% 140%,
-        140% 140%,
-        140% 140%,
-        100% 100%;
-
-    animation: bg-drift 24s ease-in-out infinite alternate;
+    background: var(--bg);
 }
 
 /* =========================================================

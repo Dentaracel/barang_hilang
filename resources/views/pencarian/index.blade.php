@@ -17,7 +17,7 @@
         <strong>Terakhir dilihat</strong>
         <form method="POST" action="{{ route('pencarian.riwayat.bersih') }}">
           @csrf @method('DELETE')
-          <button type="submit" style="background:none; border:0; color:#ffb4b4; cursor:pointer; font-size:.85rem;">Hapus semua</button>
+          <button type="submit" style="background:none; border:0; color:var(--danger); cursor:pointer; font-size:.85rem; font-weight:500;">Hapus semua</button>
         </form>
       </div>
 
@@ -27,8 +27,8 @@
           <div class="glass" style="display:flex; align-items:center; gap:.9rem; padding:.7rem 1rem;">
             <a href="{{ route('profil.publik', $v->username) }}"
               style="display:flex; align-items:center; gap:.9rem; flex:1; color:var(--text); text-decoration:none;">
-              <div style="width:44px; height:44px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:700;
-                  background: @if($v->avatar) url('{{ asset('storage/'.$v->avatar) }}') center/cover @else linear-gradient(135deg,hsl(260 90% 70%),hsl(220 90% 65%)) @endif;">
+              <div style="width:44px; height:44px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:700; color:var(--accent);
+                  background: @if($v->avatar) url('{{ asset('storage/'.$v->avatar) }}') center/cover @else var(--accent-soft) @endif;">
                 @unless($v->avatar) {{ strtoupper(mb_substr($v->name, 0, 1)) }} @endunless
               </div>
               <div>
@@ -50,8 +50,8 @@
     @forelse ($users as $u)
       <a href="{{ route('profil.publik', $u->username) }}" class="glass"
          style="display:flex; align-items:center; gap:.9rem; padding:.8rem 1rem; color:var(--text); text-decoration:none;">
-        <div style="width:48px; height:48px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:700;
-             background: @if($u->avatar) url('{{ asset('storage/'.$u->avatar) }}') center/cover @else linear-gradient(135deg,hsl(260 90% 70%),hsl(220 90% 65%)) @endif;">
+        <div style="width:48px; height:48px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:700; color:var(--accent);
+             background: @if($u->avatar) url('{{ asset('storage/'.$u->avatar) }}') center/cover @else var(--accent-soft) @endif;">
           @unless($u->avatar) {{ strtoupper(mb_substr($u->name, 0, 1)) }} @endunless
         </div>
         <div>

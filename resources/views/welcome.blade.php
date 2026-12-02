@@ -3,13 +3,13 @@
 @section('content')
 @php
     $items = [
-        ['Dompet Hitam', 'Kantin', 'linear-gradient(135deg,#7f5af0,#16161a)'],
-        ['Kunci Motor', 'Parkiran', 'linear-gradient(135deg,#ff6ec7,#2b1b2f)'],
-        ['Tas Ransel', 'Perpustakaan', 'linear-gradient(135deg,#4facfe,#06141f)'],
-        ['HP Samsung', 'Gedung A', 'linear-gradient(135deg,#43e97b,#0f2a1d)'],
-        ['Jaket Biru', 'Aula', 'linear-gradient(135deg,#ff9a44,#2b1b2f)'],
-        ['Botol Minum', 'Lab', 'linear-gradient(135deg,#fc6076,#1b1b2f)'],
-        ['Kacamata', 'Masjid', 'linear-gradient(135deg,#a18cd1,#16161a)'],
+        ['Dompet Hitam', 'Kantin', '#1e293b'],
+        ['Kunci Motor', 'Parkiran', '#334155'],
+        ['Tas Ransel', 'Perpustakaan', '#0f172a'],
+        ['HP Samsung', 'Gedung A', '#1e3a5f'],
+        ['Jaket Biru', 'Aula', '#1e293b'],
+        ['Botol Minum', 'Lab', '#27364b'],
+        ['Kacamata', 'Masjid', '#334155'],
     ];
 @endphp
 
