@@ -2,56 +2,204 @@
 
 @section('content')
 <style>
-  .pf { max-width: 1000px; margin: 0 auto; }
-  .pf-cover { height: 180px; border-radius: 22px;
-    background: linear-gradient(135deg, hsl(260 70% 50% / .5), hsl(210 80% 55% / .4)); }
-  .pf-head { display: flex; align-items: flex-end; gap: 1.25rem; margin: -56px 1rem 0; position: relative; flex-wrap: wrap; }
-  .pf-avatar { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center;
-    font-size: 2.6rem; font-weight: 700; flex: none; border: 4px solid hsl(250 30% 12%);
-    background: linear-gradient(135deg, hsl(260 90% 70%), hsl(220 90% 65%)); }
-  .pf-info { flex: 1; min-width: 180px; padding-bottom: 0; margin-bottom: -.2rem; padding-top: 70px; }
-  .pf-info h1 { margin: 0; font-size: 1.6rem; }
-  .pf-info .un { opacity: .75; }
-  .pf-info .since { opacity: .5; font-size: .85rem; }
-  .pf-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; margin: 1.5rem 0 1rem; }
-  .pf-stat { padding: 1rem; text-align: center; }
-  .pf-stat b { display: block; font-size: 1.4rem; }
-  .pf-stat span { opacity: .7; font-size: .85rem; }
-  .pf-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; margin: 1.2rem 0; }
-  .pf-tab { padding: .8rem; border-radius: 14px; color: #1f0505; cursor: pointer; font-weight: 600;
-    background: hsl(0 0% 100% / .06); border: 1px solid hsl(0 0% 100% / .12); }
-  .pf-tab.active { background: linear-gradient(135deg, hsl(260 90% 68%), hsl(220 90% 62%)); border-color: transparent; }
-  .pf-panel { display: none; padding: 1.2rem; }
+  .pf { max-width: 960px; margin: 0 auto; padding-bottom: 5rem; }
+
+  .pf-hero {
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--glass-shadow);
+    overflow: hidden;
+  }
+
+  .pf-cover {
+    height: 190px;
+    position: relative;
+    background:
+      radial-gradient(circle at 18% 25%, rgb(45 212 191 / 0.45) 0, transparent 48%),
+      radial-gradient(circle at 82% 20%, rgb(56 189 248 / 0.45) 0, transparent 46%),
+      linear-gradient(135deg, #0f766e 0%, #0284c7 52%, #4338ca 100%);
+  }
+
+  .pf-head {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.25rem;
+    padding: 0 1.5rem 1.5rem;
+    margin-top: -54px;
+    position: relative;
+    flex-wrap: wrap;
+  }
+
+  .pf-avatar {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: #fff;
+    flex: none;
+    border: 4px solid #fff;
+    box-shadow: 0 10px 25px rgb(15 23 42 / 0.14);
+    background: var(--aurora);
+  }
+
+  .pf-info {
+    flex: 1;
+    min-width: 200px;
+    padding-top: 62px;
+  }
+  .pf-info h1 {
+    margin: 0;
+    font-size: 1.55rem;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .pf-info .un {
+    color: var(--muted);
+    font-size: .95rem;
+    margin-top: .15rem;
+  }
+  .pf-info .since {
+    color: var(--muted);
+    opacity: .8;
+    font-size: .82rem;
+    margin-top: .25rem;
+  }
+
+  .pf-actions {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding-bottom: .25rem;
+  }
+
+  .pf-btn {
+    padding: .62rem 1.15rem;
+    border-radius: 14px;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    background: var(--aurora);
+    border: 0;
+    font-weight: 600;
+    font-size: .9rem;
+    box-shadow: 0 6px 16px rgb(2 132 199 / 0.22);
+    transition: transform .2s, box-shadow .2s, filter .2s;
+  }
+  .pf-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 8px 20px rgb(2 132 199 / 0.28);
+  }
+
+  .pf-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .9rem;
+    margin: 1.15rem 0;
+  }
+  .pf-stat {
+    padding: 1.15rem 1rem;
+    text-align: center;
+    border-radius: 18px;
+  }
+  .pf-stat b {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: var(--aurora);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .pf-stat span {
+    color: var(--muted);
+    font-size: .85rem;
+    font-weight: 500;
+  }
+
+  .pf-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .5rem;
+    padding: .35rem;
+    border-radius: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    margin: 1rem 0;
+  }
+  .pf-tab {
+    padding: .7rem 1rem;
+    border-radius: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: .92rem;
+    background: transparent;
+    border: 0;
+    transition: background .2s, color .2s, box-shadow .2s;
+  }
+  .pf-tab:hover { color: var(--text); }
+  .pf-tab.active {
+    background: var(--aurora);
+    color: #fff;
+    box-shadow: 0 4px 12px rgb(2 132 199 / 0.22);
+  }
+
+  .pf-panel {
+    display: none;
+    padding: 1.25rem;
+    border-radius: 18px;
+  }
   .pf-panel.active { display: block; }
-  .pf-empty { text-align: center; opacity: .75; padding: .8rem; }
-  .pf-item { padding: .8rem 1rem; margin-bottom: .6rem; }
-  .pf-item small { opacity: .65; }
-  .pf-actions { display: flex; gap: .6rem; padding-bottom: .4rem; }
-  .pf-btn { padding: .6rem 1.2rem; border-radius: 14px; color: #fff; text-decoration: none; font-weight: 600;
-    background: linear-gradient(135deg, hsl(260 90% 68% / .85), hsl(220 90% 62% / .85));
-    border: 1px solid hsl(0 0% 100% / .25); transition: transform .25s, box-shadow .25s; }
-  .pf-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px hsl(250 80% 50% / .4); }
+  .pf-empty { text-align: center; color: var(--muted); padding: 1.25rem .8rem; }
+  .pf-item { padding: .9rem 1.1rem; margin-bottom: .65rem; border-radius: 14px; }
+  .pf-item:last-child { margin-bottom: 0; }
+  .pf-item b { color: var(--text); }
+  .pf-item small { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    .pf-cover { height: 140px; }
+    .pf-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: .75rem;
+      padding: 0 1.15rem 1.2rem;
+      margin-top: -44px;
+    }
+    .pf-avatar { width: 88px; height: 88px; font-size: 2rem; }
+    .pf-info { padding-top: 0; min-width: 0; width: 100%; }
+    .pf-actions { width: 100%; padding-bottom: 0; }
+    .pf-btn { flex: 1; text-align: center; }
+  }
 </style>
 
 <div class="pf">
-  <div class="pf-cover glass"
-       @if($user->banner) style="background:url('{{ asset('storage/'.$user->banner) }}') center/cover no-repeat" @endif></div>
+  <div class="pf-hero">
+    <div class="pf-cover"
+         @if($user->banner) style="background:url('{{ asset('storage/'.$user->banner) }}') center/cover no-repeat" @endif></div>
 
-  <div class="pf-head">
-    <div class="pf-avatar" @if($user->avatar) style="background:url('{{ asset('storage/'.$user->avatar) }}') center/cover" @endif>
-      @unless($user->avatar) {{ strtoupper(mb_substr($user->name, 0, 1)) }} @endunless
-    </div>
-    <div class="pf-info">
-      <h1>{{ $user->name }}</h1>
-      <div class="un">{{ '@'.$user->username }}</div>
-      <div class="since">Bergabung {{ $user->created_at->locale('id')->diffForHumans() }}</div>
-    </div>
-    @if ($user->id !== auth()->id())
-      <div class="pf-actions">
-        {{-- TODO (tim chat): ganti "#" dengan route chat, mis. route('chat.show', $user->username) --}}
-        <a href="#" class="pf-btn">💬 Chat</a>
+    <div class="pf-head">
+      <div class="pf-avatar" @if($user->avatar) style="background:url('{{ asset('storage/'.$user->avatar) }}') center/cover" @endif>
+        @unless($user->avatar) {{ strtoupper(mb_substr($user->name, 0, 1)) }} @endunless
       </div>
-    @endif
+      <div class="pf-info">
+        <h1>{{ $user->name }}</h1>
+        <div class="un">{{ '@'.$user->username }}</div>
+        <div class="since">Bergabung {{ $user->created_at->locale('id')->diffForHumans() }}</div>
+      </div>
+      @if ($user->id !== auth()->id())
+        <div class="pf-actions">
+          {{-- TODO (tim chat): ganti "#" dengan route chat, mis. route('chat.show', $user->username) --}}
+          <a href="#" class="pf-btn">💬 Chat</a>
+        </div>
+      @endif
+    </div>
   </div>
 
   <div class="pf-stats">

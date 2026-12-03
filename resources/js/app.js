@@ -48,3 +48,21 @@ window.addEventListener('pageshow', () => {
   });
   nav.addEventListener('mouseleave', () => moveTo(active()));
 })();
+
+// Interactive Aurora Cursor Glow (desktop)
+if (window.matchMedia('(pointer: fine)').matches) {
+  let raf = 0;
+  let mx = '50%';
+  let my = '30%';
+
+  window.addEventListener('pointermove', (e) => {
+    mx = `${e.clientX}px`;
+    my = `${e.clientY}px`;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      document.documentElement.style.setProperty('--mx', mx);
+      document.documentElement.style.setProperty('--my', my);
+      raf = 0;
+    });
+  }, { passive: true });
+}
