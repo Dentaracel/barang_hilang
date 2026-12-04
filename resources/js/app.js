@@ -27,26 +27,32 @@ window.addEventListener('pageshow', () => {
 
 (function () {
   const nav = document.getElementById('bottomNav');
-  const ind = document.getElementById('navIndicator');
-  if (!nav || !ind) return;
+  const toggle = document.getElementById('navToggle');
+  const backdrop = document.getElementById('navBackdrop');
+  if (!nav || !toggle) return;
 
-  function moveTo(item) {
-    if (!item) { ind.classList.remove('show'); return; }
-    const n = nav.getBoundingClientRect();
-    const r = item.getBoundingClientRect();
-    ind.style.transform = `translateX(${r.left - n.left + r.width / 2 - ind.offsetWidth / 2}px)`;
-    ind.classList.add('show');
-  }
+  const setOpen = (open) => {
+    nav.classList.toggle('open', open);
+    backdrop?.classList.toggle('show', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
 
-  const active = () => nav.querySelector('.nav-item.active');
-
-  moveTo(active());
-  window.addEventListener('resize', () => moveTo(active()));
-
-  nav.querySelectorAll('.nav-item').forEach((item) => {
-    item.addEventListener('mouseenter', () => moveTo(item));
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(!nav.classList.contains('open'));
   });
-  nav.addEventListener('mouseleave', () => moveTo(active()));
+
+  document.addEventListener('click', (e) => {
+    if (nav.classList.contains('open') && !nav.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      setOpen(false);
+    }
+  });
 })();
 
 // Interactive Aurora Cursor Glow (desktop)

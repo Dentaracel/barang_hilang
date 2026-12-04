@@ -164,17 +164,49 @@
       </div>
 
     @elseif ($tab === 'laporan')
+      @php
+        $hilangPosts = \App\Models\Post::where('user_id', $u->id)->where('jenis', 'kehilangan')->latest()->get();
+        $ditemukanPosts = \App\Models\Post::where('user_id', $u->id)->where('jenis', 'ditemukan')->latest()->get();
+      @endphp
       <h1>Laporan</h1>
       <div class="st-sec">
-        <h3>Kehilangan ({{ $hilang->count() }})</h3>
-        @forelse ($hilang as $b)
-          <div class="glass st-item"><b>{{ $b->nama }}</b><br><small>{{ $b->lokasi }} · {{ $b->tanggal->format('d M Y') }}</small></div>
+        <h3>Kehilangan ({{ $hilangPosts->count() }})</h3>
+        @forelse ($hilangPosts as $p)
+          <div class="glass st-item" style="display:flex; justify-content:space-between; align-items:center; gap:.75rem;">
+            <div>
+              <b>{{ $p->judul ?: $p->deskripsi }}</b>
+              @if ($p->judul)<div style="font-size:.86rem; color:var(--text); margin-top:.15rem;">{{ $p->deskripsi }}</div>@endif
+              <small>
+                @if ($p->lokasi_nama)📍 {{ $p->lokasi_nama }} · @endif
+                @if ($p->latitude && $p->longitude)<a href="https://maps.google.com/?q={{ $p->latitude }},{{ $p->longitude }}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">Lihat Maps</a> · @endif
+                {{ $p->created_at->locale('id')->diffForHumans() }}
+              </small>
+            </div>
+            <form method="POST" action="{{ route('posting.destroy', $p) }}" class="js-delete-post-form">
+              @csrf @method('DELETE')
+              <button type="button" class="js-open-delete-post" style="background:none; border:0; color:var(--danger); cursor:pointer; font-size:.82rem; font-weight:600;">Hapus</button>
+            </form>
+          </div>
         @empty <p>Belum ada laporan kehilangan.</p> @endforelse
       </div>
       <div class="st-sec">
-        <h3>Ditemukan ({{ $ditemukan->count() }})</h3>
-        @forelse ($ditemukan as $b)
-          <div class="glass st-item"><b>{{ $b->nama }}</b><br><small>{{ $b->lokasi }} · {{ $b->tanggal->format('d M Y') }}</small></div>
+        <h3>Ditemukan ({{ $ditemukanPosts->count() }})</h3>
+        @forelse ($ditemukanPosts as $p)
+          <div class="glass st-item" style="display:flex; justify-content:space-between; align-items:center; gap:.75rem;">
+            <div>
+              <b>{{ $p->judul ?: $p->deskripsi }}</b>
+              @if ($p->judul)<div style="font-size:.86rem; color:var(--text); margin-top:.15rem;">{{ $p->deskripsi }}</div>@endif
+              <small>
+                @if ($p->lokasi_nama)📍 {{ $p->lokasi_nama }} · @endif
+                @if ($p->latitude && $p->longitude)<a href="https://maps.google.com/?q={{ $p->latitude }},{{ $p->longitude }}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">Lihat Maps</a> · @endif
+                {{ $p->created_at->locale('id')->diffForHumans() }}
+              </small>
+            </div>
+            <form method="POST" action="{{ route('posting.destroy', $p) }}" class="js-delete-post-form">
+              @csrf @method('DELETE')
+              <button type="button" class="js-open-delete-post" style="background:none; border:0; color:var(--danger); cursor:pointer; font-size:.82rem; font-weight:600;">Hapus</button>
+            </form>
+          </div>
         @empty <p>Belum ada laporan penemuan.</p> @endforelse
       </div>
 
@@ -221,5 +253,27 @@ document.getElementById('closeMenu').addEventListener('click', closeD);
 document.getElementById('drawerBg').addEventListener('click', closeD);
 document.querySelectorAll('[data-open-logout]').forEach(b =>
   b.addEventListener('click', () => { closeD(); modal.classList.add('show'); modal.setAttribute('aria-hidden', 'false'); }));
+</script>
+<div class="lg-overlay" id="deletePostModal" aria-hidden="true">
+  <div class="glass lg-box">
+    <h2>Hapus postingan?</h2>
+    <p>Postingan yang dihapus tidak dapat dikembalikan.</p>
+    <div class="lg-actions">
+      <button type="button" class="lg-back" id="cancelDeletePost">Batal</button>
+      <button type="button" class="lg-confirm" id="confirmDeletePost">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const delModal = document.getElementById('deletePostModal');
+  let targetDeleteForm = null;
+  const openDel = (form) => { targetDeleteForm = form; delModal?.classList.add('show'); delModal?.setAttribute('aria-hidden', 'false'); };
+  const closeDel = () => { targetDeleteForm = null; delModal?.classList.remove('show'); delModal?.setAttribute('aria-hidden', 'true'); };
+  document.querySelectorAll('.js-open-delete-post').forEach((btn) => btn.addEventListener('click', () => openDel(btn.closest('form'))));
+  document.getElementById('cancelDeletePost')?.addEventListener('click', closeDel);
+  document.getElementById('confirmDeletePost')?.addEventListener('click', () => targetDeleteForm?.submit());
+  delModal?.addEventListener('click', (e) => { if (e.target === delModal) closeDel(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && delModal?.classList.contains('show')) closeDel(); });
 </script>
 @endsection
