@@ -254,7 +254,7 @@
               <div class="pf-post-meta">
                 @if ($p->lokasi_nama)<span>📍 {{ $p->lokasi_nama }}</span>@endif
                 @if ($p->latitude && $p->longitude)
-                  <a href="https://maps.google.com/?q={{ $p->latitude }},{{ $p->longitude }}" target="_blank" rel="noopener">Lihat Maps</a>
+                  <button type="button" class="js-view-map" data-lat="{{ $p->latitude }}" data-lng="{{ $p->longitude }}" data-label="{{ $p->lokasi_nama ?: $p->judul }}" style="background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; font-size:inherit;">Lihat Peta</button>
                 @endif
                 <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
               </div>
@@ -279,7 +279,7 @@
               <div class="pf-post-meta">
                 @if ($p->lokasi_nama)<span>📍 {{ $p->lokasi_nama }}</span>@endif
                 @if ($p->latitude && $p->longitude)
-                  <a href="https://maps.google.com/?q={{ $p->latitude }},{{ $p->longitude }}" target="_blank" rel="noopener">Lihat Maps</a>
+                  <button type="button" class="js-view-map" data-lat="{{ $p->latitude }}" data-lng="{{ $p->longitude }}" data-label="{{ $p->lokasi_nama ?: $p->judul }}" style="background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; font-size:inherit;">Lihat Peta</button>
                 @endif
                 <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
               </div>

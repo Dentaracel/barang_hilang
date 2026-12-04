@@ -111,6 +111,62 @@
         </button>
     </nav>
 
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <div class="post-overlay" id="viewMapModal" aria-hidden="true">
+        <div class="post-box glass" role="dialog" aria-modal="true" style="max-width:480px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem;">
+                <h2 id="viewMapTitle" style="margin:0; font-size:1.15rem;">Lokasi Barang</h2>
+                <button type="button" id="closeViewMap" aria-label="Tutup" style="background:none; border:0; font-size:1.25rem; color:var(--muted); cursor:pointer;">✕</button>
+            </div>
+            <div id="viewMapCanvas" style="height:280px; border-radius:14px; border:1px solid var(--line); overflow:hidden; margin-bottom:.85rem;"></div>
+            <a id="viewMapExternal" href="#" target="_blank" rel="noopener" class="btn" style="display:block; text-align:center; text-decoration:none; background:var(--aurora); color:#fff; border:0;">Buka di Google Maps</a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modal = document.getElementById('viewMapModal');
+            const canvas = document.getElementById('viewMapCanvas');
+            const titleEl = document.getElementById('viewMapTitle');
+            const extLink = document.getElementById('viewMapExternal');
+            let vMap = null;
+            let vMarker = null;
+
+            const closeMap = () => { modal?.classList.remove('show'); modal?.setAttribute('aria-hidden', 'true'); };
+            document.getElementById('closeViewMap')?.addEventListener('click', closeMap);
+            modal?.addEventListener('click', (e) => { if (e.target === modal) closeMap(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal?.classList.contains('show')) closeMap(); });
+
+            document.addEventListener('click', (e) => {
+                const btn = e.target.closest('.js-view-map');
+                if (!btn) return;
+                const lat = parseFloat(btn.dataset.lat);
+                const lng = parseFloat(btn.dataset.lng);
+                const label = btn.dataset.label || 'Lokasi Barang';
+                if (isNaN(lat) || isNaN(lng)) return;
+
+                titleEl.textContent = label;
+                extLink.href = `https://maps.google.com/?q=${lat},${lng}`;
+                modal.classList.add('show');
+                modal.setAttribute('aria-hidden', 'false');
+
+                setTimeout(() => {
+                    if (!vMap) {
+                        vMap = L.map(canvas).setView([lat, lng], 16);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(vMap);
+                        vMarker = L.marker([lat, lng]).addTo(vMap);
+                    } else {
+                        vMap.setView([lat, lng], 16);
+                        vMarker.setLatLng([lat, lng]);
+                    }
+                    vMap.invalidateSize();
+                }, 150);
+            });
+        })();
+    </script>
+
     @auth
     <div class="post-overlay" id="postModal" aria-hidden="true">
         <div class="post-box glass" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
@@ -141,13 +197,17 @@
 
                 <div class="field" style="margin-bottom:.9rem;">
                     <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;">Shareloc</label>
-                    <div style="display:flex; gap:.5rem; align-items:center; margin-bottom:.45rem;">
+                    <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; margin-bottom:.45rem;">
                         <button type="button" id="btnShareloc" class="btn" style="width:auto; padding:.5rem .9rem; font-size:.82rem; background:var(--accent-soft); color:var(--accent); border:1px solid rgb(13 148 136 / 0.25);">
-                            Ambil Lokasi Saat Ini
+                            Lokasi Saat Ini
+                        </button>
+                        <button type="button" id="btnPickMap" class="btn" style="width:auto; padding:.5rem .9rem; font-size:.82rem; background:var(--card-solid); color:var(--text); border:1px solid var(--line);">
+                            Pilih di Peta
                         </button>
                         <span id="sharelocStatus" style="font-size:.8rem; color:var(--muted);">Belum diambil</span>
                     </div>
-                    <input class="input" type="text" name="lokasi_nama" placeholder="Patokan lokasi (opsional, mis. Kantin)">
+                    <div id="sharelocMap" style="display:none; height:200px; border-radius:12px; margin-bottom:.5rem; border:1px solid var(--line); overflow:hidden;"></div>
+                    <input class="input" type="text" name="lokasi_nama" id="postLokasiNama" placeholder="Nama tempat / patokan (mis. Kantin)">
                     <input type="hidden" name="latitude" id="postLat">
                     <input type="hidden" name="longitude" id="postLng">
                 </div>
@@ -228,21 +288,65 @@
             });
 
             const btnLoc = document.getElementById('btnShareloc');
+            const btnPickMap = document.getElementById('btnPickMap');
+            const mapEl = document.getElementById('sharelocMap');
             const locStatus = document.getElementById('sharelocStatus');
             const latInput = document.getElementById('postLat');
             const lngInput = document.getElementById('postLng');
+
+            let map = null;
+            let marker = null;
+
+            const setCoords = (lat, lng) => {
+                latInput.value = Number(lat).toFixed(7);
+                lngInput.value = Number(lng).toFixed(7);
+                locStatus.textContent = `Tersimpan (${latInput.value}, ${lngInput.value})`;
+                locStatus.style.color = 'var(--success)';
+            };
+
+            const initMap = (lat = -6.200000, lng = 106.816666) => {
+                mapEl.style.display = 'block';
+                if (!map) {
+                    map = L.map(mapEl).setView([lat, lng], 15);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap'
+                    }).addTo(map);
+                    marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+                    marker.on('dragend', () => {
+                        const p = marker.getLatLng();
+                        setCoords(p.lat, p.lng);
+                    });
+                    map.on('click', (e) => {
+                        marker.setLatLng(e.latlng);
+                        setCoords(e.latlng.lat, e.latlng.lng);
+                    });
+                } else {
+                    map.setView([lat, lng], 15);
+                    marker.setLatLng([lat, lng]);
+                }
+                setTimeout(() => map.invalidateSize(), 150);
+            };
+
+            btnPickMap?.addEventListener('click', () => {
+                const lat = parseFloat(latInput.value) || -6.200000;
+                const lng = parseFloat(lngInput.value) || 106.816666;
+                initMap(lat, lng);
+                setCoords(lat, lng);
+            });
+
             btnLoc?.addEventListener('click', () => {
                 if (!navigator.geolocation) {
                     locStatus.textContent = 'Browser tidak mendukung lokasi.';
                     return;
                 }
                 locStatus.textContent = 'Mengambil lokasi...';
+                locStatus.style.color = 'var(--muted)';
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
-                        latInput.value = pos.coords.latitude.toFixed(7);
-                        lngInput.value = pos.coords.longitude.toFixed(7);
-                        locStatus.textContent = `Tersimpan (${latInput.value}, ${lngInput.value})`;
-                        locStatus.style.color = 'var(--success)';
+                        setCoords(pos.coords.latitude, pos.coords.longitude);
+                        if (mapEl.style.display === 'block') {
+                            initMap(pos.coords.latitude, pos.coords.longitude);
+                        }
                     },
                     () => {
                         locStatus.textContent = 'Gagal mengambil lokasi.';
@@ -255,6 +359,62 @@
     @endauth
     </nav>
 
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <div class="post-overlay" id="viewMapModal" aria-hidden="true">
+        <div class="post-box glass" role="dialog" aria-modal="true" style="max-width:480px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem;">
+                <h2 id="viewMapTitle" style="margin:0; font-size:1.15rem;">Lokasi Barang</h2>
+                <button type="button" id="closeViewMap" aria-label="Tutup" style="background:none; border:0; font-size:1.25rem; color:var(--muted); cursor:pointer;">✕</button>
+            </div>
+            <div id="viewMapCanvas" style="height:280px; border-radius:14px; border:1px solid var(--line); overflow:hidden; margin-bottom:.85rem;"></div>
+            <a id="viewMapExternal" href="#" target="_blank" rel="noopener" class="btn" style="display:block; text-align:center; text-decoration:none; background:var(--aurora); color:#fff; border:0;">Buka di Google Maps</a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modal = document.getElementById('viewMapModal');
+            const canvas = document.getElementById('viewMapCanvas');
+            const titleEl = document.getElementById('viewMapTitle');
+            const extLink = document.getElementById('viewMapExternal');
+            let vMap = null;
+            let vMarker = null;
+
+            const closeMap = () => { modal?.classList.remove('show'); modal?.setAttribute('aria-hidden', 'true'); };
+            document.getElementById('closeViewMap')?.addEventListener('click', closeMap);
+            modal?.addEventListener('click', (e) => { if (e.target === modal) closeMap(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal?.classList.contains('show')) closeMap(); });
+
+            document.addEventListener('click', (e) => {
+                const btn = e.target.closest('.js-view-map');
+                if (!btn) return;
+                const lat = parseFloat(btn.dataset.lat);
+                const lng = parseFloat(btn.dataset.lng);
+                const label = btn.dataset.label || 'Lokasi Barang';
+                if (isNaN(lat) || isNaN(lng)) return;
+
+                titleEl.textContent = label;
+                extLink.href = `https://maps.google.com/?q=${lat},${lng}`;
+                modal.classList.add('show');
+                modal.setAttribute('aria-hidden', 'false');
+
+                setTimeout(() => {
+                    if (!vMap) {
+                        vMap = L.map(canvas).setView([lat, lng], 16);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(vMap);
+                        vMarker = L.marker([lat, lng]).addTo(vMap);
+                    } else {
+                        vMap.setView([lat, lng], 16);
+                        vMarker.setLatLng([lat, lng]);
+                    }
+                    vMap.invalidateSize();
+                }, 150);
+            });
+        })();
+    </script>
+
     @auth
     <div class="post-overlay" id="postModal" aria-hidden="true">
         <div class="post-box glass" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
@@ -285,13 +445,17 @@
 
                 <div class="field" style="margin-bottom:.9rem;">
                     <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;">Shareloc</label>
-                    <div style="display:flex; gap:.5rem; align-items:center; margin-bottom:.45rem;">
+                    <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; margin-bottom:.45rem;">
                         <button type="button" id="btnShareloc" class="btn" style="width:auto; padding:.5rem .9rem; font-size:.82rem; background:var(--accent-soft); color:var(--accent); border:1px solid rgb(13 148 136 / 0.25);">
-                            Ambil Lokasi Saat Ini
+                            Lokasi Saat Ini
+                        </button>
+                        <button type="button" id="btnPickMap" class="btn" style="width:auto; padding:.5rem .9rem; font-size:.82rem; background:var(--card-solid); color:var(--text); border:1px solid var(--line);">
+                            Pilih di Peta
                         </button>
                         <span id="sharelocStatus" style="font-size:.8rem; color:var(--muted);">Belum diambil</span>
                     </div>
-                    <input class="input" type="text" name="lokasi_nama" placeholder="Patokan lokasi (opsional, mis. Kantin)">
+                    <div id="sharelocMap" style="display:none; height:200px; border-radius:12px; margin-bottom:.5rem; border:1px solid var(--line); overflow:hidden;"></div>
+                    <input class="input" type="text" name="lokasi_nama" id="postLokasiNama" placeholder="Nama tempat / patokan (mis. Kantin)">
                     <input type="hidden" name="latitude" id="postLat">
                     <input type="hidden" name="longitude" id="postLng">
                 </div>
@@ -372,21 +536,65 @@
             });
 
             const btnLoc = document.getElementById('btnShareloc');
+            const btnPickMap = document.getElementById('btnPickMap');
+            const mapEl = document.getElementById('sharelocMap');
             const locStatus = document.getElementById('sharelocStatus');
             const latInput = document.getElementById('postLat');
             const lngInput = document.getElementById('postLng');
+
+            let map = null;
+            let marker = null;
+
+            const setCoords = (lat, lng) => {
+                latInput.value = Number(lat).toFixed(7);
+                lngInput.value = Number(lng).toFixed(7);
+                locStatus.textContent = `Tersimpan (${latInput.value}, ${lngInput.value})`;
+                locStatus.style.color = 'var(--success)';
+            };
+
+            const initMap = (lat = -6.200000, lng = 106.816666) => {
+                mapEl.style.display = 'block';
+                if (!map) {
+                    map = L.map(mapEl).setView([lat, lng], 15);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap'
+                    }).addTo(map);
+                    marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+                    marker.on('dragend', () => {
+                        const p = marker.getLatLng();
+                        setCoords(p.lat, p.lng);
+                    });
+                    map.on('click', (e) => {
+                        marker.setLatLng(e.latlng);
+                        setCoords(e.latlng.lat, e.latlng.lng);
+                    });
+                } else {
+                    map.setView([lat, lng], 15);
+                    marker.setLatLng([lat, lng]);
+                }
+                setTimeout(() => map.invalidateSize(), 150);
+            };
+
+            btnPickMap?.addEventListener('click', () => {
+                const lat = parseFloat(latInput.value) || -6.200000;
+                const lng = parseFloat(lngInput.value) || 106.816666;
+                initMap(lat, lng);
+                setCoords(lat, lng);
+            });
+
             btnLoc?.addEventListener('click', () => {
                 if (!navigator.geolocation) {
                     locStatus.textContent = 'Browser tidak mendukung lokasi.';
                     return;
                 }
                 locStatus.textContent = 'Mengambil lokasi...';
+                locStatus.style.color = 'var(--muted)';
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
-                        latInput.value = pos.coords.latitude.toFixed(7);
-                        lngInput.value = pos.coords.longitude.toFixed(7);
-                        locStatus.textContent = `Tersimpan (${latInput.value}, ${lngInput.value})`;
-                        locStatus.style.color = 'var(--success)';
+                        setCoords(pos.coords.latitude, pos.coords.longitude);
+                        if (mapEl.style.display === 'block') {
+                            initMap(pos.coords.latitude, pos.coords.longitude);
+                        }
                     },
                     () => {
                         locStatus.textContent = 'Gagal mengambil lokasi.';
