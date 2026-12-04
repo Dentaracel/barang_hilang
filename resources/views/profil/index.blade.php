@@ -1,7 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-@php $u = auth()->user(); @endphp
+@php
+  $u = auth()->user();
+  $hilang = \App\Models\Post::where('user_id', $u->id)->where('jenis', 'kehilangan')->latest()->get();
+  $ditemukan = \App\Models\Post::where('user_id', $u->id)->where('jenis', 'ditemukan')->latest()->get();
+@endphp
 
 <style>
   .pf { max-width: 960px; margin: 0 auto; padding-bottom: 5rem; }
@@ -177,12 +181,56 @@
 
   .pf-panel {
     display: none;
-    padding: 2.5rem 1.5rem;
-    text-align: center;
+    padding: 1.25rem;
     color: var(--muted);
     border-radius: 18px;
   }
   .pf-panel.active { display: block; }
+  .pf-empty { text-align: center; padding: 1.5rem .8rem; color: var(--muted); }
+  .pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .9rem; }
+  .pf-post {
+    border-radius: 16px; overflow: hidden; background: var(--card-solid);
+    border: 1px solid var(--line); box-shadow: var(--shadow); text-align: left;
+  }
+  .pf-post img { width: 100%; height: 170px; object-fit: cover; display: block; cursor: zoom-in; }
+  .img-lightbox {
+    position: fixed; inset: 0; z-index: 250;
+    display: grid; place-items: center; padding: 1.25rem;
+    background: rgb(15 23 42 / 0.88);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: 0; visibility: hidden;
+    transition: opacity .2s ease, visibility .2s ease;
+  }
+  .img-lightbox.show { opacity: 1; visibility: visible; }
+  .img-lightbox img {
+    max-width: 95vw; max-height: 90vh; object-fit: contain;
+    border-radius: 14px; box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);
+  }
+  .img-lightbox-close {
+    position: fixed; top: 1rem; right: 1rem;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    background: rgb(15 23 42 / 0.65); color: #fff;
+    font-size: 1.2rem; cursor: pointer; display: grid; place-items: center;
+  }
+  .lg-overlay {
+    position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 1rem;
+    background: rgb(20 20 43 / .35); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s;
+  }
+  .lg-overlay.show { opacity: 1; visibility: visible; }
+  .lg-box {
+    width: 100%; max-width: 380px; padding: 1.6rem; text-align: center;
+    border-radius: 20px; background: var(--card-solid);
+    transform: translateY(16px) scale(.96); transition: transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .lg-overlay.show .lg-box { transform: none; }
+  .pf-post-body { padding: .85rem 1rem; }
+  .pf-post-title { margin: 0 0 .25rem; font-size: 1rem; font-weight: 700; color: var(--text); }
+  .pf-post-desc { margin: 0 0 .5rem; color: var(--text); font-size: .92rem; line-height: 1.45; }
+  .pf-post-meta { font-size: .78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; }
+  .pf-post-meta a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .pf-post-meta a:hover { text-decoration: underline; }
 
   @media (max-width: 640px) {
     .pf-cover { height: 140px; }
@@ -233,8 +281,8 @@
   </div>
 
   <div class="pf-stats">
-    <div class="glass pf-stat"><b>0</b><span>Kehilangan</span></div>
-    <div class="glass pf-stat"><b>0</b><span>Ditemukan</span></div>
+    <div class="glass pf-stat"><b>{{ $hilang->count() }}</b><span>Kehilangan</span></div>
+    <div class="glass pf-stat"><b>{{ $ditemukan->count() }}</b><span>Ditemukan</span></div>
   </div>
 
   <div class="pf-tabs">
@@ -242,8 +290,79 @@
     <button class="pf-tab" data-t="b">Ditemukan</button>
   </div>
 
-  <div class="glass pf-panel active" id="t-a">Belum ada laporan kehilangan.</div>
-  <div class="glass pf-panel" id="t-b">Belum ada laporan penemuan.</div>
+  <div class="glass pf-panel active" id="t-a">
+    @if ($hilang->isEmpty())
+      <div class="pf-empty">Belum ada laporan kehilangan.</div>
+    @else
+      <div class="pf-grid">
+        @foreach ($hilang as $p)
+          <article class="pf-post">
+            <img src="{{ asset('storage/'.$p->foto) }}" alt="Foto laporan kehilangan">
+            <div class="pf-post-body">
+              @if ($p->judul)<h3 class="pf-post-title">{{ $p->judul }}</h3>@endif
+              <p class="pf-post-desc">{{ $p->deskripsi }}</p>
+              <div class="pf-post-meta">
+                @if ($p->lokasi_nama)<span>📍 {{ $p->lokasi_nama }}</span>@endif
+                @if ($p->latitude && $p->longitude)
+                  <a href="https://maps.google.com/?q={{ $p->latitude }},{{ $p->longitude }}" target="_blank" rel="noopener">Lihat Maps</a>
+                @endif
+                <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
+                <form method="POST" action="{{ route('posting.destroy', $p) }}" class="js-delete-post-form" style="margin-left:auto;">
+                  @csrf @method('DELETE')
+                  <button type="button" class="js-open-delete-post" style="background:none; border:0; color:var(--danger); cursor:pointer; font-size:.78rem; font-weight:600; padding:0;">Hapus</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        @endforeach
+      </div>
+    @endif
+  </div>
+
+  <div class="glass pf-panel" id="t-b">
+    @if ($ditemukan->isEmpty())
+      <div class="pf-empty">Belum ada laporan penemuan.</div>
+    @else
+      <div class="pf-grid">
+        @foreach ($ditemukan as $p)
+          <article class="pf-post">
+            <img src="{{ asset('storage/'.$p->foto) }}" alt="Foto laporan penemuan">
+            <div class="pf-post-body">
+              @if ($p->judul)<h3 class="pf-post-title">{{ $p->judul }}</h3>@endif
+              <p class="pf-post-desc">{{ $p->deskripsi }}</p>
+              <div class="pf-post-meta">
+                @if ($p->lokasi_nama)<span>📍 {{ $p->lokasi_nama }}</span>@endif
+                @if ($p->latitude && $p->longitude)
+                  <a href="https://maps.google.com/?q={{ $p->latitude }},{{ $p->longitude }}" target="_blank" rel="noopener">Lihat Maps</a>
+                @endif
+                <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
+                <form method="POST" action="{{ route('posting.destroy', $p) }}" class="js-delete-post-form" style="margin-left:auto;">
+                  @csrf @method('DELETE')
+                  <button type="button" class="js-open-delete-post" style="background:none; border:0; color:var(--danger); cursor:pointer; font-size:.78rem; font-weight:600; padding:0;">Hapus</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        @endforeach
+      </div>
+    @endif
+  </div>
+</div>
+
+<div class="img-lightbox" id="imgLightbox" aria-hidden="true">
+  <button type="button" class="img-lightbox-close" id="closeLightbox" aria-label="Tutup">✕</button>
+  <img id="lightboxImg" src="" alt="Preview layar penuh">
+</div>
+
+<div class="lg-overlay" id="deletePostModal" aria-hidden="true">
+  <div class="glass lg-box">
+    <h2 style="margin:0 0 .5rem; font-size:1.25rem;">Hapus postingan?</h2>
+    <p style="margin:0 0 1.3rem; color:var(--muted); font-size:.92rem;">Postingan yang dihapus tidak dapat dikembalikan.</p>
+    <div style="display:flex; gap:.7rem;">
+      <button type="button" id="cancelDeletePost" style="flex:1; padding:.75rem; border-radius:14px; font-weight:600; cursor:pointer; background:#fff; color:var(--text); border:1px solid var(--line);">Batal</button>
+      <button type="button" id="confirmDeletePost" style="flex:1; padding:.75rem; border-radius:14px; font-weight:600; cursor:pointer; background:var(--danger); color:#fff; border:0;">Hapus</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -262,5 +381,38 @@
     modal.addEventListener('click', (e) => { if (e.target === modal) closeM(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeM(); });
   }
+  const lb = document.getElementById('imgLightbox');
+  const lbImg = document.getElementById('lightboxImg');
+  const closeLb = () => { lb?.classList.remove('show'); lb?.setAttribute('aria-hidden', 'true'); };
+  document.querySelectorAll('.pf-post img').forEach((img) => {
+    img.addEventListener('click', () => {
+      lbImg.src = img.src;
+      lb.classList.add('show');
+      lb.setAttribute('aria-hidden', 'false');
+    });
+  });
+  document.getElementById('closeLightbox')?.addEventListener('click', closeLb);
+  lb?.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lb?.classList.contains('show')) closeLb(); });
+
+  const delModal = document.getElementById('deletePostModal');
+  let targetDeleteForm = null;
+  const openDel = (form) => {
+    targetDeleteForm = form;
+    delModal.classList.add('show');
+    delModal.setAttribute('aria-hidden', 'false');
+  };
+  const closeDel = () => {
+    targetDeleteForm = null;
+    delModal.classList.remove('show');
+    delModal.setAttribute('aria-hidden', 'true');
+  };
+  document.querySelectorAll('.js-open-delete-post').forEach((btn) => {
+    btn.addEventListener('click', () => openDel(btn.closest('form')));
+  });
+  document.getElementById('cancelDeletePost')?.addEventListener('click', closeDel);
+  document.getElementById('confirmDeletePost')?.addEventListener('click', () => targetDeleteForm?.submit());
+  delModal?.addEventListener('click', (e) => { if (e.target === delModal) closeDel(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && delModal?.getAttribute('aria-hidden') === 'false') closeDel(); });
 </script>
 @endsection

@@ -158,10 +158,38 @@
   }
   .pf-panel.active { display: block; }
   .pf-empty { text-align: center; color: var(--muted); padding: 1.25rem .8rem; }
-  .pf-item { padding: .9rem 1.1rem; margin-bottom: .65rem; border-radius: 14px; }
-  .pf-item:last-child { margin-bottom: 0; }
-  .pf-item b { color: var(--text); }
-  .pf-item small { color: var(--muted); }
+  .pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .9rem; }
+  .pf-post {
+    border-radius: 16px; overflow: hidden; background: var(--card-solid);
+    border: 1px solid var(--line); box-shadow: var(--shadow); text-align: left;
+  }
+  .pf-post img { width: 100%; height: 170px; object-fit: cover; display: block; cursor: zoom-in; }
+  .pf-post-body { padding: .85rem 1rem; }
+  .pf-post-title { margin: 0 0 .25rem; font-size: 1rem; font-weight: 700; color: var(--text); }
+  .pf-post-desc { margin: 0 0 .5rem; color: var(--text); font-size: .92rem; line-height: 1.45; }
+  .pf-post-meta { font-size: .78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; }
+  .pf-post-meta a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .pf-post-meta a:hover { text-decoration: underline; }
+  .img-lightbox {
+    position: fixed; inset: 0; z-index: 250;
+    display: grid; place-items: center; padding: 1.25rem;
+    background: rgb(15 23 42 / 0.88);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: 0; visibility: hidden;
+    transition: opacity .2s ease, visibility .2s ease;
+  }
+  .img-lightbox.show { opacity: 1; visibility: visible; }
+  .img-lightbox img {
+    max-width: 95vw; max-height: 90vh; object-fit: contain;
+    border-radius: 14px; box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);
+  }
+  .img-lightbox-close {
+    position: fixed; top: 1rem; right: 1rem;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    background: rgb(15 23 42 / 0.65); color: #fff;
+    font-size: 1.2rem; cursor: pointer; display: grid; place-items: center;
+  }
 
   @media (max-width: 640px) {
     .pf-cover { height: 140px; }
@@ -213,21 +241,60 @@
   </div>
 
   <div class="glass pf-panel active" id="t-a">
-    @forelse ($hilang as $b)
-      <div class="glass pf-item"><b>{{ $b->nama }}</b><br><small>{{ $b->lokasi }} · {{ $b->tanggal->format('d M Y') }}</small></div>
-    @empty
+    @if ($hilang->isEmpty())
       <div class="pf-empty">Belum ada laporan kehilangan.</div>
-    @endforelse
+    @else
+      <div class="pf-grid">
+        @foreach ($hilang as $p)
+          <article class="pf-post">
+            <img src="{{ asset('storage/'.$p->foto) }}" alt="Foto laporan kehilangan">
+            <div class="pf-post-body">
+              @if ($p->judul)<h3 class="pf-post-title">{{ $p->judul }}</h3>@endif
+              <p class="pf-post-desc">{{ $p->deskripsi }}</p>
+              <div class="pf-post-meta">
+                @if ($p->lokasi_nama)<span>📍 {{ $p->lokasi_nama }}</span>@endif
+                @if ($p->latitude && $p->longitude)
+                  <a href="https://maps.google.com/?q={{ $p->latitude }},{{ $p->longitude }}" target="_blank" rel="noopener">Lihat Maps</a>
+                @endif
+                <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
+              </div>
+            </div>
+          </article>
+        @endforeach
+      </div>
+    @endif
   </div>
 
   <div class="glass pf-panel" id="t-b">
-    @forelse ($ditemukan as $b)
-      <div class="glass pf-item"><b>{{ $b->nama }}</b><br><small>{{ $b->lokasi }} · {{ $b->tanggal->format('d M Y') }}</small></div>
-    @empty
+    @if ($ditemukan->isEmpty())
       <div class="pf-empty">Belum ada laporan penemuan.</div>
-    @endforelse
+    @else
+      <div class="pf-grid">
+        @foreach ($ditemukan as $p)
+          <article class="pf-post">
+            <img src="{{ asset('storage/'.$p->foto) }}" alt="Foto laporan penemuan">
+            <div class="pf-post-body">
+              @if ($p->judul)<h3 class="pf-post-title">{{ $p->judul }}</h3>@endif
+              <p class="pf-post-desc">{{ $p->deskripsi }}</p>
+              <div class="pf-post-meta">
+                @if ($p->lokasi_nama)<span>📍 {{ $p->lokasi_nama }}</span>@endif
+                @if ($p->latitude && $p->longitude)
+                  <a href="https://maps.google.com/?q={{ $p->latitude }},{{ $p->longitude }}" target="_blank" rel="noopener">Lihat Maps</a>
+                @endif
+                <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
+              </div>
+            </div>
+          </article>
+        @endforeach
+      </div>
+    @endif
   </div>
 
+</div>
+
+<div class="img-lightbox" id="imgLightbox" aria-hidden="true">
+  <button type="button" class="img-lightbox-close" id="closeLightbox" aria-label="Tutup">✕</button>
+  <img id="lightboxImg" src="" alt="Preview layar penuh">
 </div>
 
 <script>
@@ -236,5 +303,19 @@
     t.classList.add('active');
     document.getElementById('t-' + t.dataset.t).classList.add('active');
   }));
+
+  const lb = document.getElementById('imgLightbox');
+  const lbImg = document.getElementById('lightboxImg');
+  const closeLb = () => { lb?.classList.remove('show'); lb?.setAttribute('aria-hidden', 'true'); };
+  document.querySelectorAll('.pf-post img').forEach((img) => {
+    img.addEventListener('click', () => {
+      lbImg.src = img.src;
+      lb.classList.add('show');
+      lb.setAttribute('aria-hidden', 'false');
+    });
+  });
+  document.getElementById('closeLightbox')?.addEventListener('click', closeLb);
+  lb?.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lb?.classList.contains('show')) closeLb(); });
 </script>
 @endsection

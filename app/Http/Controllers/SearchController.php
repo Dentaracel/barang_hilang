@@ -54,9 +54,9 @@ class SearchController extends Controller
         $hilang = collect();
         $ditemukan = collect();
 
-        if (Schema::hasTable('barangs')) {
-            $hilang = $user->barangs()->where('status', 'hilang')->latest()->get();
-            $ditemukan = $user->barangs()->where('status', 'ditemukan')->latest()->get();
+        if (\Illuminate\Support\Facades\Schema::hasTable('posts')) {
+            $hilang = \App\Models\Post::where('user_id', $user->id)->where('jenis', 'kehilangan')->latest()->get();
+            $ditemukan = \App\Models\Post::where('user_id', $user->id)->where('jenis', 'ditemukan')->latest()->get();
         }
 
         return view('pencarian.profil', compact('user', 'hilang', 'ditemukan'));
