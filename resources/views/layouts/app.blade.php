@@ -79,7 +79,11 @@
     <nav class="bottom-nav" id="bottomNav">
         <div class="nav-items" id="navItems">
             {{-- Beranda --}}
-            <a href="/" class="nav-item {{ request()->is('/') ? 'active' : '' }}" title="Beranda">
+            @auth
+                <a href="{{ route('beranda') }}" class="nav-item {{ request()->is('beranda') ? 'active' : '' }}" title="Beranda">
+            @else
+                <a href="{{ route('home') }}" class="nav-item {{ request()->is('/') ? 'active' : '' }}" title="Beranda">
+            @endauth
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
             </a>
 
