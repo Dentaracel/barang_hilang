@@ -1201,6 +1201,7 @@
 
       pdmTrack.innerHTML = '';
       pdmDots.innerHTML = '';
+      pdmTrack.style.transform = 'translateX(0)';
       pdCurrentIndex = 0;
       pdImages = data.images;
 
