@@ -13,25 +13,34 @@ class PostingController extends Controller
         $data = $request->validate([
             'jenis' => ['required', 'in:kehilangan,ditemukan'],
             'judul' => ['required', 'string', 'max:120'],
-            'foto' => ['required', 'image', 'max:5120'],
+            'foto' => ['required', 'array', 'min:1', 'max:5'],
+            'foto.*' => ['required', 'image', 'max:5120'],
             'lokasi_nama' => ['nullable', 'string', 'max:150'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'deskripsi' => ['required', 'string', 'max:1000'],
         ]);
 
-        $path = $request->file('foto')->store('posting', 'public');
+        $firstPath = $request->file('foto')[0]->store('posting', 'public');
 
-        Post::create([
+        $post = Post::create([
             'user_id' => $request->user()->id,
             'jenis' => $data['jenis'],
             'judul' => $data['judul'],
-            'foto' => $path,
+            'foto' => $firstPath,
             'lokasi_nama' => $data['lokasi_nama'] ?? null,
             'latitude' => $data['latitude'] ?? null,
             'longitude' => $data['longitude'] ?? null,
             'deskripsi' => $data['deskripsi'],
         ]);
+
+        foreach ($request->file('foto') as $index => $file) {
+            $path = $file->store('posting', 'public');
+            $post->images()->create([
+                'path' => $path,
+                'order' => $index,
+            ]);
+        }
 
         return back()->with('status', 'Postingan berhasil diunggah.');
     }
@@ -42,6 +51,10 @@ class PostingController extends Controller
 
         if ($post->foto) {
             Storage::disk('public')->delete($post->foto);
+        }
+
+        foreach ($post->images as $image) {
+            Storage::disk('public')->delete($image->path);
         }
 
         $post->delete();

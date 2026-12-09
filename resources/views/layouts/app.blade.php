@@ -194,9 +194,9 @@
                 </div>
 
                 <div class="field" style="margin-bottom:.9rem;">
-                    <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;">Upload Foto</label>
-                    <input class="input" type="file" name="foto" id="postFotoInput" accept="image/*" required>
-                    <img id="postFotoPreview" alt="Preview foto" style="display:none; width:100%; max-height:180px; object-fit:cover; border-radius:12px; margin-top:.6rem;">
+                    <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;">Upload Foto (Max 5)</label>
+                    <input class="input" type="file" name="foto[]" id="postFotoInput" accept="image/*" multiple required>
+                    <div id="postFotoPreview" style="display:none; gap:.5rem; margin-top:.6rem; overflow-x:auto; white-space:nowrap;"></div>
                 </div>
 
                 <div class="field" style="margin-bottom:.9rem;">
@@ -285,10 +285,22 @@
             const fotoInput = document.getElementById('postFotoInput');
             const fotoPreview = document.getElementById('postFotoPreview');
             fotoInput?.addEventListener('change', () => {
-                const file = fotoInput.files?.[0];
-                if (!file) { fotoPreview.style.display = 'none'; return; }
-                fotoPreview.src = URL.createObjectURL(file);
-                fotoPreview.style.display = 'block';
+                fotoPreview.innerHTML = '';
+                const files = Array.from(fotoInput.files || []);
+                if (!files.length) { fotoPreview.style.display = 'none'; return; }
+                if (files.length > 5) {
+                    alert('Maksimal 5 foto');
+                    fotoInput.value = '';
+                    return;
+                }
+                fotoPreview.style.display = 'flex';
+                files.forEach(file => {
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    img.alt = 'Preview';
+                    img.style.cssText = 'width:120px; height:120px; object-fit:cover; border-radius:12px; flex-shrink:0;';
+                    fotoPreview.appendChild(img);
+                });
             });
 
             const btnLoc = document.getElementById('btnShareloc');
@@ -442,9 +454,9 @@
                 </div>
 
                 <div class="field" style="margin-bottom:.9rem;">
-                    <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;">Upload Foto</label>
-                    <input class="input" type="file" name="foto" id="postFotoInput" accept="image/*" required>
-                    <img id="postFotoPreview" alt="Preview foto" style="display:none; width:100%; max-height:180px; object-fit:cover; border-radius:12px; margin-top:.6rem;">
+                    <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;">Upload Foto (Max 5)</label>
+                    <input class="input" type="file" name="foto[]" id="postFotoInput" accept="image/*" multiple required>
+                    <div id="postFotoPreview" style="display:none; gap:.5rem; margin-top:.6rem; overflow-x:auto; white-space:nowrap;"></div>
                 </div>
 
                 <div class="field" style="margin-bottom:.9rem;">
@@ -533,10 +545,22 @@
             const fotoInput = document.getElementById('postFotoInput');
             const fotoPreview = document.getElementById('postFotoPreview');
             fotoInput?.addEventListener('change', () => {
-                const file = fotoInput.files?.[0];
-                if (!file) { fotoPreview.style.display = 'none'; return; }
-                fotoPreview.src = URL.createObjectURL(file);
-                fotoPreview.style.display = 'block';
+                fotoPreview.innerHTML = '';
+                const files = Array.from(fotoInput.files || []);
+                if (!files.length) { fotoPreview.style.display = 'none'; return; }
+                if (files.length > 5) {
+                    alert('Maksimal 5 foto');
+                    fotoInput.value = '';
+                    return;
+                }
+                fotoPreview.style.display = 'flex';
+                files.forEach(file => {
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    img.alt = 'Preview';
+                    img.style.cssText = 'width:120px; height:120px; object-fit:cover; border-radius:12px; flex-shrink:0;';
+                    fotoPreview.appendChild(img);
+                });
             });
 
             const btnLoc = document.getElementById('btnShareloc');

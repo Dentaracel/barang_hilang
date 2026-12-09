@@ -14,7 +14,7 @@ Route::get('/beranda', function (\Illuminate\Http\Request $request) {
     $q = trim((string) $request->query('q', ''));
     $jenis = $request->query('jenis', 'semua');
 
-    $posts = \App\Models\Post::with('user')
+    $posts = \App\Models\Post::with('user', 'images')
         ->when($q !== '', fn ($query) => $query->where('judul', 'like', "%{$q}%"))
         ->when(in_array($jenis, ['kehilangan', 'ditemukan'], true), fn ($query) => $query->where('jenis', $jenis))
         ->latest()
