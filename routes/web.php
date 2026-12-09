@@ -8,7 +8,9 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function (\Illuminate\Http\Request $request) {
+Route::get('/', fn () => view('welcome'))->name('home');
+
+Route::get('/beranda', function (\Illuminate\Http\Request $request) {
     $q = trim((string) $request->query('q', ''));
     $jenis = $request->query('jenis', 'semua');
 
@@ -19,8 +21,8 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
         ->limit(20)
         ->get();
 
-    return view('welcome', compact('posts', 'q', 'jenis'));
-})->name('home');
+    return view('Beranda_login.index', compact('posts', 'q', 'jenis'));
+})->middleware('auth')->name('beranda');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
