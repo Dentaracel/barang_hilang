@@ -1,0 +1,658 @@
+{
+  "communities": {
+    "0": [
+      "app_http_controllers_api_commentcontroller",
+      "app_http_controllers_api_commentcontroller_commentcontroller",
+      "app_http_controllers_authcontroller_authcontroller",
+      "app_http_controllers_authcontroller_authcontroller_googlecallback",
+      "app_http_controllers_authcontroller_authcontroller_googleredirect",
+      "app_http_controllers_authcontroller_authcontroller_lengkapi",
+      "app_http_controllers_authcontroller_authcontroller_login",
+      "app_http_controllers_authcontroller_authcontroller_logout",
+      "app_http_controllers_authcontroller_authcontroller_recordlogin",
+      "app_http_controllers_authcontroller_authcontroller_resendotp",
+      "app_http_controllers_authcontroller_authcontroller_sendotp",
+      "app_http_controllers_authcontroller_authcontroller_showlengkapi",
+      "app_http_controllers_authcontroller_authcontroller_showlogin",
+      "app_http_controllers_authcontroller_authcontroller_showotp",
+      "app_http_controllers_authcontroller_authcontroller_verifyotp",
+      "app_http_controllers_commentcontroller_commentcontroller",
+      "app_http_controllers_commentcontroller_commentcontroller_destroy",
+      "app_http_controllers_commentcontroller_commentcontroller_index",
+      "app_http_controllers_commentcontroller_commentcontroller_store",
+      "app_http_controllers_commentcontroller_commentcontroller_vote",
+      "app_http_controllers_controller",
+      "app_http_controllers_controller_controller",
+      "app_http_controllers_passwordresetcontroller_passwordresetcontroller",
+      "app_http_controllers_passwordresetcontroller_passwordresetcontroller_resend",
+      "app_http_controllers_passwordresetcontroller_passwordresetcontroller_savenew",
+      "app_http_controllers_passwordresetcontroller_passwordresetcontroller_sendcode",
+      "app_http_controllers_passwordresetcontroller_passwordresetcontroller_sendotp",
+      "app_http_controllers_passwordresetcontroller_passwordresetcontroller_showemail",
+      "app_http_controllers_passwordresetcontroller_passwordresetcontroller_shownew",
+      "app_http_controllers_passwordresetcontroller_passwordresetcontroller_showverify",
+      "app_http_controllers_passwordresetcontroller_passwordresetcontroller_verifycode",
+      "app_http_controllers_profilecontroller_profilecontroller",
+      "app_http_controllers_profilecontroller_profilecontroller_edit",
+      "app_http_controllers_profilecontroller_profilecontroller_update",
+      "app_http_controllers_profilecontroller_profilecontroller_updatepassword",
+      "app_http_controllers_searchcontroller_searchcontroller",
+      "app_http_controllers_searchcontroller_searchcontroller_clear",
+      "app_http_controllers_searchcontroller_searchcontroller_index",
+      "app_http_controllers_searchcontroller_searchcontroller_show",
+      "app_http_controllers_settingscontroller_settingscontroller",
+      "app_http_controllers_settingscontroller_settingscontroller_destroy",
+      "app_http_controllers_settingscontroller_settingscontroller_index",
+      "app_http_controllers_settingscontroller_settingscontroller_updateinfo",
+      "app_http_controllers_settingscontroller_settingscontroller_updatepassword",
+      "app_models_user_user_isadmin",
+      "illuminate_http_request",
+      "illuminate_support_facades_route",
+      "routes_web",
+      "routes_web_closure_1",
+      "routes_web_closure_2",
+      "routes_web_closure_3",
+      "routes_web_closure_4",
+      "routes_web_closure_5",
+      "routes_web_get",
+      "routes_web_get_admin",
+      "routes_web_get_beranda",
+      "routes_web_get_profil",
+      "routes_web_get_riwayat_login",
+      "routes_web_php_request"
+    ],
+    "1": [
+      "composer",
+      "composer_autoload",
+      "composer_autoload_dev",
+      "composer_autoload_dev_psr_4",
+      "composer_autoload_psr_4",
+      "composer_description",
+      "composer_extra",
+      "composer_extra_laravel",
+      "composer_keywords",
+      "composer_laravel_dont_discover",
+      "composer_license",
+      "composer_minimum_stability",
+      "composer_name",
+      "composer_prefer_stable",
+      "composer_psr_4_app",
+      "composer_psr_4_database_factories",
+      "composer_psr_4_database_seeders",
+      "composer_psr_4_tests",
+      "composer_require",
+      "composer_require_dev",
+      "composer_require_dev_fakerphp_faker",
+      "composer_require_dev_laravel_pail",
+      "composer_require_dev_laravel_pao",
+      "composer_require_dev_laravel_pint",
+      "composer_require_dev_mockery_mockery",
+      "composer_require_dev_nunomaduro_collision",
+      "composer_require_dev_phpunit_phpunit",
+      "composer_require_laravel_framework",
+      "composer_require_laravel_socialite",
+      "composer_require_laravel_tinker",
+      "composer_require_php",
+      "composer_schema",
+      "composer_scripts",
+      "composer_scripts_dev",
+      "composer_scripts_post_autoload_dump",
+      "composer_scripts_post_create_project_cmd",
+      "composer_scripts_post_root_package_install",
+      "composer_scripts_post_update_cmd",
+      "composer_scripts_pre_package_uninstall",
+      "composer_scripts_setup",
+      "composer_scripts_test",
+      "composer_type"
+    ],
+    "2": [
+      "app_http_controllers_commentcontroller",
+      "app_http_controllers_commentcontroller_closure_1",
+      "app_http_controllers_postingcontroller",
+      "app_http_controllers_postingcontroller_postingcontroller",
+      "app_http_controllers_postingcontroller_postingcontroller_destroy",
+      "app_http_controllers_postingcontroller_postingcontroller_store",
+      "app_http_controllers_searchcontroller_searchcontroller_destroy",
+      "app_models_comment",
+      "app_models_comment_comment",
+      "app_models_comment_comment_getscoreattribute",
+      "app_models_comment_comment_post",
+      "app_models_comment_comment_user",
+      "app_models_comment_comment_votes",
+      "app_models_commentvote",
+      "app_models_commentvote_commentvote",
+      "app_models_commentvote_commentvote_comment",
+      "app_models_commentvote_commentvote_user",
+      "app_models_loginhistory",
+      "app_models_loginhistory_loginhistory",
+      "app_models_loginhistory_loginhistory_casts",
+      "app_models_loginhistory_loginhistory_user",
+      "app_models_post",
+      "app_models_post_post",
+      "app_models_post_post_comments",
+      "app_models_post_post_images",
+      "app_models_post_post_user",
+      "app_models_postimage",
+      "app_models_postimage_postimage",
+      "app_models_postimage_postimage_post",
+      "app_models_searchhistory",
+      "app_models_searchhistory_searchhistory",
+      "app_models_searchhistory_searchhistory_viewed",
+      "illuminate_database_eloquent_model",
+      "illuminate_database_eloquent_relations_belongsto",
+      "illuminate_database_eloquent_relations_hasmany",
+      "illuminate_support_facades_db"
+    ],
+    "3": [
+      "app_models_user",
+      "app_models_user_user",
+      "app_models_user_user_casts",
+      "app_models_user_user_searchhistories",
+      "config_auth",
+      "config_cache",
+      "config_database",
+      "config_session",
+      "database_factories_userfactory",
+      "database_factories_userfactory_closure_1",
+      "database_factories_userfactory_userfactory",
+      "database_factories_userfactory_userfactory_definition",
+      "database_factories_userfactory_userfactory_unverified",
+      "database_seeders_databaseseeder",
+      "database_seeders_databaseseeder_databaseseeder",
+      "database_seeders_databaseseeder_databaseseeder_run",
+      "illuminate_database_console_seeds_withoutmodelevents",
+      "illuminate_database_eloquent_attributes_fillable",
+      "illuminate_database_eloquent_attributes_hidden",
+      "illuminate_database_eloquent_factories_factory",
+      "illuminate_database_eloquent_factories_hasfactory",
+      "illuminate_database_seeder",
+      "illuminate_foundation_auth_user",
+      "illuminate_notifications_notifiable",
+      "illuminate_support_str",
+      "pdo_mysql",
+      "static"
+    ],
+    "4": [
+      "package",
+      "package_devdependencies",
+      "package_devdependencies_concurrently",
+      "package_devdependencies_laravel_vite_plugin",
+      "package_devdependencies_tailwindcss",
+      "package_devdependencies_tailwindcss_vite",
+      "package_devdependencies_vite",
+      "package_optionaldependencies",
+      "package_optionaldependencies_laravel_multiplex",
+      "package_private",
+      "package_schema",
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_type",
+      "ref_concurrently",
+      "ref_laravel_multiplex",
+      "ref_laravel_vite_plugin",
+      "ref_tailwindcss",
+      "ref_tailwindcss_vite",
+      "ref_vite",
+      "vite_config"
+    ],
+    "5": [
+      "database_migrations_0001_01_01_000000_create_users_table",
+      "database_migrations_0001_01_01_000000_create_users_table_closure_1",
+      "database_migrations_0001_01_01_000000_create_users_table_closure_2",
+      "database_migrations_0001_01_01_000000_create_users_table_closure_3",
+      "database_migrations_0001_01_01_000000_create_users_table_down",
+      "database_migrations_0001_01_01_000000_create_users_table_up",
+      "database_migrations_0001_01_01_000002_create_jobs_table",
+      "database_migrations_0001_01_01_000002_create_jobs_table_closure_1",
+      "database_migrations_0001_01_01_000002_create_jobs_table_closure_2",
+      "database_migrations_0001_01_01_000002_create_jobs_table_closure_3",
+      "database_migrations_0001_01_01_000002_create_jobs_table_down",
+      "database_migrations_0001_01_01_000002_create_jobs_table_up",
+      "illuminate_database_schema_blueprint"
+    ],
+    "6": [
+      "app_http_controllers_authcontroller",
+      "app_http_controllers_authcontroller_closure_1",
+      "app_http_controllers_passwordresetcontroller",
+      "app_http_controllers_passwordresetcontroller_closure_1",
+      "app_http_controllers_profilecontroller",
+      "app_http_controllers_settingscontroller",
+      "illuminate_support_facades_auth",
+      "illuminate_support_facades_hash",
+      "illuminate_support_facades_mail",
+      "illuminate_support_facades_storage",
+      "illuminate_validation_rule",
+      "laravel_socialite_facades_socialite"
+    ],
+    "7": [
+      "database_migrations_2026_11_28_010759_create_login_histories_table",
+      "database_migrations_2026_11_28_010759_create_login_histories_table_closure_1",
+      "database_migrations_2026_11_28_010759_create_login_histories_table_down",
+      "database_migrations_2026_11_28_010759_create_login_histories_table_up",
+      "database_migrations_2026_12_04_221423_create_posts_table",
+      "database_migrations_2026_12_04_221423_create_posts_table_closure_1",
+      "database_migrations_2026_12_04_221423_create_posts_table_down",
+      "database_migrations_2026_12_04_221423_create_posts_table_up",
+      "illuminate_database_migrations_migration"
+    ],
+    "8": [
+      "app_http_controllers_searchcontroller",
+      "app_http_controllers_searchcontroller_closure_1",
+      "app_http_controllers_searchcontroller_closure_2",
+      "database_migrations_2026_12_09_043515_create_post_images_table",
+      "database_migrations_2026_12_09_043515_create_post_images_table_closure_1",
+      "database_migrations_2026_12_09_043515_create_post_images_table_down",
+      "database_migrations_2026_12_09_043515_create_post_images_table_up",
+      "illuminate_support_facades_schema"
+    ],
+    "9": [
+      "bootstrap_app",
+      "bootstrap_app_closure_1",
+      "bootstrap_app_closure_2",
+      "bootstrap_app_closure_3",
+      "illuminate_foundation_application",
+      "illuminate_foundation_configuration_exceptions",
+      "illuminate_foundation_configuration_middleware",
+      "public_index"
+    ],
+    "10": [
+      "readme",
+      "readme_about_laravel",
+      "readme_agentic_development",
+      "readme_code_of_conduct",
+      "readme_contributing",
+      "readme_learning_laravel",
+      "readme_license",
+      "readme_security_vulnerabilities"
+    ],
+    "11": [
+      "composer_allow_plugins_pestphp_pest_plugin",
+      "composer_allow_plugins_php_http_discovery",
+      "composer_config",
+      "composer_config_allow_plugins",
+      "composer_config_optimize_autoloader",
+      "composer_config_preferred_install",
+      "composer_config_sort_packages"
+    ],
+    "12": [
+      "app_providers_appserviceprovider",
+      "app_providers_appserviceprovider_appserviceprovider",
+      "app_providers_appserviceprovider_appserviceprovider_boot",
+      "app_providers_appserviceprovider_appserviceprovider_register",
+      "bootstrap_providers",
+      "illuminate_support_serviceprovider"
+    ],
+    "13": [
+      "illuminate_foundation_testing_testcase",
+      "tests_feature_exampletest",
+      "tests_feature_exampletest_exampletest",
+      "tests_feature_exampletest_exampletest_test_the_application_returns_a_successful_response",
+      "tests_testcase",
+      "tests_testcase_testcase"
+    ],
+    "14": [
+      "config_logging",
+      "monolog_handler_nullhandler",
+      "monolog_handler_streamhandler",
+      "monolog_handler_syslogudphandler",
+      "monolog_processor_psrlogmessageprocessor"
+    ],
+    "15": [
+      "database_migrations_0001_01_01_000001_create_cache_table",
+      "database_migrations_0001_01_01_000001_create_cache_table_closure_1",
+      "database_migrations_0001_01_01_000001_create_cache_table_closure_2",
+      "database_migrations_0001_01_01_000001_create_cache_table_down",
+      "database_migrations_0001_01_01_000001_create_cache_table_up"
+    ],
+    "16": [
+      "database_migrations_2026_11_26_214248_add_auth_fields_to_users_table",
+      "database_migrations_2026_11_26_214248_add_auth_fields_to_users_table_closure_1",
+      "database_migrations_2026_11_26_214248_add_auth_fields_to_users_table_closure_2",
+      "database_migrations_2026_11_26_214248_add_auth_fields_to_users_table_down",
+      "database_migrations_2026_11_26_214248_add_auth_fields_to_users_table_up"
+    ],
+    "17": [
+      "database_migrations_2026_11_26_222112_add_no_hp_to_users_table",
+      "database_migrations_2026_11_26_222112_add_no_hp_to_users_table_closure_1",
+      "database_migrations_2026_11_26_222112_add_no_hp_to_users_table_closure_2",
+      "database_migrations_2026_11_26_222112_add_no_hp_to_users_table_down",
+      "database_migrations_2026_11_26_222112_add_no_hp_to_users_table_up"
+    ],
+    "18": [
+      "database_migrations_2026_11_28_013202_add_reset_otp_to_users_table",
+      "database_migrations_2026_11_28_013202_add_reset_otp_to_users_table_closure_1",
+      "database_migrations_2026_11_28_013202_add_reset_otp_to_users_table_closure_2",
+      "database_migrations_2026_11_28_013202_add_reset_otp_to_users_table_down",
+      "database_migrations_2026_11_28_013202_add_reset_otp_to_users_table_up"
+    ],
+    "19": [
+      "database_migrations_2026_11_28_160918_add_avatar_to_users_table",
+      "database_migrations_2026_11_28_160918_add_avatar_to_users_table_closure_1",
+      "database_migrations_2026_11_28_160918_add_avatar_to_users_table_closure_2",
+      "database_migrations_2026_11_28_160918_add_avatar_to_users_table_down",
+      "database_migrations_2026_11_28_160918_add_avatar_to_users_table_up"
+    ],
+    "20": [
+      "database_migrations_2026_11_28_162644_add_banner_to_users_table",
+      "database_migrations_2026_11_28_162644_add_banner_to_users_table_closure_1",
+      "database_migrations_2026_11_28_162644_add_banner_to_users_table_closure_2",
+      "database_migrations_2026_11_28_162644_add_banner_to_users_table_down",
+      "database_migrations_2026_11_28_162644_add_banner_to_users_table_up"
+    ],
+    "21": [
+      "database_migrations_2026_12_04_221800_add_jenis_to_posts_table",
+      "database_migrations_2026_12_04_221800_add_jenis_to_posts_table_closure_1",
+      "database_migrations_2026_12_04_221800_add_jenis_to_posts_table_closure_2",
+      "database_migrations_2026_12_04_221800_add_jenis_to_posts_table_down",
+      "database_migrations_2026_12_04_221800_add_jenis_to_posts_table_up"
+    ],
+    "22": [
+      "database_migrations_2026_12_04_224244_add_judul_to_posts_table",
+      "database_migrations_2026_12_04_224244_add_judul_to_posts_table_closure_1",
+      "database_migrations_2026_12_04_224244_add_judul_to_posts_table_closure_2",
+      "database_migrations_2026_12_04_224244_add_judul_to_posts_table_down",
+      "database_migrations_2026_12_04_224244_add_judul_to_posts_table_up"
+    ],
+    "23": [
+      "database_migrations_2026_12_09_055847_create_comments_table",
+      "database_migrations_2026_12_09_055847_create_comments_table_closure_1",
+      "database_migrations_2026_12_09_055847_create_comments_table_closure_2",
+      "database_migrations_2026_12_09_055847_create_comments_table_down",
+      "database_migrations_2026_12_09_055847_create_comments_table_up"
+    ],
+    "24": [
+      "agents",
+      "agents_agent_setup",
+      "agents_laravel_application",
+      "agents_prerequisites"
+    ],
+    "25": [
+      "app_http_middleware_adminonly",
+      "app_http_middleware_adminonly_adminonly",
+      "app_http_middleware_adminonly_adminonly_handle",
+      "closure"
+    ],
+    "26": [
+      "claude",
+      "claude_agent_setup",
+      "claude_laravel_application",
+      "claude_prerequisites"
+    ],
+    "27": [
+      "database_migrations_2026_11_28_221644_create_search_histories_table",
+      "database_migrations_2026_11_28_221644_create_search_histories_table_closure_1",
+      "database_migrations_2026_11_28_221644_create_search_histories_table_down",
+      "database_migrations_2026_11_28_221644_create_search_histories_table_up"
+    ],
+    "28": [
+      "illuminate_foundation_inspiring",
+      "illuminate_support_facades_artisan",
+      "routes_console",
+      "routes_console_closure_1"
+    ],
+    "29": [
+      "phpunit_framework_testcase",
+      "tests_unit_exampletest",
+      "tests_unit_exampletest_exampletest",
+      "tests_unit_exampletest_exampletest_test_that_true_is_true"
+    ],
+    "30": [
+      "application",
+      "argvinput",
+      "artisan"
+    ],
+    "31": [
+      "layouts_admin",
+      "resources_views_admin_dashboard_blade"
+    ],
+    "32": [
+      "resources_views_auth_lengkapi_blade",
+      "resources_views_auth_lengkapi_blade_php_layouts_auth"
+    ],
+    "33": [
+      "resources_views_auth_login_blade",
+      "resources_views_auth_login_blade_php_layouts_auth"
+    ],
+    "34": [
+      "resources_views_auth_lupa_sandi_baru_blade",
+      "resources_views_auth_lupa_sandi_baru_blade_php_layouts_auth"
+    ],
+    "35": [
+      "resources_views_auth_lupa_sandi_blade",
+      "resources_views_auth_lupa_sandi_blade_php_layouts_auth"
+    ],
+    "36": [
+      "resources_views_auth_lupa_sandi_kode_blade",
+      "resources_views_auth_lupa_sandi_kode_blade_php_layouts_auth"
+    ],
+    "37": [
+      "resources_views_auth_otp_blade",
+      "resources_views_auth_otp_blade_php_layouts_auth"
+    ],
+    "38": [
+      "resources_views_beranda_login_index_blade",
+      "resources_views_beranda_login_index_blade_php_layouts_app"
+    ],
+    "39": [
+      "resources_views_pencarian_index_blade",
+      "resources_views_pencarian_index_blade_php_layouts_app"
+    ],
+    "40": [
+      "resources_views_pencarian_profil_blade",
+      "resources_views_pencarian_profil_blade_php_layouts_app"
+    ],
+    "41": [
+      "resources_views_pengaturan_index_blade",
+      "resources_views_pengaturan_index_blade_php_layouts_app"
+    ],
+    "42": [
+      "resources_views_profil_edit_blade",
+      "resources_views_profil_edit_blade_php_layouts_app"
+    ],
+    "43": [
+      "resources_views_profil_index_blade",
+      "resources_views_profil_index_blade_php_layouts_app"
+    ],
+    "44": [
+      "resources_views_welcome_blade",
+      "resources_views_welcome_blade_php_layouts_app"
+    ],
+    "45": [
+      "config_app"
+    ],
+    "46": [
+      "config_filesystems"
+    ],
+    "47": [
+      "config_mail"
+    ],
+    "48": [
+      "config_queue"
+    ],
+    "49": [
+      "config_services"
+    ],
+    "50": [
+      "resources_js_app"
+    ],
+    "51": [
+      "resources_views_layouts_admin_blade"
+    ],
+    "52": [
+      "resources_views_layouts_app_blade"
+    ],
+    "53": [
+      "resources_views_layouts_auth_blade"
+    ]
+  },
+  "cohesion": {
+    "0": 0.05727644652250146,
+    "1": 0.047619047619047616,
+    "2": 0.08571428571428572,
+    "3": 0.09686609686609686,
+    "4": 0.12554112554112554,
+    "5": 0.23076923076923078,
+    "6": 0.22727272727272727,
+    "7": 0.2222222222222222,
+    "8": 0.25,
+    "9": 0.32142857142857145,
+    "10": 0.25,
+    "11": 0.2857142857142857,
+    "12": 0.4,
+    "13": 0.4666666666666667,
+    "14": 0.4,
+    "15": 0.4,
+    "16": 0.4,
+    "17": 0.4,
+    "18": 0.4,
+    "19": 0.4,
+    "20": 0.4,
+    "21": 0.4,
+    "22": 0.4,
+    "23": 0.4,
+    "24": 0.5,
+    "25": 0.6666666666666666,
+    "26": 0.5,
+    "27": 0.5,
+    "28": 0.5,
+    "29": 0.6666666666666666,
+    "30": 0.6666666666666666,
+    "31": 1.0,
+    "32": 1.0,
+    "33": 1.0,
+    "34": 1.0,
+    "35": 1.0,
+    "36": 1.0,
+    "37": 1.0,
+    "38": 1.0,
+    "39": 1.0,
+    "40": 1.0,
+    "41": 1.0,
+    "42": 1.0,
+    "43": 1.0,
+    "44": 1.0,
+    "45": 1.0,
+    "46": 1.0,
+    "47": 1.0,
+    "48": 1.0,
+    "49": 1.0,
+    "50": 1.0,
+    "51": 1.0,
+    "52": 1.0,
+    "53": 1.0
+  },
+  "gods": [
+    {
+      "id": "app_models_user_user",
+      "label": "User",
+      "degree": 16
+    },
+    {
+      "id": "app_http_controllers_authcontroller_authcontroller",
+      "label": "AuthController",
+      "degree": 15
+    },
+    {
+      "id": "app_http_controllers_passwordresetcontroller_passwordresetcontroller",
+      "label": "PasswordResetController",
+      "degree": 11
+    },
+    {
+      "id": "app_http_controllers_controller_controller",
+      "label": "Controller",
+      "degree": 10
+    },
+    {
+      "id": "composer_scripts",
+      "label": "scripts",
+      "degree": 9
+    },
+    {
+      "id": "app_models_comment_comment",
+      "label": "Comment",
+      "degree": 8
+    },
+    {
+      "id": "composer_require_dev",
+      "label": "require-dev",
+      "degree": 8
+    },
+    {
+      "id": "app_http_controllers_commentcontroller_commentcontroller",
+      "label": "CommentController",
+      "degree": 7
+    },
+    {
+      "id": "app_http_controllers_searchcontroller_searchcontroller",
+      "label": "SearchController",
+      "degree": 7
+    },
+    {
+      "id": "app_http_controllers_settingscontroller_settingscontroller",
+      "label": "SettingsController",
+      "degree": 7
+    }
+  ],
+  "surprises": [
+    {
+      "source": "CommentController",
+      "target": "Controller",
+      "source_files": [
+        "app/Http/Controllers/Api/CommentController.php",
+        "app/Http/Controllers/Controller.php"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "inherits",
+      "why": "peripheral node `CommentController` unexpectedly reaches hub `Controller`"
+    },
+    {
+      "source": "PostingController",
+      "target": "Controller",
+      "source_files": [
+        "app/Http/Controllers/PostingController.php",
+        "app/Http/Controllers/Controller.php"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "inherits",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "AuthController",
+      "target": "Controller",
+      "source_files": [
+        "app/Http/Controllers/AuthController.php",
+        "app/Http/Controllers/Controller.php"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "inherits",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "CommentController",
+      "target": "Controller",
+      "source_files": [
+        "app/Http/Controllers/CommentController.php",
+        "app/Http/Controllers/Controller.php"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "inherits",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "PasswordResetController",
+      "target": "Controller",
+      "source_files": [
+        "app/Http/Controllers/PasswordResetController.php",
+        "app/Http/Controllers/Controller.php"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "inherits",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

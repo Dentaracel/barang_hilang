@@ -96,7 +96,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $this->recordLogin($request, $user, $user->email, 'password_otp');
 
-        return redirect()->route($user->isAdmin() ? 'admin.dashboard' : 'profil');
+        return redirect()->route($user->isAdmin() ? 'admin.dashboard' : 'beranda');
     }
 
     public function resendOtp(Request $request)
@@ -165,7 +165,7 @@ class AuthController extends Controller
             'password' => $data['password'],
         ]);
 
-        return redirect()->route('profil');
+        return redirect()->route('beranda');
     }
 
     // ---------- LOGOUT ----------

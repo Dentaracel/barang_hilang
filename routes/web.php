@@ -1,13 +1,29 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\PostingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingsController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'))->name('home');
+
+Route::get('/beranda', function (\Illuminate\Http\Request $request) {
+    $q = trim((string) $request->query('q', ''));
+    $jenis = $request->query('jenis', 'semua');
+
+    $posts = \App\Models\Post::with('user', 'images')
+        ->when($q !== '', fn ($query) => $query->where('judul', 'like', "%{$q}%"))
+        ->when(in_array($jenis, ['kehilangan', 'ditemukan'], true), fn ($query) => $query->where('jenis', $jenis))
+        ->latest()
+        ->limit(20)
+        ->get();
+
+    return view('Beranda_login.index', compact('posts', 'q', 'jenis'));
+})->middleware('auth')->name('beranda');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -28,6 +44,15 @@ Route::middleware('guest')->group(function () {
     Route::get('/lupa-sandi/baru', [PasswordResetController::class, 'showNew'])->name('reset.new.form');
     Route::post('/lupa-sandi/baru', [PasswordResetController::class, 'saveNew'])->name('reset.new');
 });
+
+Route::post('/posting', [PostingController::class, 'store'])->middleware('auth')->name('posting.store');
+Route::delete('/posting/{post}', [PostingController::class, 'destroy'])->middleware('auth')->name('posting.destroy');
+
+Route::post('/comments/{post}', [CommentController::class, 'store'])->middleware('auth')->name('comments.store');
+Route::post('/comments/{comment}/vote', [CommentController::class, 'vote'])->middleware('auth')->name('comments.vote');
+Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->middleware('auth')->name('comments.destroy');
+
+Route::get('/api/posts/{post}/comments', [CommentController::class, 'index'])->middleware('auth');
 
 Route::middleware('auth')->group(function () {
     Route::get('/lengkapi-akun', [AuthController::class, 'showLengkapi'])->name('lengkapi');
@@ -62,6 +87,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     });
 
+Route::post('/posting', [PostingController::class, 'store'])->middleware('auth')->name('posting.store');
+Route::delete('/posting/{post}', [PostingController::class, 'destroy'])->middleware('auth')->name('posting.destroy');
+
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/', fn () => view('admin.dashboard'))->name('admin.dashboard');
 });
+
+Route::post('/posting', [PostingController::class, 'store'])->middleware('auth')->name('posting.store');
+Route::delete('/posting/{post}', [PostingController::class, 'destroy'])->middleware('auth')->name('posting.destroy');

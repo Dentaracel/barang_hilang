@@ -158,10 +158,76 @@
   }
   .pf-panel.active { display: block; }
   .pf-empty { text-align: center; color: var(--muted); padding: 1.25rem .8rem; }
-  .pf-item { padding: .9rem 1.1rem; margin-bottom: .65rem; border-radius: 14px; }
-  .pf-item:last-child { margin-bottom: 0; }
-  .pf-item b { color: var(--text); }
-  .pf-item small { color: var(--muted); }
+  .pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .9rem; }
+  .pf-post {
+    border-radius: 16px; overflow: hidden; background: var(--card-solid);
+    border: 1px solid var(--line); box-shadow: var(--shadow); text-align: left;
+  }
+  .pf-post img { width: 100%; height: 170px; object-fit: cover; display: block; cursor: zoom-in; }
+  .pf-post-body { padding: .85rem 1rem; }
+  .pf-post-title { margin: 0 0 .25rem; font-size: 1rem; font-weight: 700; color: var(--text); }
+  .pf-post-desc { margin: 0 0 .5rem; color: var(--text); font-size: .92rem; line-height: 1.45; }
+  .pf-post-meta { font-size: .78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; }
+  .pf-post-meta a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .pf-post-meta a:hover { text-decoration: underline; }
+  .img-lightbox {
+    position: fixed; inset: 0; z-index: 250;
+    display: grid; place-items: center; padding: 1.25rem;
+    background: rgb(15 23 42 / 0.88);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: 0; visibility: hidden;
+    transition: opacity .2s ease, visibility .2s ease;
+  }
+  .img-lightbox.show { opacity: 1; visibility: visible; }
+  
+  .lightbox-carousel {
+    position: relative;
+    max-width: 90vw;
+    max-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .lightbox-carousel img {
+    max-width: 95vw; max-height: 90vh; object-fit: contain;
+    border-radius: 14px; box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);
+  }
+  
+  .lightbox-carousel .img-carousel-zones {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    z-index: 1;
+  }
+  
+  .lightbox-carousel .img-carousel-zone.left {
+    flex: 1;
+    cursor: w-resize;
+  }
+  
+  .lightbox-carousel .img-carousel-zone.center {
+    flex: 2;
+    cursor: default;
+  }
+  
+  .lightbox-carousel .img-carousel-zone.right {
+    flex: 1;
+    cursor: e-resize;
+  }
+  
+  .lightbox-carousel .img-carousel-dots {
+    bottom: -40px;
+  }
+
+  .img-lightbox-close {
+    position: fixed; top: 1rem; right: 1rem;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    background: rgb(15 23 42 / 0.65); color: #fff;
+    font-size: 1.2rem; cursor: pointer; display: grid; place-items: center;
+    z-index: 251;
+  }
 
   @media (max-width: 640px) {
     .pf-cover { height: 140px; }
@@ -213,21 +279,120 @@
   </div>
 
   <div class="glass pf-panel active" id="t-a">
-    @forelse ($hilang as $b)
-      <div class="glass pf-item"><b>{{ $b->nama }}</b><br><small>{{ $b->lokasi }} · {{ $b->tanggal->format('d M Y') }}</small></div>
-    @empty
+    @if ($hilang->isEmpty())
       <div class="pf-empty">Belum ada laporan kehilangan.</div>
-    @endforelse
+    @else
+      <div class="pf-grid">
+        @foreach ($hilang as $p)
+          <article class="pf-post">
+            @if($p->images->count() > 0)
+              <div class="img-carousel" data-post-id="{{ $p->id }}">
+                <div class="img-carousel-track">
+                  @foreach($p->images as $img)
+                    <img src="{{ asset('storage/'.$img->path) }}" alt="Foto laporan" data-post-id="{{ $p->id }}">
+                  @endforeach
+                </div>
+                @if($p->images->count() > 1)
+                  <div class="img-carousel-zones">
+                    <div class="img-carousel-zone left" data-action="prev"></div>
+                    <div class="img-carousel-zone center" data-action="zoom"></div>
+                    <div class="img-carousel-zone right" data-action="next"></div>
+                  </div>
+                  <div class="img-carousel-dots">
+                    @foreach($p->images as $index => $img)
+                      <span class="dot {{ $index === 0 ? 'active' : '' }}"></span>
+                    @endforeach
+                  </div>
+                @else
+                  <div class="img-carousel-zones">
+                    <div class="img-carousel-zone center" data-action="zoom" style="flex: 1;"></div>
+                  </div>
+                @endif
+              </div>
+            @else
+              <img src="{{ asset('storage/'.$p->foto) }}" alt="Foto laporan kehilangan" data-post-id="single-{{ $p->id }}">
+            @endif
+            <div class="pf-post-body">
+              @if ($p->judul)<h3 class="pf-post-title">{{ $p->judul }}</h3>@endif
+              <p class="pf-post-desc">{{ $p->deskripsi }}</p>
+              <div class="pf-post-meta">
+                @if ($p->lokasi_nama)<span>📍 {{ $p->lokasi_nama }}</span>@endif
+                @if ($p->latitude && $p->longitude)
+                  <button type="button" class="js-view-map" data-lat="{{ $p->latitude }}" data-lng="{{ $p->longitude }}" data-label="{{ $p->lokasi_nama ?: $p->judul }}" style="background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; font-size:inherit;">Lihat Peta</button>
+                @endif
+                <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
+              </div>
+            </div>
+          </article>
+        @endforeach
+      </div>
+    @endif
   </div>
 
   <div class="glass pf-panel" id="t-b">
-    @forelse ($ditemukan as $b)
-      <div class="glass pf-item"><b>{{ $b->nama }}</b><br><small>{{ $b->lokasi }} · {{ $b->tanggal->format('d M Y') }}</small></div>
-    @empty
+    @if ($ditemukan->isEmpty())
       <div class="pf-empty">Belum ada laporan penemuan.</div>
-    @endforelse
+    @else
+      <div class="pf-grid">
+        @foreach ($ditemukan as $p)
+          <article class="pf-post">
+            @if($p->images->count() > 0)
+              <div class="img-carousel" data-post-id="{{ $p->id }}">
+                <div class="img-carousel-track">
+                  @foreach($p->images as $img)
+                    <img src="{{ asset('storage/'.$img->path) }}" alt="Foto laporan" data-post-id="{{ $p->id }}">
+                  @endforeach
+                </div>
+                @if($p->images->count() > 1)
+                  <div class="img-carousel-zones">
+                    <div class="img-carousel-zone left" data-action="prev"></div>
+                    <div class="img-carousel-zone center" data-action="zoom"></div>
+                    <div class="img-carousel-zone right" data-action="next"></div>
+                  </div>
+                  <div class="img-carousel-dots">
+                    @foreach($p->images as $index => $img)
+                      <span class="dot {{ $index === 0 ? 'active' : '' }}"></span>
+                    @endforeach
+                  </div>
+                @else
+                  <div class="img-carousel-zones">
+                    <div class="img-carousel-zone center" data-action="zoom" style="flex: 1;"></div>
+                  </div>
+                @endif
+              </div>
+            @else
+              <img src="{{ asset('storage/'.$p->foto) }}" alt="Foto laporan penemuan" data-post-id="single-{{ $p->id }}">
+            @endif
+            <div class="pf-post-body">
+              @if ($p->judul)<h3 class="pf-post-title">{{ $p->judul }}</h3>@endif
+              <p class="pf-post-desc">{{ $p->deskripsi }}</p>
+              <div class="pf-post-meta">
+                @if ($p->lokasi_nama)<span>📍 {{ $p->lokasi_nama }}</span>@endif
+                @if ($p->latitude && $p->longitude)
+                  <button type="button" class="js-view-map" data-lat="{{ $p->latitude }}" data-lng="{{ $p->longitude }}" data-label="{{ $p->lokasi_nama ?: $p->judul }}" style="background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; font-size:inherit;">Lihat Peta</button>
+                @endif
+                <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
+              </div>
+            </div>
+          </article>
+        @endforeach
+      </div>
+    @endif
   </div>
 
+</div>
+
+<div class="img-lightbox" id="imgLightbox" aria-hidden="true">
+  <button type="button" class="img-lightbox-close" id="closeLightbox" aria-label="Tutup">✕</button>
+  <div class="lightbox-carousel">
+    <img id="lightboxImg" src="" alt="Preview layar penuh">
+    <div class="img-carousel-zones" id="lbZones">
+      <div class="img-carousel-zone left" data-action="prev"></div>
+      <div class="img-carousel-zone center"></div>
+      <div class="img-carousel-zone right" data-action="next"></div>
+    </div>
+    <div class="img-carousel-dots" id="lbDots"></div>
+  </div>
 </div>
 
 <script>
@@ -236,5 +401,194 @@
     t.classList.add('active');
     document.getElementById('t-' + t.dataset.t).classList.add('active');
   }));
+
+  const lb = document.getElementById('imgLightbox');
+  const lbImg = document.getElementById('lightboxImg');
+  const lbZones = document.getElementById('lbZones');
+  const lbDots = document.getElementById('lbDots');
+  const carousels = new Map();
+  let lbImages = [];
+  let lbIndex = 0;
+
+  document.querySelectorAll('.img-carousel').forEach(carousel => {
+    const track = carousel.querySelector('.img-carousel-track');
+    const images = carousel.querySelectorAll('img');
+    const dots = carousel.querySelectorAll('.dot');
+    const zones = carousel.querySelectorAll('.img-carousel-zone');
+    
+    if (images.length === 0) return;
+
+    let currentIndex = 0;
+    let startX = 0;
+    let isDragging = false;
+
+    const postId = carousel.dataset.postId;
+    const imageUrls = Array.from(images).map(img => img.src);
+    carousels.set(postId, imageUrls);
+
+    const updateCarousel = () => {
+      track.style.transform = `translateX(-${currentIndex * 100}%)`;
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentIndex);
+      });
+    };
+
+    const goToSlide = (index) => {
+      currentIndex = (index + images.length) % images.length;
+      updateCarousel();
+    };
+
+    zones.forEach(zone => {
+      zone.addEventListener('click', (e) => {
+        const action = zone.dataset.action;
+        if (action === 'prev') {
+          goToSlide(currentIndex - 1);
+        } else if (action === 'next') {
+          goToSlide(currentIndex + 1);
+        } else if (action === 'zoom') {
+          openLightbox(postId, currentIndex);
+        }
+      });
+    });
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToSlide(i);
+      });
+    });
+
+    carousel.addEventListener('touchstart', (e) => {
+      startX = e.touches[0].clientX;
+      isDragging = true;
+    });
+
+    carousel.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      const currentX = e.touches[0].clientX;
+      const diff = startX - currentX;
+      if (Math.abs(diff) > 10) {
+        e.preventDefault();
+      }
+    });
+
+    carousel.addEventListener('touchend', (e) => {
+      if (!isDragging) return;
+      const endX = e.changedTouches[0].clientX;
+      const diff = startX - endX;
+      
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) {
+          goToSlide(currentIndex + 1);
+        } else {
+          goToSlide(currentIndex - 1);
+        }
+      }
+      isDragging = false;
+    });
+  });
+
+  document.querySelectorAll('.pf-post img:not(.img-carousel img)').forEach(img => {
+    img.addEventListener('click', () => {
+      openLightbox(null, 0, img.src);
+    });
+  });
+
+  const openLightbox = (postId, index, singleUrl = null) => {
+    if (singleUrl) {
+      lbImages = [singleUrl];
+      lbIndex = 0;
+      lbZones.style.display = 'none';
+      lbDots.style.display = 'none';
+    } else {
+      lbImages = carousels.get(postId) || [];
+      lbIndex = index;
+      if (lbImages.length > 1) {
+        lbZones.style.display = 'flex';
+        lbDots.style.display = 'flex';
+      } else {
+        lbZones.style.display = 'none';
+        lbDots.style.display = 'none';
+      }
+    }
+    
+    updateLightbox();
+    lb.classList.add('show');
+    lb.setAttribute('aria-hidden', 'false');
+  };
+
+  const updateLightbox = () => {
+    if (lbImages.length === 0) return;
+    lbImg.src = lbImages[lbIndex];
+    
+    lbDots.innerHTML = '';
+    if (lbImages.length > 1) {
+      lbImages.forEach((_, i) => {
+        const dot = document.createElement('span');
+        dot.className = `dot ${i === lbIndex ? 'active' : ''}`;
+        dot.addEventListener('click', () => {
+          lbIndex = i;
+          updateLightbox();
+        });
+        lbDots.appendChild(dot);
+      });
+    }
+  };
+
+  const goToLightboxSlide = (direction) => {
+    if (lbImages.length <= 1) return;
+    lbIndex = (lbIndex + direction + lbImages.length) % lbImages.length;
+    updateLightbox();
+  };
+
+  lbZones.querySelectorAll('.img-carousel-zone').forEach(zone => {
+    zone.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const action = zone.dataset.action;
+      if (action === 'prev') {
+        goToLightboxSlide(-1);
+      } else if (action === 'next') {
+        goToLightboxSlide(1);
+      }
+    });
+  });
+
+  const closeLb = () => {
+    lb?.classList.remove('show');
+    lb?.setAttribute('aria-hidden', 'true');
+  };
+
+  document.getElementById('closeLightbox')?.addEventListener('click', closeLb);
+  lb?.addEventListener('click', (e) => { if (e.target === lb || e.target.classList.contains('lightbox-carousel')) closeLb(); });
+  
+  document.addEventListener('keydown', (e) => {
+    if (!lb?.classList.contains('show')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') goToLightboxSlide(-1);
+    if (e.key === 'ArrowRight') goToLightboxSlide(1);
+  });
+
+  let lbStartX = 0;
+  let lbDragging = false;
+
+  lb.addEventListener('touchstart', (e) => {
+    lbStartX = e.touches[0].clientX;
+    lbDragging = true;
+  });
+
+  lb.addEventListener('touchend', (e) => {
+    if (!lbDragging) return;
+    const endX = e.changedTouches[0].clientX;
+    const diff = lbStartX - endX;
+    
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) {
+        goToLightboxSlide(1);
+      } else {
+        goToLightboxSlide(-1);
+      }
+    }
+    lbDragging = false;
+  });
 </script>
 @endsection
