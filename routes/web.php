@@ -1,8 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\PostingController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\PostingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingsController;
@@ -46,6 +47,12 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/posting', [PostingController::class, 'store'])->middleware('auth')->name('posting.store');
 Route::delete('/posting/{post}', [PostingController::class, 'destroy'])->middleware('auth')->name('posting.destroy');
+
+Route::post('/comments/{post}', [CommentController::class, 'store'])->middleware('auth')->name('comments.store');
+Route::post('/comments/{comment}/vote', [CommentController::class, 'vote'])->middleware('auth')->name('comments.vote');
+Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->middleware('auth')->name('comments.destroy');
+
+Route::get('/api/posts/{post}/comments', [CommentController::class, 'index'])->middleware('auth');
 
 Route::middleware('auth')->group(function () {
     Route::get('/lengkapi-akun', [AuthController::class, 'showLengkapi'])->name('lengkapi');

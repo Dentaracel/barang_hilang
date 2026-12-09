@@ -59,6 +59,10 @@ class PostingController extends Controller
 
         $post->delete();
 
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true]);
+        }
+
         return back();
     }
 }

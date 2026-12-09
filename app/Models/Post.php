@@ -28,4 +28,9 @@ class Post extends Model
     {
         return $this->hasMany(PostImage::class)->orderBy('order');
     }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class)->with('user')->orderBy('score', 'desc');
+    }
 }
