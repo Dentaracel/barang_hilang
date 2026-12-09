@@ -177,7 +177,7 @@
 
     @auth
     <div class="post-overlay" id="postModal" aria-hidden="true">
-        <div class="post-box glass" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
+        <div class="post-box glass" role="dialog" aria-modal="true" aria-labelledby="postModalTitle" style="padding: 1.4rem; overflow-y: auto;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
                 <h2 id="postModalTitle" style="margin:0; font-size:1.25rem;">Buat Posting</h2>
                 <button type="button" id="closePostModal" aria-label="Tutup" style="background:none; border:0; font-size:1.25rem; color:var(--muted); cursor:pointer;">✕</button>
@@ -444,7 +444,7 @@
 
     @auth
     <div class="post-overlay" id="postModal" aria-hidden="true">
-        <div class="post-box glass" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
+        <div class="post-box glass" role="dialog" aria-modal="true" aria-labelledby="postModalTitle" style="padding: 1.4rem; overflow-y: auto;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
                 <h2 id="postModalTitle" style="margin:0; font-size:1.25rem;">Buat Posting</h2>
                 <button type="button" id="closePostModal" aria-label="Tutup" style="background:none; border:0; font-size:1.25rem; color:var(--muted); cursor:pointer;">✕</button>
