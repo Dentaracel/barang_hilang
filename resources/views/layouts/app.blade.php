@@ -120,13 +120,15 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <div class="post-overlay" id="viewMapModal" aria-hidden="true">
-        <div class="post-box glass" role="dialog" aria-modal="true" style="max-width:480px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem;">
-                <h2 id="viewMapTitle" style="margin:0; font-size:1.15rem;">Lokasi Barang</h2>
-                <button type="button" id="closeViewMap" aria-label="Tutup" style="background:none; border:0; font-size:1.25rem; color:var(--muted); cursor:pointer;">✕</button>
+        <div class="post-box glass" role="dialog" aria-modal="true" style="max-width:500px; max-height:400px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:.6rem 1rem; height:50px;">
+                <h2 id="viewMapTitle" style="margin:0; font-size:1rem;">Lokasi</h2>
+                <button type="button" id="closeViewMap" aria-label="Tutup" style="background:none; border:0; font-size:1rem; color:var(--text); cursor:pointer; padding:0;">✕</button>
             </div>
-            <div id="viewMapCanvas" style="height:280px; border-radius:14px; border:1px solid var(--line); overflow:hidden; margin-bottom:.85rem;"></div>
-            <a id="viewMapExternal" href="#" target="_blank" rel="noopener" class="btn" style="display:block; text-align:center; text-decoration:none; background:var(--aurora); color:#fff; border:0;">Buka di Google Maps</a>
+            <div id="viewMapCanvas" style="height:300px; width:100%;"></div>
+            <div style="padding:.6rem 1rem; display:flex; align-items:center; justify-content:center; height:50px; border-top:1px solid var(--line);">
+                <a id="viewMapExternal" href="#" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600; text-decoration:none; font-size:.9rem;">Buka di Google Maps</a>
+            </div>
         </div>
     </div>
 
@@ -152,8 +154,9 @@
                 const label = btn.dataset.label || 'Lokasi Barang';
                 if (isNaN(lat) || isNaN(lng)) return;
 
-                titleEl.textContent = label;
-                extLink.href = `https://maps.google.com/?q=${lat},${lng}`;
+                const cleanLabel = label.replace(/📍\s*/, '');
+                titleEl.textContent = cleanLabel;
+                extLink.href = `https://www.google.com/maps?q=${lat},${lng}`;
                 modal.classList.add('show');
                 modal.setAttribute('aria-hidden', 'false');
 
@@ -246,12 +249,16 @@
         }
         .post-overlay.show { opacity: 1; visibility: visible; }
         .post-box {
-            width: 100%; max-width: 440px; padding: 1.4rem;
-            max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain;
+            width: 100%; max-width: 440px; padding: 0;
+            max-height: calc(100dvh - 2rem); overflow-y: scroll; overscroll-behavior: contain;
+            scrollbar-width: none;
             border-radius: 22px; background: var(--card-solid);
             border: 1px solid var(--line); box-shadow: var(--glass-shadow);
             transform: translateY(12px) scale(.97);
             transition: transform .25s cubic-bezier(.22, 1, .36, 1);
+        }
+        .post-box::-webkit-scrollbar {
+            display: none;
         }
         .post-overlay.show .post-box { transform: none; }
     </style>
@@ -380,13 +387,15 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <div class="post-overlay" id="viewMapModal" aria-hidden="true">
-        <div class="post-box glass" role="dialog" aria-modal="true" style="max-width:480px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem;">
-                <h2 id="viewMapTitle" style="margin:0; font-size:1.15rem;">Lokasi Barang</h2>
-                <button type="button" id="closeViewMap" aria-label="Tutup" style="background:none; border:0; font-size:1.25rem; color:var(--muted); cursor:pointer;">✕</button>
+        <div class="post-box glass" role="dialog" aria-modal="true" style="max-width:500px; max-height:400px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:.6rem 1rem; height:50px;">
+                <h2 id="viewMapTitle" style="margin:0; font-size:1rem;">Lokasi</h2>
+                <button type="button" id="closeViewMap" aria-label="Tutup" style="background:none; border:0; font-size:1rem; color:var(--text); cursor:pointer; padding:0;">✕</button>
             </div>
-            <div id="viewMapCanvas" style="height:280px; border-radius:14px; border:1px solid var(--line); overflow:hidden; margin-bottom:.85rem;"></div>
-            <a id="viewMapExternal" href="#" target="_blank" rel="noopener" class="btn" style="display:block; text-align:center; text-decoration:none; background:var(--aurora); color:#fff; border:0;">Buka di Google Maps</a>
+            <div id="viewMapCanvas" style="height:300px; width:100%;"></div>
+            <div style="padding:.6rem 1rem; display:flex; align-items:center; justify-content:center; height:50px; border-top:1px solid var(--line);">
+                <a id="viewMapExternal" href="#" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600; text-decoration:none; font-size:.9rem;">Buka di Google Maps</a>
+            </div>
         </div>
     </div>
 
@@ -412,8 +421,9 @@
                 const label = btn.dataset.label || 'Lokasi Barang';
                 if (isNaN(lat) || isNaN(lng)) return;
 
-                titleEl.textContent = label;
-                extLink.href = `https://maps.google.com/?q=${lat},${lng}`;
+                const cleanLabel = label.replace(/📍\s*/, '');
+                titleEl.textContent = cleanLabel;
+                extLink.href = `https://www.google.com/maps?q=${lat},${lng}`;
                 modal.classList.add('show');
                 modal.setAttribute('aria-hidden', 'false');
 
@@ -506,12 +516,16 @@
         }
         .post-overlay.show { opacity: 1; visibility: visible; }
         .post-box {
-            width: 100%; max-width: 440px; padding: 1.4rem;
-            max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain;
+            width: 100%; max-width: 440px; padding: 0;
+            max-height: calc(100dvh - 2rem); overflow-y: scroll; overscroll-behavior: contain;
+            scrollbar-width: none;
             border-radius: 22px; background: var(--card-solid);
             border: 1px solid var(--line); box-shadow: var(--glass-shadow);
             transform: translateY(12px) scale(.97);
             transition: transform .25s cubic-bezier(.22, 1, .36, 1);
+        }
+        .post-box::-webkit-scrollbar {
+            display: none;
         }
         .post-overlay.show .post-box { transform: none; }
     </style>
