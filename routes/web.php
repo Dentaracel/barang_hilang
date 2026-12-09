@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PostingController;
@@ -62,6 +63,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/pencarian/riwayat/{history}', [SearchController::class, 'destroy'])->name('pencarian.riwayat.hapus');
     Route::delete('/pencarian/riwayat', [SearchController::class, 'clear'])->name('pencarian.riwayat.bersih');
     Route::get('/u/{username}', [SearchController::class, 'show'])->name('profil.publik');
+
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+    Route::get('/chat/{username}', [ChatController::class, 'show'])->name('chat.show');
+    Route::post('/chat/{conversation}/messages', [ChatController::class, 'send'])->name('chat.send');
+    Route::post('/chat/{conversation}/read', [ChatController::class, 'markRead'])->name('chat.read');
 
     Route::get('/profil', function () {
             if (! auth()->user()->username || ! auth()->user()->password || ! auth()->user()->no_hp) {

@@ -41,6 +41,22 @@
         }
         .back-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
         .page-main { padding-top: 4rem; }
+        .nav-chat-link { position: relative; }
+        .nav-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 9px;
+            height: 9px;
+            border-radius: 999px;
+            background: #ef4444;
+            border: 2px solid var(--card-solid);
+            display: none;
+            pointer-events: none;
+        }
+        .nav-dot.show { display: block; }
+        .nav-center { position: relative; }
+        .nav-toggle-dot { top: 4px; right: 4px; border-color: #0284c7; }
         h1, h2 {
             font-weight: 700;
             letter-spacing: -0.02em;
@@ -94,8 +110,9 @@
             </a>
 
             {{-- Chating --}}
-            <a href="#" class="nav-item {{ request()->is('chat*') ? 'active' : '' }}" title="Chating">
+            <a href="{{ route('chat.index') }}" class="nav-item nav-chat-link {{ request()->is('chat*') ? 'active' : '' }}" title="Chating">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+                <span class="nav-dot {{ !empty($hasUnreadChat) ? 'show' : '' }}" id="navChatDot" aria-label="Pesan belum dibaca"></span>
             </a>
 
             {{-- Posting --}}
@@ -113,6 +130,7 @@
         {{-- Toggle (+) --}}
         <button type="button" class="nav-item nav-center" id="navToggle" aria-expanded="false" aria-controls="navItems" title="Menu">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="nav-dot nav-toggle-dot {{ !empty($hasUnreadChat) ? 'show' : '' }}" id="navToggleDot" aria-hidden="true"></span>
         </button>
     </nav>
 
@@ -173,6 +191,22 @@
                 }, 150);
             });
         })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!window.Echo) return;
+            const dot = document.getElementById('navChatDot');
+            const toggleDot = document.getElementById('navToggleDot');
+            if (!dot && !toggleDot) return;
+
+            const isChatPage = @json(request()->is('chat*'));
+
+            window.Echo.private('App.Models.User.{{ auth()->id() }}')
+                .listen('.message.sent', (e) => {
+                    if (isChatPage || window.activeChatConversationId === Number(e.conversation_id)) return;
+                    dot?.classList.add('show');
+                    toggleDot?.classList.add('show');
+                });
+        });
     </script>
 
     @auth
@@ -379,6 +413,22 @@
                 );
             });
         })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!window.Echo) return;
+            const dot = document.getElementById('navChatDot');
+            const toggleDot = document.getElementById('navToggleDot');
+            if (!dot && !toggleDot) return;
+
+            const isChatPage = @json(request()->is('chat*'));
+
+            window.Echo.private('App.Models.User.{{ auth()->id() }}')
+                .listen('.message.sent', (e) => {
+                    if (isChatPage || window.activeChatConversationId === Number(e.conversation_id)) return;
+                    dot?.classList.add('show');
+                    toggleDot?.classList.add('show');
+                });
+        });
     </script>
     @endauth
     </nav>
@@ -440,6 +490,22 @@
                 }, 150);
             });
         })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!window.Echo) return;
+            const dot = document.getElementById('navChatDot');
+            const toggleDot = document.getElementById('navToggleDot');
+            if (!dot && !toggleDot) return;
+
+            const isChatPage = @json(request()->is('chat*'));
+
+            window.Echo.private('App.Models.User.{{ auth()->id() }}')
+                .listen('.message.sent', (e) => {
+                    if (isChatPage || window.activeChatConversationId === Number(e.conversation_id)) return;
+                    dot?.classList.add('show');
+                    toggleDot?.classList.add('show');
+                });
+        });
     </script>
 
     @auth
@@ -646,6 +712,22 @@
                 );
             });
         })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!window.Echo) return;
+            const dot = document.getElementById('navChatDot');
+            const toggleDot = document.getElementById('navToggleDot');
+            if (!dot && !toggleDot) return;
+
+            const isChatPage = @json(request()->is('chat*'));
+
+            window.Echo.private('App.Models.User.{{ auth()->id() }}')
+                .listen('.message.sent', (e) => {
+                    if (isChatPage || window.activeChatConversationId === Number(e.conversation_id)) return;
+                    dot?.classList.add('show');
+                    toggleDot?.classList.add('show');
+                });
+        });
     </script>
     @endauth
 </body>

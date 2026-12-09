@@ -733,7 +733,7 @@
 
   <div class="hm-feed">
     @forelse ($posts as $p)
-      <article class="hm-card" data-user-id="{{ $p->user_id }}">
+      <article class="hm-card" data-user-id="{{ $p->user_id }}" data-username="{{ $p->user->username }}">
         <div class="hm-card-head" style="display:flex; align-items:center; gap:.5rem;">
           <a href="{{ route('profil.publik', $p->user->username) }}" class="hm-user">
             <div class="hm-avatar" @if($p->user->avatar) style="background:url('{{ asset('storage/'.$p->user->avatar) }}') center/cover" @endif>
@@ -1090,12 +1090,13 @@
       const badge = card.querySelector('.hm-badge');
       const jenis = badge ? badge.classList.contains('kehilangan') ? 'kehilangan' : 'ditemukan' : '';
       const userId = card.dataset.userId || '';
+      const username = card.dataset.username || '';
       const isOwner = userId === '{{ auth()->id() }}';
       const mapButton = card.querySelector('.js-view-map');
       const latitude = mapButton?.dataset.lat || '';
       const longitude = mapButton?.dataset.lng || '';
       
-      postDataMap.set(postId, { judul, deskripsi, lokasi, images, jenis, isOwner, latitude, longitude });
+      postDataMap.set(postId, { judul, deskripsi, lokasi, images, jenis, isOwner, username, latitude, longitude });
 
       body.addEventListener('click', (e) => {
         if (e.target.closest('button, a')) return;
@@ -1131,9 +1132,9 @@
         } else if (action === 'report') {
           alert('Laporkan postingan');
         } else if (action === 'view-profile') {
-          window.location.href = `/u/${post.user?.username || ''}`;
+          if (post.username) window.location.href = `/u/${encodeURIComponent(post.username)}`;
         } else if (action === 'chat') {
-          alert('Chat pribadi (fitur akan segera hadir)');
+          if (post.username) window.location.href = `/chat/${encodeURIComponent(post.username)}`;
         }
         
         document.querySelectorAll('.pdm-dropdown').forEach(d => d.classList.remove('show'));
@@ -1252,9 +1253,11 @@
           } else if (action === 'report') {
             alert('Laporkan postingan');
           } else if (action === 'view-profile') {
-            alert('View profile');
+            const p = postDataMap.get(pid);
+            if (p?.username) window.location.href = `/u/${encodeURIComponent(p.username)}`;
           } else if (action === 'chat') {
-            alert('Chat pribadi (fitur akan segera hadir)');
+            const p = postDataMap.get(pid);
+            if (p?.username) window.location.href = `/chat/${encodeURIComponent(p.username)}`;
           }
           
           pdmDropdown.classList.remove('show');
@@ -1632,9 +1635,9 @@
           } else if (action === 'report') {
             alert('Laporkan pesan');
           } else if (action === 'view-profile') {
-            window.location.href = `/u/${comment.user.username}`;
+            window.location.href = `/u/${encodeURIComponent(comment.user.username)}`;
           } else if (action === 'chat') {
-            alert('Chat pribadi (fitur akan segera hadir)');
+            window.location.href = `/chat/${encodeURIComponent(comment.user.username)}`;
           }
           
           document.querySelectorAll('.pdm-dropdown').forEach(d => d.classList.remove('show'));

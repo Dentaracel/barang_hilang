@@ -261,8 +261,7 @@
       </div>
       @if ($user->id !== auth()->id())
         <div class="pf-actions">
-          {{-- TODO (tim chat): ganti "#" dengan route chat, mis. route('chat.show', $user->username) --}}
-          <a href="#" class="pf-btn">💬 Chat</a>
+          <a href="{{ route('chat.show', $user->username) }}" class="pf-btn">💬 Chat</a>
         </div>
       @endif
     </div>
