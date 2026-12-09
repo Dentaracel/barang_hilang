@@ -172,6 +172,30 @@
   }
   .hm-meta a { color: var(--accent); text-decoration: none; font-weight: 600; }
   .hm-meta a:hover { text-decoration: underline; }
+  .hm-see-more {
+    margin-left: auto;
+    font-weight: 600;
+    color: var(--muted);
+    position: relative;
+    transition: color .2s ease, transform .25s cubic-bezier(.22, 1, .36, 1);
+  }
+  .hm-see-more::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -2px;
+    height: 1.5px;
+    background: var(--aurora);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .25s cubic-bezier(.22, 1, .36, 1);
+  }
+  .hm-see-more:hover {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+  .hm-see-more:hover::after {
+    transform: scaleX(1);
+  }
 
   .hm-empty { padding: 2.5rem 1.5rem; text-align: center; color: var(--muted); border-radius: 20px; }
 
@@ -741,7 +765,7 @@
             </div>
             <div class="hm-user-meta">
               <span class="hm-user-name">{{ $p->user->name }}</span>
-              <span class="hm-user-sub">{{ '@'.$p->user->username }} · {{ $p->created_at->locale('id')->diffForHumans() }}</span>
+              <span class="hm-user-sub">{{ '@'.$p->user->username }}@if($p->user_id === auth()->id()) <span style="font-weight:300; opacity:.75;">(Me)</span>@endif · {{ $p->created_at->locale('id')->diffForHumans() }}</span>
             </div>
           </a>
           <div class="hm-menu" data-post-id="{{ $p->id }}" style="margin-left:auto;">
@@ -750,11 +774,11 @@
             </button>
             <div class="pdm-dropdown" id="hmDropdown-{{ $p->id }}">
               @if(auth()->id() === $p->user_id)
-                <button class="pdm-dropdown-item danger" data-action="delete">🗑️ Hapus postingan</button>
+                <button class="pdm-dropdown-item danger" data-action="delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Hapus postingan</button>
               @else
-                <button class="pdm-dropdown-item" data-action="report">🚩 Laporkan postingan</button>
-                <button class="pdm-dropdown-item" data-action="view-profile">👤 Lihat profil</button>
-                <button class="pdm-dropdown-item" data-action="chat">💬 Chat pribadi</button>
+                <button class="pdm-dropdown-item" data-action="report"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Laporkan postingan</button>
+                <button class="pdm-dropdown-item" data-action="view-profile"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Lihat profil</button>
+                <button class="pdm-dropdown-item" data-action="chat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat pribadi</button>
               @endif
             </div>
           </div>
@@ -797,7 +821,7 @@
             @if ($p->latitude && $p->longitude)
               <button type="button" class="js-view-map" data-lat="{{ $p->latitude }}" data-lng="{{ $p->longitude }}" data-label="{{ $p->lokasi_nama ?: $p->judul }}" style="background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; font-size:inherit;">Lihat Peta</button>
             @endif
-            <span style="margin-left:auto;">Tekan untuk melihat detail</span>
+            <span class="hm-see-more">Lihat selengkapnya</span>
           </div>
         </div>
       </article>
@@ -1229,12 +1253,12 @@
       
       pdmDropdown.innerHTML = '';
       if (data.isOwner) {
-        pdmDropdown.innerHTML = '<button class="pdm-dropdown-item danger" data-action="delete" data-post-id="' + postId + '">🗑️ Hapus postingan</button>';
+        pdmDropdown.innerHTML = '<button class="pdm-dropdown-item danger" data-action="delete" data-post-id="' + postId + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Hapus postingan</button>';
       } else {
         pdmDropdown.innerHTML = `
-          <button class="pdm-dropdown-item" data-action="report" data-post-id="${postId}">🚩 Laporkan postingan</button>
-          <button class="pdm-dropdown-item" data-action="view-profile" data-post-id="${postId}">👤 Lihat profil</button>
-          <button class="pdm-dropdown-item" data-action="chat" data-post-id="${postId}">💬 Chat pribadi</button>
+          <button class="pdm-dropdown-item" data-action="report" data-post-id="${postId}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Laporkan postingan</button>
+          <button class="pdm-dropdown-item" data-action="view-profile" data-post-id="${postId}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Lihat profil</button>
+          <button class="pdm-dropdown-item" data-action="chat" data-post-id="${postId}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat pribadi</button>
         `;
       }
       
@@ -1496,11 +1520,11 @@
       const userVote = comment.user_vote || null;
       
       const menuContent = isOwner
-        ? `<button class="pdm-dropdown-item" data-action="edit">✏️ Edit pesan</button>
-           <button class="pdm-dropdown-item danger" data-action="delete">🗑️ Hapus pesan</button>`
-        : `<button class="pdm-dropdown-item" data-action="report">🚩 Laporkan pesan</button>
-           <button class="pdm-dropdown-item" data-action="view-profile">👤 Lihat profil</button>
-           <button class="pdm-dropdown-item" data-action="chat">💬 Chat pribadi</button>`;
+        ? `<button class="pdm-dropdown-item" data-action="edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit pesan</button>
+           <button class="pdm-dropdown-item danger" data-action="delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Hapus pesan</button>`
+        : `<button class="pdm-dropdown-item" data-action="report"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Laporkan pesan</button>
+           <button class="pdm-dropdown-item" data-action="view-profile"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Lihat profil</button>
+           <button class="pdm-dropdown-item" data-action="chat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat pribadi</button>`;
       
       return `
         <div class="pdm-comment" data-comment-id="${comment.id}" data-is-owner="${isOwner ? 'true' : 'false'}">
