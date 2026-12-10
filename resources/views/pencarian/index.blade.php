@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-<div style="max-width:640px; margin:1rem auto;">
-  <form method="GET" action="{{ route('pencarian') }}" class="glass" style="display:flex; gap:.5rem; padding:.6rem;">
-    <input class="input" type="search" name="q" value="{{ $q }}" placeholder="Cari nama atau @username" autofocus>
-    <button class="btn" type="submit" style="width:auto; padding:.6rem 1.2rem;">Cari</button>
+<div style="max-width:760px; margin:0 auto;">
+  <form method="GET" action="{{ route('pencarian') }}" class="glass" style="display:flex; gap:.55rem; padding:.55rem; border-radius:18px; margin-bottom:.9rem;">
+    <input class="input" type="search" name="q" value="{{ $q }}" placeholder="Cari nama atau @username" autofocus style="flex:1;">
+    <button class="btn" type="submit" style="width:auto; padding:.6rem 1.2rem; background:var(--aurora); color:#fff; border:0;">Cari</button>
   </form>
 
   @if (mb_strlen($q) > 0 && mb_strlen($q) < 2)
