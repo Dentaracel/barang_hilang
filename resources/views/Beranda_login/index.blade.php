@@ -70,22 +70,27 @@
   .hm-menu-btn:hover { background: rgba(0, 0, 0, 0.1); }
 
   .pdm-dropdown {
-    position: absolute; top: 100%; right: 0;
-    background: var(--card-solid); border: 1px solid var(--line);
-    border-radius: 12px; box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
-    padding: 0.4rem 0; min-width: 180px; z-index: 100; display: none;
+    position: absolute; top: calc(100% + 6px); right: 0;
+    background: var(--card);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--glass-shadow);
+    padding: 0.4rem; min-width: 180px; z-index: 100;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(-8px) scale(0.95); transform-origin: top right;
+    transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.24s ease;
   }
-  .pdm-dropdown.show { display: block; }
+  .pdm-dropdown.show { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
 
   .pdm-dropdown-item {
-    padding: 0.6rem 1rem; cursor: pointer; font-size: 0.9rem;
-    color: var(--text); border-bottom: 1px solid var(--line);
-    transition: background 0.2s; display: flex; align-items: center; gap: 0.5rem;
-    white-space: nowrap;
+    padding: 0.55rem 0.85rem; cursor: pointer; font-size: 0.9rem;
+    color: var(--text); border: 0; border-radius: 8px; background: transparent;
+    transition: background 0.18s; display: flex; align-items: center; gap: 0.5rem;
+    white-space: nowrap; width: 100%; text-align: left;
     min-width: 200px;
   }
-  .pdm-dropdown-item:last-child { border-bottom: 0; }
-  .pdm-dropdown-item:hover { background: var(--line); }
+  .pdm-dropdown-item:hover { background: var(--accent-soft); }
   .pdm-dropdown-item.danger { color: var(--danger); }
   .pdm-dropdown-item.danger:hover { background: rgb(220 38 38 / 0.1); }
 
@@ -470,52 +475,6 @@
   .pdm-comment-report svg {
     width: 1.2em;
     height: 1.2em;
-  }
-
-  .pdm-dropdown {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    background: var(--card-solid);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
-    padding: 0.4rem 0;
-    min-width: 180px;
-    z-index: 100;
-    display: none;
-  }
-
-  .pdm-dropdown.show {
-    display: block;
-  }
-
-  .pdm-dropdown-item {
-    padding: 0.6rem 1rem;
-    cursor: pointer;
-    font-size: 0.9rem;
-    color: var(--text);
-    border-bottom: 1px solid var(--line);
-    transition: background 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .pdm-dropdown-item:last-child {
-    border-bottom: 0;
-  }
-
-  .pdm-dropdown-item:hover {
-    background: var(--line);
-  }
-
-  .pdm-dropdown-item.danger {
-    color: var(--danger);
-  }
-
-  .pdm-dropdown-item.danger:hover {
-    background: rgb(220 38 38 / 0.1);
   }
 
   .pdm-comment-bubble {
@@ -1137,6 +1096,12 @@
         });
         dropdown.classList.toggle('show');
       });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.hm-menu')) {
+        document.querySelectorAll('.pdm-dropdown.show').forEach(d => d.classList.remove('show'));
+      }
     });
 
     document.querySelectorAll('.pdm-dropdown-item').forEach(item => {
