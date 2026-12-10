@@ -171,7 +171,7 @@
   .pf-post-meta a { color: var(--accent); text-decoration: none; font-weight: 600; }
   .pf-post-meta a:hover { text-decoration: underline; }
   .img-lightbox {
-    position: fixed; inset: 0; z-index: 250;
+    position: fixed; inset: 0; z-index: 350;
     display: grid; place-items: center; padding: 1.25rem;
     background: rgb(15 23 42 / 0.88);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);

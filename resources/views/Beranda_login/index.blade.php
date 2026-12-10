@@ -322,7 +322,7 @@
   .pdm-info {
     padding: 1.2rem;
     border-bottom: 1px solid var(--line);
-    max-height: 300px;
+    max-height: 45vh;
     overflow-y: scroll;
     overflow-x: hidden;
     scrollbar-width: none;
@@ -376,11 +376,29 @@
   }
 
   .pdm-comments {
-    padding: 1.2rem;
-    flex: 1;
+    padding: 0.4rem 1.2rem;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    min-height: 100px;
+    align-items: center;
+    justify-content: center;
+    min-height: 25px;
+    border-top: 1px solid var(--line);
+    cursor: pointer;
+  }
+
+  .pdm-comments-swipe-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .pdm-comments-swipe-hint svg {
+    opacity: 0.6;
+    margin-top: 0.2rem;
   }
 
   .pdm-comments-title {
@@ -582,7 +600,7 @@
   }
 
   .post-detail-modal.expanded {
-    max-height: 90vh;
+    height: 85vh;
   }
 
   .post-detail-modal.expanded .pdm-header {
@@ -593,16 +611,42 @@
     display: none;
   }
 
+  .post-detail-modal.expanded .pdm-comments {
+    display: none;
+  }
+
+  .pdm-comments-expanded {
+    display: none;
+  }
+
+  .pdm-comments-expanded-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.8rem;
+  }
+
+  .pdm-comments-back {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0;
+  }
+
   .post-detail-modal.expanded .pdm-comments-expanded {
     display: flex;
     flex-direction: column;
     flex: 1;
     padding: 1.2rem;
-    overflow-y: auto;
+    overflow: hidden;
   }
 
-  .pdm-comments-expanded {
-    display: none;
+  .post-detail-modal.expanded .pdm-comments-expanded .pdm-comments-list {
+    flex: 1;
+    overflow-y: auto;
   }
 
   .pdm-comments-expanded .pdm-comments-list {
@@ -640,7 +684,7 @@
   }
 
   .img-lightbox {
-    position: fixed; inset: 0; z-index: 250;
+    position: fixed; inset: 0; z-index: 350;
     display: grid; place-items: center; padding: 1.25rem;
     background: rgb(15 23 42 / 0.88);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -696,6 +740,54 @@
     background: rgb(15 23 42 / 0.65); color: #fff;
     font-size: 1.2rem; cursor: pointer; display: grid; place-items: center;
     z-index: 251;
+  }
+
+  .map-modal {
+    width: 100%; max-width: 500px; max-height: 85vh;
+    background: var(--card-solid); border: 1px solid var(--line);
+    border-radius: 20px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+  }
+
+  .map-modal-header {
+    padding: 0.6rem 1rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 50px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .map-modal-header h3 {
+    margin: 0; font-size: 1rem; font-weight: 600;
+  }
+
+  .map-modal-close {
+    position: static;
+    font-size: 1rem; padding: 0;
+    background: none; border: none;
+    cursor: pointer; color: var(--text);
+  }
+
+  .map-modal-view {
+    height: 320px; width: 100%;
+  }
+
+  .map-modal-footer {
+    padding: 0.6rem 1rem;
+    display: flex; align-items: center; justify-content: center;
+    height: 50px;
+    border-top: 1px solid var(--line);
+  }
+
+  .map-modal-footer a {
+    color: var(--accent); font-weight: 600;
+    text-decoration: none; font-size: 0.9rem;
+  }
+
+  .pdm-inline-map {
+    width: 100%; height: 250px;
+    border-radius: 12px; overflow: hidden;
+    background: #ddd;
   }
 </style>
 
@@ -804,40 +896,45 @@
       <div class="pdm-dots" id="pdmDots"></div>
       <button type="button" class="pdm-close" id="closePdm" aria-label="Tutup">✕</button>
     </div>
-    <div class="pdm-body">
-      <div class="pdm-info">
-        <div class="pdm-header-row" style="display:flex; align-items:center; gap:.5rem; margin-bottom:0.6rem;">
-          <span class="hm-badge" id="pdmBadge" style="flex:none; font-size:.75rem; padding:.2rem .5rem; border-radius:6px;"></span>
-          <div class="hm-menu" id="pdmMenu" style="position:relative; margin-left:auto;">
-            <button class="hm-menu-btn" id="pdmMenuBtn">
-              <svg xmlns="http://www.w3.org/2000/svg" style="width: 1.2em;height: 1.2em;vertical-align: middle;fill: var(--muted);overflow: hidden;" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>
-            </button>
-            <div class="pdm-dropdown" id="pdmDropdown"></div>
-          </div>
-        </div>
-        <h2 class="pdm-title" id="pdmTitle" style="margin:0 0 0.6rem;"></h2>
-        <p class="pdm-desc" id="pdmDesc"></p>
-        <button type="button" class="pdm-show-more" id="pdmShowMore" style="display:none;">Tampilkan Selengkapnya</button>
-        <div class="pdm-location" id="pdmLocation"></div>
-      </div>
-    </div>
-    <div class="pdm-comments" id="pdmCommentsSection">
-      <div class="pdm-comments-title">Komentar</div>
-      <div class="pdm-comments-list" id="pdmCommentsList"></div>
-      <button type="button" class="pdm-show-more-comments" id="pdmShowMoreComments" style="display:none;">Tampilkan lainnya</button>
-      <div class="pdm-comment-input-wrapper">
-        <input type="text" class="pdm-comment-input" id="pdmCommentInput" placeholder="Tambahkan komentar...">
-        <button type="button" class="pdm-comment-send" id="pdmCommentSend">→</button>
-      </div>
-    </div>
-    <div class="pdm-comments-expanded" id="pdmCommentsExpanded">
-      <div class="pdm-comments-title">Komentar</div>
-      <div class="pdm-comments-list" id="pdmCommentsListExpanded"></div>
-      <div class="pdm-comment-input-wrapper">
-        <input type="text" class="pdm-comment-input" id="pdmCommentInputExpanded" placeholder="Tambahkan komentar...">
-        <button type="button" class="pdm-comment-send" id="pdmCommentSendExpanded">→</button>
-      </div>
-    </div>
+     <div class="pdm-body">
+       <div class="pdm-info">
+         <div class="pdm-header-row" style="display:flex; align-items:center; gap:.5rem; margin-bottom:0.6rem;">
+           <span class="hm-badge" id="pdmBadge" style="flex:none; font-size:.75rem; padding:.2rem .5rem; border-radius:6px;"></span>
+           <div class="hm-menu" id="pdmMenu" style="position:relative; margin-left:auto;">
+             <button class="hm-menu-btn" id="pdmMenuBtn">
+               <svg xmlns="http://www.w3.org/2000/svg" style="width: 1.2em;height: 1.2em;vertical-align: middle;fill: var(--muted);overflow: hidden;" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>
+             </button>
+             <div class="pdm-dropdown" id="pdmDropdown"></div>
+           </div>
+         </div>
+         <h2 class="pdm-title" id="pdmTitle" style="margin:0 0 0.6rem;"></h2>
+         <p class="pdm-desc" id="pdmDesc"></p>
+         <button type="button" class="pdm-show-more" id="pdmShowMore" style="display:none;">Tampilkan Selengkapnya</button>
+         <div class="pdm-location" id="pdmLocation"></div>
+         <div id="pdmMapContainer" style="display:none; margin-top:1rem;">
+           <div id="pdmMap" class="pdm-inline-map"></div>
+         </div>
+       </div>
+     </div>
+     <div class="pdm-comments" id="pdmCommentsSection">
+       <div class="pdm-comments-swipe-hint" id="pdmCommentsSwipeHint">
+         <svg width="7" height="6" viewBox="5 5 14 7" fill="none" stroke="currentColor" stroke-width="2">
+           <path d="M5 12l7-7 7 7"/>
+         </svg>
+         <span>Lihat komentar</span>
+       </div>
+     </div>
+     <div class="pdm-comments-expanded" id="pdmCommentsExpanded">
+       <div class="pdm-comments-expanded-header">
+         <span class="pdm-comments-title">Komentar</span>
+         <button type="button" class="pdm-comments-back" id="pdmCommentsBack">Kembali</button>
+       </div>
+       <div class="pdm-comments-list" id="pdmCommentsListExpanded"></div>
+       <div class="pdm-comment-input-wrapper">
+         <input type="text" class="pdm-comment-input" id="pdmCommentInputExpanded" placeholder="Tambahkan komentar...">
+         <button type="button" class="pdm-comment-send" id="pdmCommentSendExpanded">→</button>
+       </div>
+     </div>
   </div>
 </div>
 
@@ -857,14 +954,14 @@
 </div>
 
 <div class="post-detail-overlay" id="mapOverlay" aria-hidden="true">
-  <div class="post-detail-modal" style="max-width:500px; max-height:400px;">
-    <div class="pdm-header" style="padding:.6rem 1rem; display:flex; align-items:center; justify-content:space-between; height:50px;">
-      <h3 style="margin:0; font-size:1rem;">Lokasi</h3>
-      <button type="button" class="pdm-close" id="closeMapOverlay" aria-label="Tutup" style="position:static; font-size:1rem; padding:0;">✕</button>
+  <div class="map-modal">
+    <div class="map-modal-header">
+      <h3>Lokasi</h3>
+      <button type="button" class="map-modal-close" id="closeMapOverlay" aria-label="Tutup">✕</button>
     </div>
-    <div id="mapView" style="height:350px; width:100%;"></div>
-    <div id="viewMapExternal" style="padding:.6rem 1rem; display:flex; align-items:center; justify-content:center; height:50px; border-top:1px solid var(--line); cursor:pointer;">
-      <a id="googleMapsLink" target="_blank" style="color:var(--accent); font-weight:600; text-decoration:none; font-size:.9rem;">Buka di Google Maps</a>
+    <div id="mapView" class="map-modal-view"></div>
+    <div class="map-modal-footer">
+      <a id="googleMapsLink" target="_blank" rel="noopener">Buka di Google Maps</a>
     </div>
   </div>
 </div>
@@ -1251,61 +1348,73 @@
       });
       
       pdmDesc.textContent = data.deskripsi;
-      pdmDesc.classList.remove('expanded');
-      
-      const isLong = data.deskripsi.length > 150;
-      if (isLong) {
-        pdmDesc.style.maxHeight = '100px';
-        pdmShowMore.style.display = 'block';
-        pdmShowMore.textContent = 'Tampilkan Selengkapnya';
-      } else {
-        pdmShowMore.style.display = 'none';
-      }
+       pdmDesc.classList.remove('expanded');
+       
+       const isLong = data.deskripsi.length > 150;
+       if (isLong) {
+         pdmDesc.style.maxHeight = '100px';
+         pdmShowMore.style.display = 'block';
+         pdmShowMore.textContent = 'Tampilkan Selengkapnya';
+       } else {
+         pdmShowMore.style.display = 'none';
+       }
 
-      if (data.lokasi) {
-        pdmLocation.innerHTML = data.lokasi;
-        if (data.latitude && data.longitude) {
-          const viewMapBtn = document.createElement('button');
-          viewMapBtn.type = 'button';
-          viewMapBtn.textContent = 'Lihat Peta';
-          viewMapBtn.style.cssText = 'background:none; border:0; padding:0; margin-left:.5rem; color:var(--accent); font-weight:600; cursor:pointer; font-size:inherit;';
-          viewMapBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openMapOverlay(data.latitude, data.longitude, data.lokasi);
+       if (data.lokasi) {
+         pdmLocation.innerHTML = data.lokasi;
+         pdmLocation.classList.add('show');
+       } else {
+         pdmLocation.classList.remove('show');
+       }
+
+       const pdmMapContainer = document.getElementById('pdmMapContainer');
+       const pdmMap = document.getElementById('pdmMap');
+       if (data.latitude && data.longitude) {
+         pdmMapContainer.style.display = 'block';
+         if (!pdmMap._leaflet_id) {
+           const inlineMap = L.map(pdmMap).setView([data.latitude, data.longitude], 15);
+           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+             attribution: '© OpenStreetMap'
+           }).addTo(inlineMap);
+           L.marker([data.latitude, data.longitude]).addTo(inlineMap);
+           pdmMap._leaflet_map = inlineMap;
+         } else {
+           pdmMap._leaflet_map.setView([data.latitude, data.longitude], 15);
+         }
+         setTimeout(() => pdmMap._leaflet_map.invalidateSize(), 100);
+       } else {
+         pdmMapContainer.style.display = 'none';
+       }
+
+       pdOverlay.classList.add('show');
+       pdOverlay.setAttribute('aria-hidden', 'false');
+       document.documentElement.style.overflow = 'hidden';
+       document.body.style.overflow = 'hidden';
+       
+        pdmZones.querySelectorAll('.pdm-zone').forEach(zone => {
+          zone.addEventListener('click', (e) => {
+            if (pdIsDragging) return;
+            const action = zone.dataset.action;
+            if (action === 'prev') {
+              if (pdImages.length <= 1) return;
+              goToPdSlide(pdCurrentIndex - 1);
+            } else if (action === 'next') {
+              if (pdImages.length <= 1) return;
+              goToPdSlide(pdCurrentIndex + 1);
+            } else if (action === 'zoom') {
+              if (pdImages.length > 0) {
+                openLightbox(null, 0, pdImages[pdCurrentIndex]);
+              }
+            }
           });
-          pdmLocation.appendChild(viewMapBtn);
-        }
-        pdmLocation.classList.add('show');
-      } else {
-        pdmLocation.classList.remove('show');
-      }
 
-      pdOverlay.classList.add('show');
-      pdOverlay.setAttribute('aria-hidden', 'false');
-      
-      fetchComments(postId);
-    };
-
-    pdmZones.querySelectorAll('.pdm-zone').forEach(zone => {
-      zone.addEventListener('click', (e) => {
-        if (pdIsDragging || pdImages.length <= 1) return;
-        const action = zone.dataset.action;
-        if (action === 'prev') {
-          goToPdSlide(pdCurrentIndex - 1);
-        } else if (action === 'next') {
-          goToPdSlide(pdCurrentIndex + 1);
-        } else if (action === 'zoom') {
-          if (pdImages.length > 0) {
-            openLightbox(null, 0, pdImages[pdCurrentIndex]);
-          }
-        }
-      });
-
-      zone.addEventListener('touchstart', (e) => {
-        pdStartX = e.touches[0].clientX;
-        pdIsDragging = true;
-      });
-    });
+         zone.addEventListener('touchstart', (e) => {
+           pdStartX = e.touches[0].clientX;
+           pdIsDragging = true;
+         });
+       });
+       
+       fetchComments(postId);
+     };
 
     pdmTrack.addEventListener('touchmove', (e) => {
       if (!pdIsDragging) return;
@@ -1331,24 +1440,38 @@
       pdIsDragging = false;
     });
 
-    pdmShowMore.addEventListener('click', (e) => {
-      e.stopPropagation();
-      pdmDesc.classList.toggle('expanded');
-      if (pdmDesc.classList.contains('expanded')) {
-        pdmDesc.style.maxHeight = 'none';
-        pdmShowMore.textContent = 'Sembunyikan';
-        pdmLocation.classList.add('show');
-      } else {
-        pdmDesc.style.maxHeight = '100px';
-        pdmShowMore.textContent = 'Tampilkan Selengkapnya';
-      }
-    });
+     pdmShowMore.addEventListener('click', (e) => {
+       e.stopPropagation();
+       pdmDesc.classList.toggle('expanded');
+       if (pdmDesc.classList.contains('expanded')) {
+         pdmDesc.style.maxHeight = 'none';
+         pdmShowMore.textContent = 'Sembunyikan';
+         pdmLocation.classList.add('show');
+       } else {
+         pdmDesc.style.maxHeight = '100px';
+         pdmShowMore.textContent = 'Tampilkan Selengkapnya';
+       }
+     });
 
-    const closePdDetail = () => {
-      pdOverlay.classList.remove('show');
-      pdOverlay.setAttribute('aria-hidden', 'true');
-      pdModal.classList.remove('expanded');
-    };
+     const pdmCommentsSection = document.getElementById('pdmCommentsSection');
+     const pdmCommentsBack = document.getElementById('pdmCommentsBack');
+
+     pdmCommentsSection.addEventListener('click', () => {
+       pdModal.classList.add('expanded');
+     });
+
+     pdmCommentsBack.addEventListener('click', (e) => {
+       e.stopPropagation();
+       pdModal.classList.remove('expanded');
+     });
+
+      const closePdDetail = () => {
+        pdOverlay.classList.remove('show');
+        pdOverlay.setAttribute('aria-hidden', 'true');
+        pdModal.classList.remove('expanded');
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+      };
 
     closePdm.addEventListener('click', closePdDetail);
     pdOverlay.addEventListener('click', (e) => {
@@ -1383,6 +1506,8 @@
       const cleanLabel = label.replace(/📍\s*/, '');
       mapOverlay.classList.add('show');
       mapOverlay.setAttribute('aria-hidden', 'false');
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
       
       document.querySelector('#mapOverlay h3').textContent = cleanLabel;
       document.getElementById('googleMapsLink').href = `https://www.google.com/maps?q=${lat},${lng}`;
@@ -1400,27 +1525,37 @@
       setTimeout(() => mapInstance.invalidateSize(), 100);
     };
 
-    closeMapOverlay.addEventListener('click', () => {
+    const closeMapOverlayFn = () => {
       mapOverlay.classList.remove('show');
       mapOverlay.setAttribute('aria-hidden', 'true');
-    });
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+
+    closeMapOverlay.addEventListener('click', closeMapOverlayFn);
 
     mapOverlay.addEventListener('click', (e) => {
-      if (e.target === mapOverlay) {
-        mapOverlay.classList.remove('show');
-        mapOverlay.setAttribute('aria-hidden', 'true');
-      }
+      if (e.target === mapOverlay) closeMapOverlayFn();
     });
 
-    const pdmCommentsList = document.getElementById('pdmCommentsList');
     const pdmCommentsListExpanded = document.getElementById('pdmCommentsListExpanded');
-    const pdmCommentInput = document.getElementById('pdmCommentInput');
-    const pdmCommentSend = document.getElementById('pdmCommentSend');
     const pdmCommentInputExpanded = document.getElementById('pdmCommentInputExpanded');
     const pdmCommentSendExpanded = document.getElementById('pdmCommentSendExpanded');
-    const pdmShowMoreComments = document.getElementById('pdmShowMoreComments');
 
     let commentsData = [];
+
+    const fetchComments = async (postId) => {
+      try {
+        const response = await fetch(`/api/posts/${postId}/comments`);
+        const data = await response.json();
+        commentsData = data.comments || [];
+        renderComments();
+      } catch (error) {
+        console.error('Error fetching comments:', error);
+        commentsData = [];
+        renderComments();
+      }
+    };
 
     const setupAutoScroll = (element) => {
       let scrollInterval;
@@ -1457,21 +1592,7 @@
       });
     };
 
-    setupAutoScroll(pdmCommentsList);
     setupAutoScroll(pdmCommentsListExpanded);
-
-    const fetchComments = async (postId) => {
-      try {
-        const response = await fetch(`/api/posts/${postId}/comments`);
-        const data = await response.json();
-        commentsData = data.comments || [];
-        renderComments();
-      } catch (error) {
-        console.error('Error fetching comments:', error);
-        commentsData = [];
-        renderComments();
-      }
-    };
 
     const renderComment = (comment) => {
       const userAvatar = comment.user.avatar 
@@ -1533,25 +1654,11 @@
       });
 
       if (sortedComments.length === 0) {
-        const noComments = '<div class="pdm-no-comments">Belum ada komentar di postingan ini</div>';
-        pdmCommentsList.innerHTML = noComments;
-        pdmCommentsListExpanded.innerHTML = noComments;
-        pdmShowMoreComments.style.display = 'none';
+        pdmCommentsListExpanded.innerHTML = '<div class="pdm-no-comments">Belum ada komentar di postingan ini</div>';
         return;
       }
 
-      const topComment = renderComment(sortedComments[0]);
-      pdmCommentsList.innerHTML = '';
-      pdmCommentsList.innerHTML = topComment;
-
-      if (sortedComments.length > 1) {
-        pdmShowMoreComments.style.display = 'block';
-      } else {
-        pdmShowMoreComments.style.display = 'none';
-      }
-
       const allComments = sortedComments.map(c => renderComment(c)).join('');
-      pdmCommentsListExpanded.innerHTML = '';
       pdmCommentsListExpanded.innerHTML = allComments;
 
       attachCommentListeners();
@@ -1717,17 +1824,6 @@
       }
     };
 
-    pdmCommentSend.addEventListener('click', () => {
-      postComment(pdmCommentInput.value, pdmCommentInput);
-    });
-
-    pdmCommentInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        postComment(pdmCommentInput.value, pdmCommentInput);
-      }
-    });
-
     pdmCommentSendExpanded.addEventListener('click', () => {
       postComment(pdmCommentInputExpanded.value, pdmCommentInputExpanded);
     });
@@ -1737,10 +1833,6 @@
         e.preventDefault();
         postComment(pdmCommentInputExpanded.value, pdmCommentInputExpanded);
       }
-    });
-
-    pdmShowMoreComments.addEventListener('click', () => {
-      pdModal.classList.add('expanded');
     });
 
     const formatTimeAgo = (date) => {
