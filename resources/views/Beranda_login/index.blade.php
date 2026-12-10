@@ -810,7 +810,7 @@
     @forelse ($posts as $p)
       <article class="hm-card" data-user-id="{{ $p->user_id }}">
         <div class="hm-card-head" style="display:flex; align-items:center; gap:.5rem;">
-          <a href="{{ route('profil.publik', $p->user->username) }}" class="hm-user">
+          <a href="{{ $p->user_id === auth()->id() ? route('profil') : route('profil.publik', $p->user->username) }}" class="hm-user">
             <div class="hm-avatar" @if($p->user->avatar) style="background:url('{{ asset('storage/'.$p->user->avatar) }}') center/cover" @endif>
               @unless($p->user->avatar) {{ strtoupper(mb_substr($p->user->name, 0, 1)) }} @endunless
             </div>
