@@ -7,6 +7,9 @@
     ];
     $showBack = isset($backMap[$current]);
     $backRoute = $backMap[$current] ?? 'home';
+    if ($current === 'profil.publik' && request()->query('from') === 'beranda') {
+        $backRoute = 'beranda';
+    }
 @endphp
 
 <!DOCTYPE html>
