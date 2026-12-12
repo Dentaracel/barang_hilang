@@ -201,6 +201,27 @@
   .hm-see-more:hover::after {
     transform: scaleX(1);
   }
+  .pdm-comment-username-link {
+    position: relative;
+    display: inline-block;
+    transition: color .2s ease;
+  }
+  .pdm-comment-username-link::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -2px;
+    height: 1.5px;
+    background: var(--aurora);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .25s cubic-bezier(.22, 1, .36, 1);
+  }
+  .pdm-comment-username-link:hover {
+    color: var(--accent) !important;
+  }
+  .pdm-comment-username-link:hover::after {
+    transform: scaleX(1);
+  }
   .hm-badge-row {
     display: flex;
     align-items: center;
@@ -526,7 +547,7 @@
 
   .pdm-comment-bubble {
     background: var(--card);
-    border: 1px solid var(--line);
+    border: 0;
     border-radius: 12px;
     padding: 0.8rem;
     font-size: 0.9rem;
@@ -818,6 +839,99 @@
     border-radius: 12px; overflow: hidden;
     background: #ddd;
   }
+
+  @media (min-width: 769px) {
+    .post-detail-modal {
+      max-width: 1040px;
+      width: 94vw;
+      height: min(88vh, 720px);
+      display: flex !important;
+      flex-direction: row !important;
+      overflow: hidden;
+    }
+    .post-detail-overlay:not(.show),
+    .post-detail-overlay:not(.show) * {
+      pointer-events: none !important;
+    }
+    .pdm-header {
+      flex: 1.15;
+      min-width: 0;
+      height: 100% !important;
+      background: #0f172a;
+      overflow: hidden;
+      position: relative;
+    }
+    .pdm-carousel-track {
+      display: flex !important;
+      justify-content: flex-start !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .pdm-carousel-track img {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      flex: 0 0 100% !important;
+      object-fit: contain !important;
+    }
+    .pdm-right {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--card-solid);
+      border-left: 1px solid var(--line);
+    }
+    .pdm-right-header {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      padding: .9rem 1.1rem;
+      border-bottom: 1px solid var(--line);
+      background: var(--card-solid);
+      flex: none;
+    }
+    .pdm-body {
+      display: none !important;
+    }
+    .pdm-comments {
+      display: none !important;
+    }
+    .pdm-comments-expanded {
+      position: static !important;
+      flex: 1 !important;
+      min-height: 0 !important;
+      height: auto !important;
+      max-height: none !important;
+      display: flex !important;
+      flex-direction: column !important;
+      transform: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+    }
+    .post-detail-overlay.show .pdm-comments-expanded {
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+    .pdm-comments-expanded-header {
+      display: none !important;
+    }
+    .pdm-comments-list {
+      flex: 1 !important;
+      min-height: 0 !important;
+      display: block !important;
+      overflow-y: auto !important;
+      padding: .85rem 1.1rem;
+    }
+    .pdm-comment-input-wrapper {
+      flex: none;
+      border-top: 1px solid var(--line);
+      padding: .75rem 1.1rem;
+      margin: 0 !important;
+      background: var(--card-solid);
+    }
+  }
 </style>
 
 <div class="hm">
@@ -931,45 +1045,60 @@
       <div class="pdm-dots" id="pdmDots"></div>
       <button type="button" class="pdm-close" id="closePdm" aria-label="Tutup">✕</button>
     </div>
-     <div class="pdm-body">
-       <div class="pdm-info">
-         <div class="pdm-header-row" style="display:flex; align-items:center; gap:.5rem; margin-bottom:0.6rem;">
-           <span class="hm-badge" id="pdmBadge" style="flex:none; font-size:.75rem; padding:.2rem .5rem; border-radius:6px;"></span>
-           <div class="hm-menu" id="pdmMenu" style="position:relative; margin-left:auto;">
-             <button class="hm-menu-btn" id="pdmMenuBtn">
-               <svg xmlns="http://www.w3.org/2000/svg" style="width: 1.2em;height: 1.2em;vertical-align: middle;fill: var(--muted);overflow: hidden;" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>
-             </button>
-             <div class="pdm-dropdown" id="pdmDropdown"></div>
-           </div>
-         </div>
-         <h2 class="pdm-title" id="pdmTitle" style="margin:0 0 0.6rem;"></h2>
-         <p class="pdm-desc" id="pdmDesc"></p>
-         <button type="button" class="pdm-show-more" id="pdmShowMore" style="display:none;">Tampilkan Selengkapnya</button>
-         <div class="pdm-location" id="pdmLocation"></div>
-         <div id="pdmMapContainer" style="display:none; margin-top:1rem;">
-           <div id="pdmMap" class="pdm-inline-map"></div>
-         </div>
-       </div>
-     </div>
-     <div class="pdm-comments" id="pdmCommentsSection">
-       <div class="pdm-comments-swipe-hint" id="pdmCommentsSwipeHint">
-         <svg width="7" height="6" viewBox="5 5 14 7" fill="none" stroke="currentColor" stroke-width="2">
-           <path d="M5 12l7-7 7 7"/>
-         </svg>
-         <span>Lihat komentar</span>
-       </div>
-     </div>
-     <div class="pdm-comments-expanded" id="pdmCommentsExpanded">
-       <div class="pdm-comments-expanded-header">
-         <span class="pdm-comments-title">Komentar</span>
-         <button type="button" class="pdm-comments-back" id="pdmCommentsBack">Kembali</button>
-       </div>
-       <div class="pdm-comments-list" id="pdmCommentsListExpanded"></div>
-       <div class="pdm-comment-input-wrapper">
-         <input type="text" class="pdm-comment-input" id="pdmCommentInputExpanded" placeholder="Tambahkan komentar...">
-         <button type="button" class="pdm-comment-send" id="pdmCommentSendExpanded">→</button>
-       </div>
-     </div>
+    <div class="pdm-right">
+      <div class="pdm-right-header">
+        <div class="hm-avatar" id="pdmUserAvatar" style="width:36px; height:36px; font-size:.9rem;"></div>
+        <div style="min-width:0; flex:1; line-height:1.2;">
+          <div id="pdmUserName" style="font-weight:700; font-size:.92rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+          <div id="pdmUserSub" style="font-size:.76rem; color:var(--muted);"></div>
+        </div>
+        <span class="hm-badge" id="pdmBadge" style="flex:none; font-size:.72rem; padding:.2rem .5rem; border-radius:6px;"></span>
+        <div class="hm-menu" id="pdmMenu" style="position:relative;">
+          <button class="hm-menu-btn" id="pdmMenuBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" style="width: 1.2em;height: 1.2em;vertical-align: middle;fill: var(--muted);overflow: hidden;" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>
+          </button>
+          <div class="pdm-dropdown" id="pdmDropdown"></div>
+        </div>
+      </div>
+
+      <div class="pdm-body" style="display:none;">
+        <h2 class="pdm-title" id="pdmTitle"></h2>
+        <p class="pdm-desc" id="pdmDesc"></p>
+        <button type="button" class="pdm-show-more" id="pdmShowMore" style="display:none;"></button>
+        <div class="pdm-location" id="pdmLocation"></div>
+        <div id="pdmMapContainer" style="display:none;"><div id="pdmMap"></div></div>
+      </div>
+
+      <div class="pdm-comments" id="pdmCommentsSection">
+        <div class="pdm-comments-swipe-hint" id="pdmCommentsSwipeHint">
+          <svg width="7" height="6" viewBox="5 5 14 7" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12l7-7 7 7"/>
+          </svg>
+          <span>Lihat komentar</span>
+        </div>
+      </div>
+      <div class="pdm-comments-expanded" id="pdmCommentsExpanded">
+        <div class="pdm-comments-expanded-header">
+          <span class="pdm-comments-title">Komentar</span>
+          <button type="button" class="pdm-comments-back" id="pdmCommentsBack">Kembali</button>
+        </div>
+        <div class="pdm-comments-list" id="pdmCommentsListExpanded"></div>
+      </div>
+      <div id="pdmReplyBanner" style="display:none; padding:.45rem 1.1rem; font-size:.8rem; color:var(--muted); background:var(--accent-soft); border-top:1px solid var(--line); align-items:center; justify-content:space-between;">
+        <span>Membalas <b id="pdmReplyToName" style="color:var(--accent);"></b></span>
+        <button type="button" id="pdmCancelReply" style="background:none; border:0; color:var(--muted); cursor:pointer; font-size:.9rem;">✕</button>
+      </div>
+      <div class="pdm-comment-input-wrapper">
+        @php $me = auth()->user(); @endphp
+        <div class="hm-avatar" style="width:32px; height:32px; font-size:.8rem; flex:none; pointer-events:none; user-select:none; @if($me->avatar) background:url('{{ asset('storage/'.$me->avatar) }}') center/cover; @endif">
+          @unless($me->avatar) {{ strtoupper(mb_substr($me->name, 0, 1)) }} @endunless
+        </div>
+        <input type="text" class="pdm-comment-input" id="pdmCommentInputExpanded" placeholder="Tambahkan komentar...">
+        <button type="button" class="pdm-comment-send" id="pdmCommentSendExpanded" aria-label="Kirim">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1210,7 +1339,13 @@
       const latitude = mapButton?.dataset.lat || '';
       const longitude = mapButton?.dataset.lng || '';
       
-      postDataMap.set(postId, { judul, deskripsi, lokasi, images, jenis, isOwner, latitude, longitude });
+      const userName = card.querySelector('.hm-user-name')?.textContent?.trim() || '';
+      const userSub = card.querySelector('.hm-user-sub')?.textContent?.trim() || '';
+      const avatarEl = card.querySelector('.hm-avatar');
+      const userAvatarBg = avatarEl?.style.background || '';
+      const userInitial = avatarEl?.textContent?.trim() || '';
+
+      postDataMap.set(postId, { judul, deskripsi, lokasi, images, jenis, isOwner, userId, latitude, longitude, userName, userSub, userAvatarBg, userInitial });
 
       body.addEventListener('click', (e) => {
         if (e.target.closest('button, a')) return;
@@ -1354,6 +1489,15 @@
       });
 
       pdmTitle.textContent = data.judul;
+      const uNameEl = document.getElementById('pdmUserName');
+      const uSubEl = document.getElementById('pdmUserSub');
+      const uAvaEl = document.getElementById('pdmUserAvatar');
+      if (uNameEl) uNameEl.textContent = data.userName;
+      if (uSubEl) uSubEl.textContent = data.userSub;
+      if (uAvaEl) {
+        uAvaEl.style.background = data.userAvatarBg || 'var(--aurora)';
+        uAvaEl.textContent = data.userAvatarBg ? '' : data.userInitial;
+      }
       
       pdmBadge.textContent = data.jenis === 'ditemukan' ? 'Barang Temuan' : 'Barang Hilang';
       pdmBadge.className = `hm-badge ${data.jenis}`;
@@ -1537,7 +1681,7 @@
       }
     });
 
-    pdmInfo.addEventListener('wheel', (e) => {
+    pdmInfo?.addEventListener('wheel', (e) => {
       e.preventDefault();
       pdmInfo.scrollTop += e.deltaY;
     }, { passive: false });
@@ -1587,13 +1731,26 @@
     const pdmCommentInputExpanded = document.getElementById('pdmCommentInputExpanded');
     const pdmCommentSendExpanded = document.getElementById('pdmCommentSendExpanded');
 
+    let replyParentId = null;
+    document.getElementById('pdmCancelReply')?.addEventListener('click', () => {
+      replyParentId = null;
+      const banner = document.getElementById('pdmReplyBanner');
+      if (banner) banner.style.display = 'none';
+    });
+
     let commentsData = [];
 
-    const fetchComments = async (postId) => {
+    async function fetchComments(postId) {
+      if (pdmCommentsListExpanded) {
+        pdmCommentsListExpanded.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--muted); font-size:.9rem;">Memuat komentar...</div>';
+      }
       try {
-        const response = await fetch(`/api/posts/${postId}/comments`);
+        const response = await fetch(`/api/posts/${postId}/comments`, {
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
-        commentsData = data.comments || [];
+        commentsData = Array.isArray(data.comments) ? data.comments : [];
         renderComments();
       } catch (error) {
         console.error('Error fetching comments:', error);
@@ -1637,37 +1794,50 @@
       });
     };
 
-    setupAutoScroll(pdmCommentsListExpanded);
+    // Auto-scroll disabled so hovering over top/bottom comments stays still
 
-    const renderComment = (comment) => {
+    const renderComment = (comment, isReply = false, repliesCount = 0) => {
       const userAvatar = comment.user.avatar 
         ? `<img src="/storage/${comment.user.avatar}" alt="${comment.user.name}">` 
         : comment.user.name.charAt(0).toUpperCase();
       
       const isOwner = comment.user.id === authUserId;
+      const postData = postDataMap.get(String(currentPostId));
+      const isCreator = postData && String(comment.user.id) === String(postData.userId);
+      const isPostCreator = postData && String(authUserId) === String(postData.userId);
+      const creatorLabel = isCreator ? ' <span style="font-weight:300; opacity:.75;">(Creator)</span>' : '';
+      const replyLabel = comment.reply_to ? ` <span style="font-weight:400; color:var(--muted);">&gt; @${comment.reply_to}</span>` : '';
+      const pinnedBadge = comment.is_pinned ? '<span style="font-size:.7rem; font-weight:600; color:var(--accent); background:var(--accent-soft); padding:1px 6px; border-radius:999px; margin-left:6px;">Disematkan</span>' : '';
       const timeAgo = formatTimeAgo(new Date(comment.created_at));
       const likes = comment.likes || 0;
       const dislikes = comment.dislikes || 0;
       const userVote = comment.user_vote || null;
-      
+
+      const pinBtn = isPostCreator
+        ? `<button class="pdm-dropdown-item" data-action="pin"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>${comment.is_pinned ? 'Lepas sematan' : 'Sematkan pesan'}</button>`
+        : '';
+      const deleteBtn = (isOwner || isPostCreator)
+        ? `<button class="pdm-dropdown-item danger" data-action="delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Hapus pesan</button>`
+        : '';
+
       const menuContent = isOwner
-        ? `<button class="pdm-dropdown-item" data-action="edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit pesan</button>
-           <button class="pdm-dropdown-item danger" data-action="delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Hapus pesan</button>`
-        : `<button class="pdm-dropdown-item" data-action="report"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Laporkan pesan</button>
-           <button class="pdm-dropdown-item" data-action="view-profile"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Lihat profil</button>
-           <button class="pdm-dropdown-item" data-action="chat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat pribadi</button>`;
+        ? `${pinBtn}<button class="pdm-dropdown-item" data-action="edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit pesan</button>${deleteBtn}`
+        : `${pinBtn}${deleteBtn}<button class="pdm-dropdown-item" data-action="report"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Laporkan pesan</button>`;
       
       return `
-        <div class="pdm-comment" data-comment-id="${comment.id}" data-is-owner="${isOwner ? 'true' : 'false'}">
+        <div class="pdm-comment" data-comment-id="${comment.id}" data-is-owner="${isOwner ? 'true' : 'false'}" style="${isReply ? 'margin-left:2.25rem; padding-left:.75rem; border-left:2px solid var(--line);' : ''}">
           <div class="pdm-comment-header">
             <div class="pdm-comment-user">
               <div class="pdm-comment-avatar">${userAvatar}</div>
-              <span class="pdm-comment-username">@${comment.user.username}</span>
+              ${isOwner
+            ? `<span class="pdm-comment-username">@${comment.user.username} <span style="font-weight:300; opacity:.75;">(Me)</span>${creatorLabel}${replyLabel}${pinnedBadge}</span>`
+            : `<a href="/u/${comment.user.username}?from=komentar&post=${currentPostId}" class="pdm-comment-username pdm-comment-username-link" style="text-decoration:none; color:inherit;">@${comment.user.username}${creatorLabel}${replyLabel}${pinnedBadge}</a>`
+          }
             </div>
             <div class="pdm-comment-meta">
-              <span>${timeAgo}</span>
-              <div class="pdm-comment-menu">
-                <button class="pdm-comment-report" data-comment-id="${comment.id}">
+              <div class="pdm-comment-menu" style="display:flex; align-items:center; gap:.35rem;">
+                <span style="white-space:nowrap;">${timeAgo}</span>
+              <button class="pdm-comment-report" data-comment-id="${comment.id}">
                   <svg xmlns="http://www.w3.org/2000/svg" style="width: 1em;height: 1em;vertical-align: middle;fill: var(--muted);overflow: hidden;" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>
                 </button>
                 <div class="pdm-dropdown" id="pdmDropdown-${comment.id}">
@@ -1677,14 +1847,16 @@
             </div>
           </div>
           <div class="pdm-comment-bubble">${escapeHtml(comment.content)}</div>
-          <div class="pdm-comment-actions">
-            <div class="pdm-comment-vote">
+          <div class="pdm-comment-actions" style="display:flex; align-items:center; width:100%;">
+            <div class="pdm-comment-vote" style="display:flex; align-items:center; width:100%; gap:.35rem;">
               <button class="pdm-vote-btn up ${userVote === 'like' ? 'active' : ''}" data-comment-id="${comment.id}" data-type="like">
-                ↑ ${likes}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:3px;"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>${likes}
               </button>
               <button class="pdm-vote-btn down ${userVote === 'dislike' ? 'active' : ''}" data-comment-id="${comment.id}" data-type="dislike">
-                ↓ ${dislikes}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:3px;"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>${dislikes}
               </button>
+              <button type="button" class="pdm-comment-reply-btn" data-comment-id="${comment.id}" data-username="${comment.user.username}" style="background:none; border:0; color:var(--muted); font-size:.78rem; font-weight:600; cursor:pointer; padding:2px 6px;">Balas</button>
+              ${!isReply && repliesCount > 0 ? `<button type="button" class="js-toggle-replies" data-target="replies-${comment.id}" data-count="${repliesCount}" style="background:none; border:0; color:var(--accent); font-size:.78rem; font-weight:600; cursor:pointer; padding:2px 6px;">Balasan (${repliesCount})</button>` : ''}
             </div>
           </div>
         </div>
@@ -1692,18 +1864,47 @@
     };
 
     const renderComments = () => {
-      const sortedComments = [...commentsData].sort((a, b) => {
+      const topLevel = commentsData.filter(c => !c.parent_id).sort((a, b) => {
+        if (Boolean(a.is_pinned) !== Boolean(b.is_pinned)) {
+          return a.is_pinned ? -1 : 1;
+        }
         const scoreA = (a.likes || 0) - (a.dislikes || 0);
         const scoreB = (b.likes || 0) - (b.dislikes || 0);
         return scoreB - scoreA;
       });
 
-      if (sortedComments.length === 0) {
+      if (topLevel.length === 0 && commentsData.length === 0) {
         pdmCommentsListExpanded.innerHTML = '<div class="pdm-no-comments">Belum ada komentar di postingan ini</div>';
         return;
       }
 
-      const allComments = sortedComments.map(c => renderComment(c)).join('');
+      const byId = new Map(commentsData.map(c => [String(c.id), c]));
+      const getRootId = (c) => {
+        let cur = c;
+        const seen = new Set();
+        while (cur.parent_id && byId.has(String(cur.parent_id)) && !seen.has(String(cur.id))) {
+          seen.add(String(cur.id));
+          cur = byId.get(String(cur.parent_id));
+        }
+        return String(cur.id);
+      };
+
+      const repliesByRoot = new Map();
+      commentsData.filter(c => c.parent_id).forEach(r => {
+        const rootId = getRootId(r);
+        if (!repliesByRoot.has(rootId)) repliesByRoot.set(rootId, []);
+        repliesByRoot.get(rootId).push(r);
+      });
+
+      const allComments = topLevel.map(c => {
+        const list = (repliesByRoot.get(String(c.id)) || [])
+          .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+        const repliesHtml = list.map(r => renderComment(r, true, 0)).join('');
+        const repliesBox = list.length > 0
+          ? `<div id="replies-${c.id}" style="display:none;">${repliesHtml}</div>`
+          : '';
+        return renderComment(c, false, list.length) + repliesBox;
+      }).join('');
       pdmCommentsListExpanded.innerHTML = allComments;
 
       attachCommentListeners();
@@ -1731,6 +1932,29 @@
     };
 
     const attachCommentListeners = () => {
+      document.querySelectorAll('.js-toggle-replies').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const box = document.getElementById(btn.dataset.target);
+          if (!box) return;
+          const isHidden = box.style.display === 'none';
+          box.style.display = isHidden ? 'block' : 'none';
+          btn.textContent = isHidden ? 'Sembunyikan' : `Balasan (${btn.dataset.count})`;
+        });
+      });
+
+      document.querySelectorAll('.pdm-comment-reply-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          replyParentId = btn.dataset.commentId;
+          const banner = document.getElementById('pdmReplyBanner');
+          const toName = document.getElementById('pdmReplyToName');
+          if (toName) toName.textContent = '@' + btn.dataset.username;
+          if (banner) banner.style.display = 'flex';
+          pdmCommentInputExpanded?.focus();
+        });
+      });
+
       document.querySelectorAll('.pdm-vote-btn').forEach(btn => {
         btn.addEventListener('click', async (e) => {
           e.stopPropagation();
@@ -1748,6 +1972,9 @@
           if (!comment) return;
 
           const isOwner = comment.user.id === authUserId;
+      const postData = postDataMap.get(String(currentPostId));
+      const isCreator = postData && String(comment.user.id) === String(postData.userId);
+      const creatorLabel = isCreator ? ' <span style="font-weight:300; opacity:.75;">(Creator)</span>' : '';
           const dropdown = document.getElementById(`pdmDropdown-${commentId}`);
           document.querySelectorAll('.pdm-dropdown').forEach(d => {
             if (d.id !== `pdmDropdown-${commentId}`) d.classList.remove('show');
@@ -1764,12 +1991,18 @@
           
           if (!comment) return;
 
-          if (action === 'edit') {
+          if (action === 'pin') {
+            fetch(`/comments/${comment.id}/pin`, {
+              method: 'POST',
+              headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}',
+                'Accept': 'application/json'
+              }
+            }).then(() => fetchComments(currentPostId));
+          } else if (action === 'edit') {
             alert('Edit pesan (fitur akan segera hadir)');
           } else if (action === 'delete') {
-            if (confirm('Hapus komentar ini?')) {
-              deleteComment(comment.id);
-            }
+            deleteComment(comment.id);
           } else if (action === 'report') {
             alert('Laporkan pesan');
           } else if (action === 'view-profile') {
@@ -1821,7 +2054,7 @@
             'X-CSRF-TOKEN': csrfToken || '',
             'Accept': 'application/json',
           },
-          body: JSON.stringify({ content: content.trim() }),
+          body: JSON.stringify({ content: content.trim(), parent_id: replyParentId }),
         });
 
         console.log('Response status:', response.status);
@@ -1829,6 +2062,9 @@
         console.log('Response data:', data);
         
         if (data.success) {
+          replyParentId = null;
+          const banner = document.getElementById('pdmReplyBanner');
+          if (banner) banner.style.display = 'none';
           commentsData.push(data.comment);
           renderComments();
           if (inputElement) inputElement.value = '';
@@ -1899,6 +2135,44 @@
     };
 
     const authUserId = {{ auth()->id() ?? '0' }};
+    const openPostParam = new URLSearchParams(window.location.search).get('open_post');
+    if (openPostParam && postDataMap.has(String(openPostParam))) {
+      openPostDetail(String(openPostParam));
+      document.getElementById('pdmCommentsExpanded')?.classList.add('show');
+    }
+  });
+</script>
+<script>
+  document.addEventListener('click', async (e) => {
+    const trigger = e.target.closest('.js-open-comments, .hm-see-more, .hm-body');
+    if (!trigger) return;
+    const body = trigger.classList.contains('hm-body') ? trigger : trigger.closest('.hm-body');
+    const postId = trigger.dataset?.postId || body?.dataset?.postId;
+    if (!postId) return;
+
+    setTimeout(async () => {
+      const listEl = document.getElementById('pdmCommentsListExpanded');
+      if (!listEl || listEl.children.length > 0) return;
+      try {
+        const res = await fetch(`/api/posts/${postId}/comments`, { headers: { 'Accept': 'application/json' } });
+        const data = await res.json();
+        const comments = Array.isArray(data.comments) ? data.comments : [];
+        if (!comments.length) {
+          listEl.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--muted); font-size:.9rem;">Belum ada komentar di postingan ini</div>';
+          return;
+        }
+        listEl.innerHTML = comments.map((c) => {
+          const name = c.user?.name || 'User';
+          const un = c.user?.username ? '@' + c.user.username : '';
+          const ava = c.user?.avatar
+            ? `<img src="/storage/${c.user.avatar}" alt="${name}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;">`
+            : `<div style="width:32px;height:32px;border-radius:50%;background:var(--aurora);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem;flex:none;">${name.charAt(0).toUpperCase()}</div>`;
+          return `<div style="display:flex;gap:.65rem;margin-bottom:.85rem;align-items:flex-start;">${ava}<div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:.84rem;color:var(--text);">${name} <span style="font-weight:400;color:var(--muted);font-size:.76rem;">${un}</span></div><div style="font-size:.88rem;color:var(--text);margin-top:.15rem;word-break:break-word;">${(c.content || '').replace(/</g,'&lt;')}</div></div></div>`;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }, 250);
   });
 </script>
 @endsection

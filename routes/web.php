@@ -51,6 +51,7 @@ Route::delete('/posting/{post}', [PostingController::class, 'destroy'])->middlew
 Route::post('/comments/{post}', [CommentController::class, 'store'])->middleware('auth')->name('comments.store');
 Route::post('/comments/{comment}/vote', [CommentController::class, 'vote'])->middleware('auth')->name('comments.vote');
 Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->middleware('auth')->name('comments.destroy');
+Route::post('/comments/{comment}/pin', [CommentController::class, 'pin'])->middleware('auth')->name('comments.pin');
 
 Route::get('/api/posts/{post}/comments', [CommentController::class, 'index'])->middleware('auth');
 

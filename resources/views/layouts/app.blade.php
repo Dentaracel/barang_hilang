@@ -7,8 +7,11 @@
     ];
     $showBack = isset($backMap[$current]);
     $backRoute = $backMap[$current] ?? 'home';
+    $backUrl = null;
     if ($current === 'profil.publik' && request()->query('from') === 'beranda') {
         $backRoute = 'beranda';
+    } elseif ($current === 'profil.publik' && request()->query('from') === 'komentar' && request()->query('post')) {
+        $backUrl = route('beranda', ['open_post' => request()->query('post')]);
     }
 @endphp
 
@@ -55,7 +58,7 @@
     <main class="container page-main">
                 @if ($showBack)
             <div class="back-wrap">
-                <a href="{{ route($backRoute) }}" class="back-btn">
+                <a href="{{ $backUrl ?? route($backRoute) }}" class="back-btn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
                     Kembali
                 </a>
