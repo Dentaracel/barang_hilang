@@ -201,6 +201,35 @@
   .hm-see-more:hover::after {
     transform: scaleX(1);
   }
+  .hm-badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-bottom: .35rem;
+  }
+  .hm-comment-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    background: none;
+    border: 0;
+    padding: .2rem .45rem;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color .2s ease, background .2s ease;
+  }
+  .hm-comment-btn:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .hm-comment-btn svg {
+    width: 22px;
+    height: 22px;
+  }
 
   .hm-empty { padding: 2.5rem 1.5rem; text-align: center; color: var(--muted); border-radius: 20px; }
 
@@ -864,7 +893,13 @@
         @endif
 
         <div class="hm-body" data-post-id="{{ $p->id }}" style="cursor: pointer;">
-          <span class="hm-badge {{ $p->jenis }}" style="flex:none; font-size:.75rem; padding:.2rem .5rem; border-radius:6px; display:inline-block; margin-bottom:.3rem;">{{ $p->jenis === 'ditemukan' ? 'Barang Temuan' : 'Barang Hilang' }}</span>
+          <div class="hm-badge-row">
+            <span class="hm-badge {{ $p->jenis }}" style="flex:none; font-size:.75rem; padding:.2rem .5rem; border-radius:6px; display:inline-block;">{{ $p->jenis === 'ditemukan' ? 'Barang Temuan' : 'Barang Hilang' }}</span>
+            <button type="button" class="hm-comment-btn js-open-comments" data-post-id="{{ $p->id }}" title="Komentar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+              <span>{{ $p->comments()->count() }}</span>
+            </button>
+          </div>
           <h3 class="hm-title">{{ $p->judul }}</h3>
           <p class="hm-desc">{{ $p->deskripsi }}</p>
           <div class="hm-meta">
@@ -1180,6 +1215,16 @@
       body.addEventListener('click', (e) => {
         if (e.target.closest('button, a')) return;
         openPostDetail(postId);
+      });
+    });
+
+    document.querySelectorAll('.js-open-comments').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openPostDetail(btn.dataset.postId);
+        setTimeout(() => {
+          document.getElementById('pdmComments')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
       });
     });
 
