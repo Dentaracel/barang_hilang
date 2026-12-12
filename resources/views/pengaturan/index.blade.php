@@ -153,13 +153,12 @@
       <div class="st-sec">
         <h3 class="st-danger">Hapus akun</h3>
         <p>Akun dan datamu dihapus permanen dan tidak bisa dikembalikan. Masukkan sandi untuk konfirmasi.</p>
-        <form method="POST" action="{{ route('pengaturan.hapus') }}"
-              onsubmit="return confirm('Yakin hapus akun? Tindakan ini permanen.')">
+        <form method="POST" action="{{ route('pengaturan.hapus') }}" id="deleteAccountForm">
           @csrf @method('DELETE')
           <div class="field">
             <input class="input" type="password" name="password" placeholder="Sandi kamu" required>
             @error('password') <div class="error">{{ $message }}</div> @enderror</div>
-          <button class="st-btn-danger" type="submit">Hapus akun saya</button>
+          <button class="st-btn-danger" type="button" id="openDeleteAccount">Hapus akun</button>
         </form>
       </div>
 
@@ -275,5 +274,34 @@ document.querySelectorAll('[data-open-logout]').forEach(b =>
   document.getElementById('confirmDeletePost')?.addEventListener('click', () => targetDeleteForm?.submit());
   delModal?.addEventListener('click', (e) => { if (e.target === delModal) closeDel(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && delModal?.classList.contains('show')) closeDel(); });
+</script>
+<div class="lg-overlay" id="deleteAccountModal" aria-hidden="true">
+  <div class="glass lg-box">
+    <h2>Hapus akun?</h2>
+    <p>Tindakan ini permanen dan semua data akunmu akan dihapus.</p>
+    <div class="lg-actions">
+      <button type="button" class="lg-back" id="cancelDeleteAccount">Batal</button>
+      <button type="button" class="lg-confirm" id="confirmDeleteAccount">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const delAccModal = document.getElementById('deleteAccountModal');
+  const delAccForm = document.getElementById('deleteAccountForm');
+  const openDelAcc = () => {
+    if (delAccForm && !delAccForm.reportValidity()) return;
+    delAccModal?.classList.add('show');
+    delAccModal?.setAttribute('aria-hidden', 'false');
+  };
+  const closeDelAcc = () => {
+    delAccModal?.classList.remove('show');
+    delAccModal?.setAttribute('aria-hidden', 'true');
+  };
+  document.getElementById('openDeleteAccount')?.addEventListener('click', openDelAcc);
+  document.getElementById('cancelDeleteAccount')?.addEventListener('click', closeDelAcc);
+  document.getElementById('confirmDeleteAccount')?.addEventListener('click', () => delAccForm?.submit());
+  delAccModal?.addEventListener('click', (e) => { if (e.target === delAccModal) closeDelAcc(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && delAccModal?.classList.contains('show')) closeDelAcc(); });
 </script>
 @endsection
