@@ -972,7 +972,7 @@
               @else
                 <button class="pdm-dropdown-item" data-action="report"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Laporkan postingan</button>
                 <button class="pdm-dropdown-item" data-action="view-profile"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Lihat profil</button>
-                <button class="pdm-dropdown-item" data-action="chat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat pribadi</button>
+                <button class="pdm-dropdown-item" data-action="chat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M4 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8.5L3.5 6A.7.7 0 0 1 4 5z"/><path d="M10 10h7"/><path d="M10 14h5"/></svg>Chat pribadi</button>
               @endif
             </div>
           </div>
@@ -1009,10 +1009,16 @@
         <div class="hm-body" data-post-id="{{ $p->id }}" style="cursor: pointer;">
           <div class="hm-badge-row">
             <span class="hm-badge {{ $p->jenis }}" style="flex:none; font-size:.75rem; padding:.2rem .5rem; border-radius:6px; display:inline-block;">{{ $p->jenis === 'ditemukan' ? 'Barang Temuan' : 'Barang Hilang' }}</span>
-            <button type="button" class="hm-comment-btn js-open-comments" data-post-id="{{ $p->id }}" title="Komentar">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
-              <span>{{ $p->comments()->count() }}</span>
-            </button>
+            <div style="display:flex; align-items:center; gap:.25rem;">
+              <button type="button" class="hm-comment-btn js-open-comments" data-post-id="{{ $p->id }}" title="Komentar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+                <span>{{ $p->comments()->count() }}</span>
+              </button>
+              @php $isSaved = \Illuminate\Support\Facades\DB::table('saved_posts')->where('user_id', auth()->id())->where('post_id', $p->id)->exists(); @endphp
+              <button type="button" class="hm-comment-btn js-save-post {{ $isSaved ? 'saved' : '' }}" data-post-id="{{ $p->id }}" title="Simpan postingan" style="{{ $isSaved ? 'color:var(--accent);' : '' }}">
+                <svg viewBox="0 0 24 24" fill="{{ $isSaved ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px; height:20px;"><path d="M6 4h12v16l-6-4-6 4V4z"/></svg>
+              </button>
+            </div>
           </div>
           <h3 class="hm-title">{{ $p->judul }}</h3>
           <p class="hm-desc">{{ $p->deskripsi }}</p>
@@ -1021,7 +1027,26 @@
             @if ($p->latitude && $p->longitude)
               <button type="button" class="js-view-map" data-lat="{{ $p->latitude }}" data-lng="{{ $p->longitude }}" data-label="{{ $p->lokasi_nama ?: $p->judul }}" style="background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; font-size:inherit;">Lihat Peta</button>
             @endif
-            <span class="hm-see-more">Lihat selengkapnya</span>
+            @php
+              $rStats = \Illuminate\Support\Facades\DB::table('post_ratings')->where('post_id', $p->id)->selectRaw('AVG(rating) as avg_rating, COUNT(*) as total')->first();
+              $rAvg = number_format((float) ($rStats->avg_rating ?? 0), 1);
+              $rCount = (int) ($rStats->total ?? 0);
+              $myRating = $p->user_id !== auth()->id()
+                ? (int) (\Illuminate\Support\Facades\DB::table('post_ratings')->where('post_id', $p->id)->where('user_id', auth()->id())->value('rating') ?? 0)
+                : 0;
+            @endphp
+            <div class="hm-rating" data-post-id="{{ $p->id }}" style="margin-left:auto; display:inline-flex; align-items:center; gap:.3rem;">
+              <div style="display:inline-flex; align-items:center; gap:1px;">
+                @for ($s = 1; $s <= 5; $s++)
+                  @if ($p->user_id !== auth()->id())
+                    <button type="button" class="js-rate-star" data-post-id="{{ $p->id }}" data-star="{{ $s }}" title="Beri rating {{ $s }}" style="background:none; border:0; padding:0 1px; cursor:pointer; font-size:.95rem; line-height:1; color:{{ $s <= $myRating ? '#f59e0b' : '#cbd5e1' }};">★</button>
+                  @else
+                    <span style="font-size:.95rem; line-height:1; color:{{ $s <= round((float)$rAvg) ? '#f59e0b' : '#cbd5e1' }};">★</span>
+                  @endif
+                @endfor
+              </div>
+              <span class="js-rating-text" style="font-size:.78rem; font-weight:600; color:var(--text);">{{ $rAvg }} <span style="font-weight:400; color:var(--muted);">({{ $rCount }})</span></span>
+            </div>
           </div>
         </div>
       </article>
@@ -1353,6 +1378,57 @@
       });
     });
 
+    document.querySelectorAll('.js-rate-star').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const postId = btn.dataset.postId;
+        const rating = Number(btn.dataset.star);
+        const res = await fetch(`/posting/${postId}/rating`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ rating })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const wrap = btn.closest('.hm-rating');
+        wrap?.querySelectorAll('.js-rate-star').forEach(starBtn => {
+          starBtn.style.color = Number(starBtn.dataset.star) <= data.user_rating ? '#f59e0b' : '#cbd5e1';
+        });
+        const txt = wrap?.querySelector('.js-rating-text');
+        if (txt) {
+          txt.innerHTML = `${data.avg} <span style="font-weight:400; color:var(--muted);">(${data.count})</span>`;
+        }
+      });
+    });
+
+    document.querySelectorAll('.js-save-post').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const postId = btn.dataset.postId;
+        const res = await fetch(`/tersimpan/${postId}`, {
+          method: 'POST',
+          headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+          }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const svg = btn.querySelector('svg');
+        if (data.saved) {
+          btn.style.color = 'var(--accent)';
+          svg?.setAttribute('fill', 'currentColor');
+        } else {
+          btn.style.color = '';
+          svg?.setAttribute('fill', 'none');
+        }
+      });
+    });
+
     document.querySelectorAll('.js-open-comments').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1509,7 +1585,7 @@
         pdmDropdown.innerHTML = `
           <button class="pdm-dropdown-item" data-action="report" data-post-id="${postId}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Laporkan postingan</button>
           <button class="pdm-dropdown-item" data-action="view-profile" data-post-id="${postId}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Lihat profil</button>
-          <button class="pdm-dropdown-item" data-action="chat" data-post-id="${postId}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat pribadi</button>
+          <button class="pdm-dropdown-item" data-action="chat" data-post-id="${postId}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M4 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8.5L3.5 6A.7.7 0 0 1 4 5z"/><path d="M10 10h7"/><path d="M10 14h5"/></svg>Chat pribadi</button>
         `;
       }
       

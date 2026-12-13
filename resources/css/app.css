@@ -621,7 +621,7 @@ body::after {
 }
 
 .bottom-nav.open .nav-items {
-    max-width: 260px;
+    max-width: 320px;
     opacity: 1;
     pointer-events: auto;
     transform: translateX(0);
