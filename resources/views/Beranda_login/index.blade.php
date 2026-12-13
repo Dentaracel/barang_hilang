@@ -1006,7 +1006,7 @@
           <img class="hm-photo" src="{{ asset('storage/'.$p->foto) }}" alt="Foto barang" data-post-id="{{ $p->id }}">
         @endif
 
-        <div class="hm-body" data-post-id="{{ $p->id }}" style="cursor: pointer;">
+        <div class="hm-body" data-post-id="{{ $p->id }}">
           <div class="hm-badge-row">
             <span class="hm-badge {{ $p->jenis }}" style="flex:none; font-size:.75rem; padding:.2rem .5rem; border-radius:6px; display:inline-block;">{{ $p->jenis === 'ditemukan' ? 'Barang Temuan' : 'Barang Hilang' }}</span>
             <div style="display:flex; align-items:center; gap:.25rem;">
@@ -1371,11 +1371,6 @@
       const userInitial = avatarEl?.textContent?.trim() || '';
 
       postDataMap.set(postId, { judul, deskripsi, lokasi, images, jenis, isOwner, userId, latitude, longitude, userName, userSub, userAvatarBg, userInitial });
-
-      body.addEventListener('click', (e) => {
-        if (e.target.closest('button, a')) return;
-        openPostDetail(postId);
-      });
     });
 
     document.querySelectorAll('.js-rate-star').forEach(btn => {
