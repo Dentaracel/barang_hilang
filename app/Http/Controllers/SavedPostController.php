@@ -10,6 +10,8 @@ class SavedPostController extends Controller
 {
     public function index(Request $request)
     {
+        $jenis = $request->query('jenis', 'semua');
+
         $savedIds = DB::table('saved_posts')
             ->where('user_id', $request->user()->id)
             ->orderByDesc('created_at')
@@ -17,11 +19,12 @@ class SavedPostController extends Controller
 
         $posts = Post::with(['user', 'images'])
             ->whereIn('id', $savedIds)
+            ->when(in_array($jenis, ['kehilangan', 'ditemukan'], true), fn ($q) => $q->where('jenis', $jenis))
             ->get()
             ->sortBy(fn ($p) => $savedIds->search($p->id))
             ->values();
 
-        return view('tersimpan.index', compact('posts'));
+        return view('tersimpan.index', compact('posts', 'jenis'));
     }
 
     public function toggle(Request $request, Post $post)

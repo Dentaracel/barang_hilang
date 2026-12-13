@@ -471,20 +471,18 @@
   }
 
   .pdm-comment {
-    margin-bottom: 1rem;
+    margin-bottom: 1.15rem;
   }
 
   .pdm-comment-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 0.4rem;
   }
 
   .pdm-comment-user {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
   }
 
   .pdm-comment-avatar {
@@ -548,6 +546,11 @@
   .pdm-comment-bubble {
     background: var(--card);
     border: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    margin-bottom: 0.3rem;
     border-radius: 12px;
     padding: 0.8rem;
     font-size: 0.9rem;
