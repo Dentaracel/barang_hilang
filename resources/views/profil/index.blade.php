@@ -338,8 +338,9 @@
   .lg-overlay.show .lg-box { transform: none; }
   .pf-post-body { padding: .85rem 1rem; }
   .pf-post-title { margin: 0 0 .25rem; font-size: 1rem; font-weight: 700; color: var(--text); }
-  .pf-post-desc { margin: 0 0 .5rem; color: var(--text); font-size: .92rem; line-height: 1.45; }
-  .pf-post-meta { font-size: .78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; }
+  .pf-post-desc { margin: 0 0 .5rem; color: var(--text); font-size: .92rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+  .pf-post-desc.expanded { display: block; -webkit-line-clamp: unset; }
+  .pf-post-meta { font-size: .78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; justify-content:space-between; }
   .pf-post-meta a { color: var(--accent); text-decoration: none; font-weight: 600; }
   .pf-post-meta a:hover { text-decoration: underline; }
 
@@ -437,17 +438,20 @@
             @endif
             <div class="pf-post-body">
               @if ($p->judul)<h3 class="pf-post-title">{{ $p->judul }}</h3>@endif
-              <p class="pf-post-desc">{{ $p->deskripsi }}</p>
+              <div style="position:relative;">
+                <p class="pf-post-desc js-desc-text">{{ $p->deskripsi }}@if($p->is_edited)<span style="font-size:.7rem; color:var(--muted); margin-left:4px;">(edited)</span>@endif</p>
+                <span class="js-desc-toggle" style="display:none; color:var(--accent); cursor:pointer; font-size:.88rem; font-weight:600; margin-top:.3rem; margin-bottom:.5rem; display:block;">see more</span>
+              </div>
               <div class="pf-post-meta">
-                @if ($p->lokasi_nama)<span>📍 {{ $p->lokasi_nama }}</span>@endif
-                @if ($p->latitude && $p->longitude)
-                  <button type="button" class="js-view-map" data-lat="{{ $p->latitude }}" data-lng="{{ $p->longitude }}" data-label="{{ $p->lokasi_nama ?: $p->judul }}" style="background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; font-size:inherit;">Lihat Peta</button>
-                @endif
+                @if ($p->lokasi_nama)<div style="margin-bottom:.2rem; width:100%;">📍 Lokasi: {{ $p->lokasi_nama }}</div>@endif
                 <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
-                <form method="POST" action="{{ route('posting.destroy', $p) }}" class="js-delete-post-form" style="margin-left:auto;">
-                  @csrf @method('DELETE')
-                  <button type="button" class="js-open-delete-post" style="background:none; border:0; color:var(--danger); cursor:pointer; font-size:.78rem; font-weight:600; padding:0;">Hapus</button>
-                </form>
+                <div style="margin-left:auto; display:flex; gap:.5rem;">
+                  <button type="button" class="js-open-edit-post" data-post-id="{{ $p->id }}" style="background:none; border:0; color:var(--accent); cursor:pointer; font-size:.78rem; font-weight:600;">Edit</button>
+                  <form method="POST" action="{{ route('posting.destroy', $p) }}" class="js-delete-post-form">
+                    @csrf @method('DELETE')
+                    <button type="button" class="js-open-delete-post" style="background:none; border:0; color:var(--danger); cursor:pointer; font-size:.78rem; font-weight:600;">Hapus</button>
+                  </form>
+                </div>
               </div>
             </div>
           </article>
@@ -492,17 +496,20 @@
             @endif
             <div class="pf-post-body">
               @if ($p->judul)<h3 class="pf-post-title">{{ $p->judul }}</h3>@endif
-              <p class="pf-post-desc">{{ $p->deskripsi }}</p>
+              <div style="position:relative;">
+                <p class="pf-post-desc js-desc-text">{{ $p->deskripsi }}@if($p->is_edited)<span style="font-size:.7rem; color:var(--muted); margin-left:4px;">(edited)</span>@endif</p>
+                <span class="js-desc-toggle" style="display:none; color:var(--accent); cursor:pointer; font-size:.88rem; font-weight:600; margin-top:.3rem; margin-bottom:.5rem; display:block;">see more</span>
+              </div>
               <div class="pf-post-meta">
-                @if ($p->lokasi_nama)<span>📍 {{ $p->lokasi_nama }}</span>@endif
-                @if ($p->latitude && $p->longitude)
-                  <button type="button" class="js-view-map" data-lat="{{ $p->latitude }}" data-lng="{{ $p->longitude }}" data-label="{{ $p->lokasi_nama ?: $p->judul }}" style="background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; font-size:inherit;">Lihat Peta</button>
-                @endif
+                @if ($p->lokasi_nama)<div style="margin-bottom:.2rem; width:100%;">📍 Lokasi: {{ $p->lokasi_nama }}</div>@endif
                 <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
-                <form method="POST" action="{{ route('posting.destroy', $p) }}" class="js-delete-post-form" style="margin-left:auto;">
-                  @csrf @method('DELETE')
-                  <button type="button" class="js-open-delete-post" style="background:none; border:0; color:var(--danger); cursor:pointer; font-size:.78rem; font-weight:600; padding:0;">Hapus</button>
-                </form>
+                <div style="margin-left:auto; display:flex; gap:.5rem;">
+                  <button type="button" class="js-open-edit-post" data-post-id="{{ $p->id }}" style="background:none; border:0; color:var(--accent); cursor:pointer; font-size:.78rem; font-weight:600;">Edit</button>
+                  <form method="POST" action="{{ route('posting.destroy', $p) }}" class="js-delete-post-form">
+                    @csrf @method('DELETE')
+                    <button type="button" class="js-open-delete-post" style="background:none; border:0; color:var(--danger); cursor:pointer; font-size:.78rem; font-weight:600;">Hapus</button>
+                  </form>
+                </div>
               </div>
             </div>
           </article>

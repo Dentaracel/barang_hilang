@@ -1120,17 +1120,17 @@
                 ? (int) (\Illuminate\Support\Facades\DB::table('post_ratings')->where('post_id', $p->id)->where('user_id', auth()->id())->value('rating') ?? 0)
                 : 0;
             @endphp
-            <div class="hm-rating" data-post-id="{{ $p->id }}" style="margin-left:auto; display:inline-flex; align-items:center; gap:.3rem;">
+            <div class="hm-rating" data-post-id="{{ $p->id }}" style="margin-left:auto; display:inline-flex; align-items:center; gap:.3rem; position:relative; z-index:2;">
               <div style="display:inline-flex; align-items:center; gap:1px; line-height:1;">
                 @for ($s = 1; $s <= 5; $s++)
                   @if ($p->user_id !== auth()->id())
-                    <button type="button" class="js-rate-star" data-post-id="{{ $p->id }}" data-star="{{ $s }}" title="Beri rating {{ $s }}" style="background:none; border:0; padding:0 1px; cursor:pointer; font-size:1.05rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; color:{{ $s <= $myRating ? '#f59e0b' : '#cbd5e1' }};">★</button>
+                    <button type="button" class="js-rate-star" data-post-id="{{ $p->id }}" data-star="{{ $s }}" title="Beri rating {{ $s }}" style="background:none; border:0; padding:0 1px; cursor:pointer !important; user-select:none; font-size:1.05rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; color:{{ $s <= $myRating ? '#f59e0b' : '#cbd5e1' }};">★</button>
                   @else
-                    <span style="font-size:1.05rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; color:{{ $s <= round((float)$rAvg) ? '#f59e0b' : '#cbd5e1' }};">★</span>
+                    <span style="font-size:1.05rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; color:{{ $s <= round((float)$rAvg) ? '#f59e0b' : '#cbd5e1' }}; user-select:none;">★</span>
                   @endif
                 @endfor
               </div>
-              <span class="js-rating-text" style="font-size:.85rem; font-weight:600; color:var(--text); display:inline-flex; align-items:center; line-height:1;">{{ $rAvg }} <span style="font-weight:400; color:var(--muted); margin-left:2px;">({{ $rCount }})</span></span>
+              <span class="js-rating-text" style="font-size:.85rem; font-weight:600; color:var(--text); display:inline-flex; align-items:center; line-height:1; gap:.25rem;">{{ $rAvg }}<span style="color:#f59e0b; font-size:1rem; display:inline-flex; align-items:center;">★</span><span style="font-weight:400; color:var(--muted);">({{ $rCount }})</span></span>
             </div>
           </div>
         </div>
@@ -1481,7 +1481,7 @@
         });
         const txt = wrap?.querySelector('.js-rating-text');
         if (txt) {
-          txt.innerHTML = `${data.avg} <span style="font-weight:400; color:var(--muted);">(${data.count})</span>`;
+          txt.innerHTML = `${data.avg}<span style="color:#f59e0b; font-size:1rem; display:inline-flex; align-items:center;">★</span><span style="font-weight:400; color:var(--muted);">(${data.count})</span>`;
         }
       });
     });
