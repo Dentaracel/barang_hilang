@@ -45,6 +45,33 @@ class PostingController extends Controller
         return redirect()->route('beranda')->with('status', 'Postingan berhasil diunggah.');
     }
 
+    public function update(Request $request, Post $post)
+    {
+        abort_if($post->user_id !== $request->user()->id, 403);
+
+        $data = $request->validate([
+            'deskripsi' => ['required', 'string', 'max:3000'],
+        ]);
+
+        $post->update([
+            'deskripsi' => $data['deskripsi'],
+            'is_edited' => true,
+        ]);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'post' => [
+                    'id' => $post->id,
+                    'deskripsi' => $post->deskripsi,
+                    'is_edited' => true,
+                ],
+            ]);
+        }
+
+        return back()->with('status', 'Deskripsi berhasil diperbarui.');
+    }
+
     public function destroy(Request $request, Post $post)
     {
         abort_if($post->user_id !== $request->user()->id, 403);

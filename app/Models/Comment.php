@@ -15,10 +15,12 @@ class Comment extends Model
         'likes',
         'dislikes',
         'is_pinned',
+        'is_edited',
     ];
 
     protected $casts = [
         'is_pinned' => 'boolean',
+        'is_edited' => 'boolean',
     ];
 
     public function post(): BelongsTo

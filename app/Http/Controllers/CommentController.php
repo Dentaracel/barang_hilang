@@ -31,6 +31,7 @@ class CommentController extends Controller
                     'likes' => $comment->likes,
                     'dislikes' => $comment->dislikes,
                     'is_pinned' => (bool) $comment->is_pinned,
+                    'is_edited' => (bool) $comment->is_edited,
                     'created_at' => $comment->created_at,
                     'user_vote' => $userVote ? $userVote->type : null,
                     'user' => [
@@ -73,6 +74,7 @@ class CommentController extends Controller
                 'content' => $comment->content,
                 'likes' => $comment->likes,
                 'dislikes' => $comment->dislikes,
+                'is_edited' => false,
                 'created_at' => $comment->created_at,
                 'user' => [
                     'id' => $comment->user->id,
@@ -147,10 +149,32 @@ class CommentController extends Controller
         }
     }
 
+    public function update(Request $request, Comment $comment)
+    {
+        abort_unless($comment->user_id === $request->user()->id, 403);
+
+        $request->validate([
+            'content' => ['required', 'string', 'max:500'],
+        ]);
+
+        $comment->update([
+            'content' => $request->content,
+            'is_edited' => true,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'comment' => [
+                'id' => $comment->id,
+                'content' => $comment->content,
+                'is_edited' => true,
+            ],
+        ]);
+    }
+
     public function destroy(Request $request, Comment $comment)
     {
-        $isPostCreator = $comment->post && $comment->post->user_id === $request->user()->id;
-        abort_unless($comment->user_id === $request->user()->id || $isPostCreator, 403);
+        abort_unless($comment->user_id === $request->user()->id, 403);
         $comment->delete();
 
         return response()->json(['success' => true]);

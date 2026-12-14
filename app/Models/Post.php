@@ -17,6 +17,11 @@ class Post extends Model
         'latitude',
         'longitude',
         'deskripsi',
+        'is_edited',
+    ];
+
+    protected $casts = [
+        'is_edited' => 'boolean',
     ];
 
     public function user(): BelongsTo

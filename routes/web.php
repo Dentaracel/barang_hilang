@@ -49,6 +49,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/posting', [PostingController::class, 'store'])->middleware('auth')->name('posting.store');
+Route::put('/posting/{post}', [PostingController::class, 'update'])->middleware('auth')->name('posting.update');
 Route::delete('/posting/{post}', [PostingController::class, 'destroy'])->middleware('auth')->name('posting.destroy');
 Route::post('/posting/{post}/rating', [RatingController::class, 'store'])->middleware('auth')->name('posting.rating');
 
@@ -59,6 +60,7 @@ Route::post('/comments/{post}', [CommentController::class, 'store'])->middleware
 Route::post('/comments/{comment}/vote', [CommentController::class, 'vote'])->middleware('auth')->name('comments.vote');
 Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->middleware('auth')->name('comments.destroy');
 Route::post('/comments/{comment}/pin', [CommentController::class, 'pin'])->middleware('auth')->name('comments.pin');
+Route::put('/comments/{comment}', [CommentController::class, 'update'])->middleware('auth')->name('comments.update');
 
 Route::get('/api/posts/{post}/comments', [CommentController::class, 'index'])->middleware('auth');
 
@@ -100,20 +102,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     });
 
-Route::post('/posting', [PostingController::class, 'store'])->middleware('auth')->name('posting.store');
-Route::delete('/posting/{post}', [PostingController::class, 'destroy'])->middleware('auth')->name('posting.destroy');
-Route::post('/posting/{post}/rating', [RatingController::class, 'store'])->middleware('auth')->name('posting.rating');
-
-Route::get('/tersimpan', [SavedPostController::class, 'index'])->middleware('auth')->name('tersimpan.index');
-Route::post('/tersimpan/{post}', [SavedPostController::class, 'toggle'])->middleware('auth')->name('tersimpan.toggle');
+Route::get('/api/posts/{post}/comments', [CommentController::class, 'index'])->middleware('auth');
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/', fn () => view('admin.dashboard'))->name('admin.dashboard');
 });
-
-Route::post('/posting', [PostingController::class, 'store'])->middleware('auth')->name('posting.store');
-Route::delete('/posting/{post}', [PostingController::class, 'destroy'])->middleware('auth')->name('posting.destroy');
-Route::post('/posting/{post}/rating', [RatingController::class, 'store'])->middleware('auth')->name('posting.rating');
-
-Route::get('/tersimpan', [SavedPostController::class, 'index'])->middleware('auth')->name('tersimpan.index');
-Route::post('/tersimpan/{post}', [SavedPostController::class, 'toggle'])->middleware('auth')->name('tersimpan.toggle');

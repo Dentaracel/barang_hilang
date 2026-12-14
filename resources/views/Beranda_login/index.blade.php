@@ -175,6 +175,7 @@
   .hm-meta {
     display: flex; flex-wrap: wrap; gap: .45rem .85rem;
     font-size: .8rem; color: var(--muted); align-items: center;
+    margin-top: .4rem;
   }
   .hm-meta a { color: var(--accent); text-decoration: none; font-weight: 600; }
   .hm-meta a:hover { text-decoration: underline; }
@@ -267,7 +268,7 @@
   
   .post-detail-modal {
     width: 100%; max-width: 600px; max-height: 85vh;
-    background: var(--card-solid); border: 1px solid var(--line);
+    background: var(--card-solid); border: 0;
     border-radius: 20px; overflow: hidden;
     display: flex; flex-direction: column;
     box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
@@ -1048,6 +1049,7 @@
             </button>
             <div class="pdm-dropdown" id="hmDropdown-{{ $p->id }}">
               @if(auth()->id() === $p->user_id)
+                <button class="pdm-dropdown-item" data-action="edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit deskripsi</button>
                 <button class="pdm-dropdown-item danger" data-action="delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Hapus postingan</button>
               @else
                 <button class="pdm-dropdown-item" data-action="report"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Laporkan postingan</button>
@@ -1102,7 +1104,7 @@
           </div>
           <h3 class="hm-title">{{ $p->judul }}</h3>
           <div style="position:relative;">
-            <p class="hm-desc js-desc-text">{{ $p->deskripsi }}</p>
+            <p class="hm-desc js-desc-text">{{ $p->deskripsi }}@if($p->is_edited)<span style="font-size:.7rem; color:var(--muted); margin-left:4px;">(edited)</span>@endif</p>
             <span class="js-desc-toggle" style="display:none; color:var(--accent); cursor:pointer; font-size:.88rem; font-weight:600; margin-top:.3rem;">see more</span>
           </div>
           <div class="hm-meta">
@@ -1119,16 +1121,16 @@
                 : 0;
             @endphp
             <div class="hm-rating" data-post-id="{{ $p->id }}" style="margin-left:auto; display:inline-flex; align-items:center; gap:.3rem;">
-              <div style="display:inline-flex; align-items:center; gap:1px;">
+              <div style="display:inline-flex; align-items:center; gap:1px; line-height:1;">
                 @for ($s = 1; $s <= 5; $s++)
                   @if ($p->user_id !== auth()->id())
-                    <button type="button" class="js-rate-star" data-post-id="{{ $p->id }}" data-star="{{ $s }}" title="Beri rating {{ $s }}" style="background:none; border:0; padding:0 1px; cursor:pointer; font-size:.95rem; line-height:1; color:{{ $s <= $myRating ? '#f59e0b' : '#cbd5e1' }};">★</button>
+                    <button type="button" class="js-rate-star" data-post-id="{{ $p->id }}" data-star="{{ $s }}" title="Beri rating {{ $s }}" style="background:none; border:0; padding:0 1px; cursor:pointer; font-size:1.05rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; color:{{ $s <= $myRating ? '#f59e0b' : '#cbd5e1' }};">★</button>
                   @else
-                    <span style="font-size:.95rem; line-height:1; color:{{ $s <= round((float)$rAvg) ? '#f59e0b' : '#cbd5e1' }};">★</span>
+                    <span style="font-size:1.05rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; color:{{ $s <= round((float)$rAvg) ? '#f59e0b' : '#cbd5e1' }};">★</span>
                   @endif
                 @endfor
               </div>
-              <span class="js-rating-text" style="font-size:.78rem; font-weight:600; color:var(--text);">{{ $rAvg }} <span style="font-weight:400; color:var(--muted);">({{ $rCount }})</span></span>
+              <span class="js-rating-text" style="font-size:.85rem; font-weight:600; color:var(--text); display:inline-flex; align-items:center; line-height:1;">{{ $rAvg }} <span style="font-weight:400; color:var(--muted); margin-left:2px;">({{ $rCount }})</span></span>
             </div>
           </div>
         </div>
@@ -1547,6 +1549,8 @@
 
         if (action === 'delete') {
           showDeleteModal(postId);
+        } else if (action === 'edit') {
+          showEditPostModal(postId);
         } else if (action === 'report') {
           alert('Laporkan postingan');
         } else if (action === 'view-profile') {
@@ -1557,6 +1561,61 @@
         
         document.querySelectorAll('.pdm-dropdown').forEach(d => d.classList.remove('show'));
       });
+    });
+
+    let pendingEditPostId = null;
+
+    const showEditPostModal = (postId) => {
+      const card = document.querySelector(`.hm-card[data-user-id] .hm-menu[data-post-id="${postId}"]`)?.closest('.hm-card');
+      const descEl = card?.querySelector('.js-desc-text');
+      const currentDesc = descEl?.textContent || '';
+      pendingEditPostId = postId;
+      document.getElementById('editPostInput').value = currentDesc;
+      document.getElementById('editPostModal').classList.add('show');
+      document.getElementById('editPostModal').setAttribute('aria-hidden', 'false');
+    };
+
+    const hideEditPostModal = () => {
+      pendingEditPostId = null;
+      document.getElementById('editPostModal').classList.remove('show');
+      document.getElementById('editPostModal').setAttribute('aria-hidden', 'true');
+    };
+
+    const updatePostDeskripsi = async (postId, deskripsi) => {
+      try {
+        const response = await fetch(`/posting/${postId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ deskripsi }),
+        });
+
+        const data = await response.json();
+        if (data.success) {
+          location.reload();
+        }
+      } catch (error) {
+        console.error('Error updating post:', error);
+        showToast('Gagal mengedit deskripsi postingan');
+      }
+    };
+
+    document.getElementById('cancelEditPost')?.addEventListener('click', hideEditPostModal);
+    document.getElementById('editPostModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'editPostModal') hideEditPostModal();
+    });
+    document.getElementById('confirmEditPost')?.addEventListener('click', async () => {
+      if (!pendingEditPostId) return;
+      const desc = document.getElementById('editPostInput').value.trim();
+      if (!desc) {
+        showToast('Deskripsi tidak boleh kosong');
+        return;
+      }
+      await updatePostDeskripsi(pendingEditPostId, desc);
+      hideEditPostModal();
     });
 
     let pendingDeleteTarget = null; // { id, isComment }
@@ -1996,6 +2055,7 @@
       const replyLabel = comment.reply_to ? ` <span style="font-weight:400; color:var(--muted);">&gt; @${comment.reply_to}</span>` : '';
       const pinnedBadge = comment.is_pinned ? '<span style="font-size:.7rem; font-weight:600; color:var(--accent); background:var(--accent-soft); padding:1px 6px; border-radius:999px; margin-left:6px;">Disematkan</span>' : '';
       const timeAgo = formatTimeAgo(new Date(comment.created_at));
+      const editedLabel = comment.is_edited ? '<span style="font-size:.7rem; color:var(--muted); margin-left:4px;">(edited)</span>' : '';
       const likes = comment.likes || 0;
       const dislikes = comment.dislikes || 0;
       const userVote = comment.user_vote || null;
@@ -2003,7 +2063,7 @@
       const pinBtn = isPostCreator
         ? `<button class="pdm-dropdown-item" data-action="pin"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>${comment.is_pinned ? 'Lepas sematan' : 'Sematkan pesan'}</button>`
         : '';
-      const deleteBtn = (isOwner || isPostCreator)
+      const deleteBtn = (isOwner)
         ? `<button class="pdm-dropdown-item danger" data-action="delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Hapus pesan</button>`
         : '';
 
@@ -2033,7 +2093,7 @@
               </div>
             </div>
           </div>
-          <div class="pdm-comment-bubble">${escapeHtml(comment.content)}</div>
+          <div class="pdm-comment-bubble">${escapeHtml(comment.content)}${editedLabel}</div>
           <div class="pdm-comment-actions" style="display:flex; align-items:center; width:100%;">
             <div class="pdm-comment-vote" style="display:flex; align-items:center; width:100%; gap:.35rem;">
               <button class="pdm-vote-btn up ${userVote === 'like' ? 'active' : ''}" data-comment-id="${comment.id}" data-type="like">
@@ -2118,6 +2178,66 @@
       }
     };
 
+    let pendingEditCommentId = null;
+
+    const showEditModal = (commentId) => {
+      const comment = commentsData.find(c => c.id == commentId);
+      if (!comment) return;
+      pendingEditCommentId = commentId;
+      document.getElementById('editCommentInput').value = comment.content;
+      document.getElementById('editCommentModal').classList.add('show');
+      document.getElementById('editCommentModal').setAttribute('aria-hidden', 'false');
+    };
+
+    const hideEditModal = () => {
+      pendingEditCommentId = null;
+      document.getElementById('editCommentModal').classList.remove('show');
+      document.getElementById('editCommentModal').setAttribute('aria-hidden', 'true');
+    };
+
+    const updateComment = async (commentId, content) => {
+      try {
+        const response = await fetch(`/comments/${commentId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ content }),
+        });
+
+        const data = await response.json();
+        if (data.success) {
+          const idx = commentsData.findIndex(c => c.id == commentId);
+          if (idx !== -1) {
+            commentsData[idx].content = data.comment.content;
+            commentsData[idx].is_edited = true;
+          }
+          renderComments();
+          showToast('Pesan berhasil diedit');
+        }
+      } catch (error) {
+        console.error('Error updating comment:', error);
+        showToast('Gagal mengedit pesan');
+      }
+    };
+
+    document.getElementById('cancelEditComment').addEventListener('click', hideEditModal);
+    document.getElementById('editCommentModal').addEventListener('click', (e) => {
+      if (e.target.id === 'editCommentModal') hideEditModal();
+    });
+    document.getElementById('confirmEditComment').addEventListener('click', async () => {
+      if (!pendingEditCommentId) return;
+      const content = document.getElementById('editCommentInput').value.trim();
+      if (!content) {
+        showToast('Pesan tidak boleh kosong');
+        return;
+      }
+      await updateComment(pendingEditCommentId, content);
+      hideEditModal();
+    });
+
     const attachCommentListeners = () => {
       document.querySelectorAll('.js-toggle-replies').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -2187,7 +2307,7 @@
               }
             }).then(() => fetchComments(currentPostId));
           } else if (action === 'edit') {
-            alert('Edit pesan (fitur akan segera hadir)');
+            showEditModal(comment.id);
           } else if (action === 'delete') {
             showDeleteModal(comment.id, true);
           } else if (action === 'report') {
@@ -2386,6 +2506,28 @@
     }, 250);
   });
 </script>
+
+<div class="confirm-overlay" id="editPostModal" aria-hidden="true">
+  <div class="confirm-box" style="text-align:left;">
+    <h2 style="margin-bottom:1rem;">Edit deskripsi</h2>
+    <textarea id="editPostInput" class="input" rows="4" style="width:100%; margin-bottom:1rem; resize:vertical;" placeholder="Tulis deskripsi..."></textarea>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-back" id="cancelEditPost">Batal</button>
+      <button type="button" class="confirm-delete" id="confirmEditPost" style="background:var(--aurora);">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="editCommentModal" aria-hidden="true">
+  <div class="confirm-box" style="text-align:left;">
+    <h2 style="margin-bottom:1rem;">Edit pesan</h2>
+    <textarea id="editCommentInput" class="input" rows="4" style="width:100%; margin-bottom:1rem; resize:vertical;" placeholder="Tulis pesan..."></textarea>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-back" id="cancelEditComment">Batal</button>
+      <button type="button" class="confirm-delete" id="confirmEditComment" style="background:var(--aurora);">Simpan</button>
+    </div>
+  </div>
+</div>
 
 <div class="confirm-overlay" id="confirmDeleteModal" aria-hidden="true">
   <div class="confirm-box">
