@@ -170,7 +170,8 @@
   .hm-body { padding: .95rem 1.1rem 1.1rem; }
   .hm-body:first-of-type { padding: 0; border-top: 1px solid var(--line); }
    .hm-title { margin: 0 0 .3rem; font-size: 1.05rem; font-weight: 700; color: var(--text); }
-  .hm-desc { margin: 0 0 .6rem; color: var(--text); font-size: .95rem; line-height: 1.5; }
+  .hm-desc { margin: 0; color: var(--text); font-size: .95rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+  .hm-desc.expanded { display: block; -webkit-line-clamp: unset; white-space: pre-wrap; }
   .hm-meta {
     display: flex; flex-wrap: wrap; gap: .45rem .85rem;
     font-size: .8rem; color: var(--muted); align-items: center;
@@ -346,16 +347,22 @@
   }
 
   .pdm-close {
-    position: absolute;
-    top: 10px;
+    position: fixed;
+    top: 1rem;
     right: 1rem;
-    background: none;
+    background: rgba(0, 0, 0, 0.4);
     border: 0;
-    color: var(--text);
+    color: #fff;
     cursor: pointer;
     font-size: 1.2rem;
     padding: 0;
-    z-index: 3;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
   }
 
   .pdm-close:hover {
@@ -483,6 +490,7 @@
   .pdm-comment-user {
     display: flex;
     align-items: center;
+    gap: 0.5rem;
   }
 
   .pdm-comment-avatar {
@@ -935,6 +943,75 @@
       background: var(--card-solid);
     }
   }
+
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(20 20 43 / .35);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s, visibility .25s;
+  }
+  .confirm-overlay.show {
+    opacity: 1;
+    visibility: visible;
+  }
+  .confirm-box {
+    width: 100%;
+    max-width: 380px;
+    padding: 1.6rem;
+    text-align: center;
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--glass-shadow);
+    transform: translateY(16px) scale(.96);
+    transition: transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .confirm-overlay.show .confirm-box {
+    transform: none;
+  }
+  .confirm-box h2 {
+    margin: 0 0 .5rem;
+    font-size: 1.25rem;
+    color: var(--text);
+  }
+  .confirm-box p {
+    margin: 0 0 1.3rem;
+    color: var(--muted);
+    font-size: .92rem;
+    line-height: 1.5;
+  }
+  .confirm-actions {
+    display: flex;
+    gap: .7rem;
+  }
+  .confirm-actions button {
+    flex: 1;
+    padding: .75rem;
+    border-radius: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: .95rem;
+  }
+  .confirm-back {
+    background: var(--card-solid);
+    color: var(--text);
+    border: 1px solid var(--line);
+  }
+  .confirm-delete {
+    background: #e5484d;
+    color: #fff;
+    border: 0;
+  }
 </style>
 
 <div class="hm">
@@ -1024,9 +1101,12 @@
             </div>
           </div>
           <h3 class="hm-title">{{ $p->judul }}</h3>
-          <p class="hm-desc">{{ $p->deskripsi }}</p>
+          <div style="position:relative;">
+            <p class="hm-desc js-desc-text">{{ $p->deskripsi }}</p>
+            <span class="js-desc-toggle" style="display:none; color:var(--accent); cursor:pointer; font-size:.88rem; font-weight:600; margin-top:.3rem;">see more</span>
+          </div>
           <div class="hm-meta">
-            @if ($p->lokasi_nama)<span>📍 {{ $p->lokasi_nama }}</span>@endif
+            @if ($p->lokasi_nama)<span>📍 Lokasi: {{ $p->lokasi_nama }}</span>@endif
             @if ($p->latitude && $p->longitude)
               <button type="button" class="js-view-map" data-lat="{{ $p->latitude }}" data-lng="{{ $p->longitude }}" data-label="{{ $p->lokasi_nama ?: $p->judul }}" style="background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; font-size:inherit;">Lihat Peta</button>
             @endif
@@ -1466,9 +1546,7 @@
         if (!post) return;
 
         if (action === 'delete') {
-          if (confirm('Hapus postingan ini?')) {
-            deletePost(postId);
-          }
+          showDeleteModal(postId);
         } else if (action === 'report') {
           alert('Laporkan postingan');
         } else if (action === 'view-profile') {
@@ -1479,6 +1557,39 @@
         
         document.querySelectorAll('.pdm-dropdown').forEach(d => d.classList.remove('show'));
       });
+    });
+
+    let pendingDeleteTarget = null; // { id, isComment }
+
+    const showDeleteModal = (id, isComment = false) => {
+      pendingDeleteTarget = { id, isComment };
+      const titleEl = document.querySelector('#confirmDeleteModal h2');
+      const descEl = document.querySelector('#confirmDeleteModal p');
+      if (titleEl) titleEl.textContent = isComment ? 'Hapus pesan ini?' : 'Hapus postingan ini?';
+      if (descEl) descEl.textContent = isComment ? 'Pesan yang dihapus tidak dapat dikembalikan.' : 'Postingan yang dihapus tidak dapat dikembalikan.';
+      document.getElementById('confirmDeleteModal').classList.add('show');
+      document.getElementById('confirmDeleteModal').setAttribute('aria-hidden', 'false');
+    };
+
+    const hideDeleteModal = () => {
+      pendingDeleteTarget = null;
+      document.getElementById('confirmDeleteModal').classList.remove('show');
+      document.getElementById('confirmDeleteModal').setAttribute('aria-hidden', 'true');
+    };
+
+    document.getElementById('cancelDelete').addEventListener('click', hideDeleteModal);
+    document.getElementById('confirmDeleteModal').addEventListener('click', (e) => {
+      if (e.target.id === 'confirmDeleteModal') hideDeleteModal();
+    });
+    document.getElementById('confirmDelete').addEventListener('click', async () => {
+      if (!pendingDeleteTarget) return;
+      const { id, isComment } = pendingDeleteTarget;
+      if (isComment) {
+        await deleteComment(id);
+      } else {
+        await deletePost(id);
+      }
+      hideDeleteModal();
     });
 
     const deletePost = async (postId) => {
@@ -1496,6 +1607,7 @@
         if (data.success) {
           const card = document.querySelector(`.hm-card[data-post-id="${postId}"]`);
           if (card) card.remove();
+          setTimeout(() => location.reload(), 500);
         }
       } catch (error) {
         console.error('Error deleting post:', error);
@@ -1595,10 +1707,8 @@
           const pid = item.dataset.postId;
           
           if (action === 'delete') {
-            if (confirm('Hapus postingan ini?')) {
-              deletePost(pid);
-              pdOverlay.classList.remove('show');
-            }
+            showDeleteModal(pid);
+            pdmDropdown.classList.remove('show');
           } else if (action === 'report') {
             alert('Laporkan postingan');
           } else if (action === 'view-profile') {
@@ -2000,7 +2110,7 @@
 
         const data = await response.json();
         if (data.success) {
-          commentsData = commentsData.filter(c => c.id !== commentId);
+          commentsData = commentsData.filter(c => c.id != commentId);
           renderComments();
         }
       } catch (error) {
@@ -2079,7 +2189,7 @@
           } else if (action === 'edit') {
             alert('Edit pesan (fitur akan segera hadir)');
           } else if (action === 'delete') {
-            deleteComment(comment.id);
+            showDeleteModal(comment.id, true);
           } else if (action === 'report') {
             alert('Laporkan pesan');
           } else if (action === 'view-profile') {
@@ -2217,6 +2327,30 @@
       openPostDetail(String(openPostParam));
       document.getElementById('pdmCommentsExpanded')?.classList.add('show');
     }
+
+    // Check desc overflow and show toggle
+    document.querySelectorAll('.js-desc-text').forEach(desc => {
+      const toggle = desc.nextElementSibling;
+      if (!toggle) return;
+      if (desc.scrollHeight > desc.clientHeight) {
+        toggle.style.display = 'inline-block';
+      }
+    });
+
+    // Toggle desc expand
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('js-desc-toggle')) {
+        const toggle = e.target;
+        const desc = toggle.previousElementSibling;
+        if (desc.classList.contains('expanded')) {
+          desc.classList.remove('expanded');
+          toggle.textContent = 'see more';
+        } else {
+          desc.classList.add('expanded');
+          toggle.textContent = 'see less';
+        }
+      }
+    });
   });
 </script>
 <script>
@@ -2252,4 +2386,16 @@
     }, 250);
   });
 </script>
+
+<div class="confirm-overlay" id="confirmDeleteModal" aria-hidden="true">
+  <div class="confirm-box">
+    <h2>Hapus postingan ini?</h2>
+    <p>Postingan yang dihapus tidak dapat dikembalikan.</p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-back" id="cancelDelete">Kembali</button>
+      <button type="button" class="confirm-delete" id="confirmDelete">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
 @endsection

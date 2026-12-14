@@ -276,12 +276,16 @@
 
                 <div class="field" style="margin-bottom:1.1rem;">
                     <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;">Deskripsi</label>
-                    <textarea class="input" name="deskripsi" rows="3" placeholder="Jelaskan barang yang hilang atau ditemukan..." required style="resize:vertical;"></textarea>
+                    <textarea class="input" name="deskripsi" id="postDeskripsi" rows="3" maxlength="3000" placeholder="Jelaskan barang yang hilang atau ditemukan..." required style="resize:vertical;"></textarea>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:.3rem;">
+                        <span id="postError" style="font-size:.8rem; color:var(--danger); display:none;"></span>
+                        <span id="postCharCount" style="font-size:.8rem; color:var(--muted); margin-left:auto;">0/3000</span>
+                    </div>
                 </div>
 
                 <div style="display:flex; gap:.6rem;">
                     <button type="button" id="cancelPostModal" class="btn" style="background:var(--card-solid); color:var(--text); border:1px solid var(--line);">Batal</button>
-                    <button type="submit" class="btn" style="background:var(--aurora); color:#fff; border:0;">Kirim</button>
+                    <button type="submit" id="postSubmitBtn" class="btn" style="background:var(--aurora); color:#fff; border:0;">Kirim</button>
                 </div>
             </form>
         </div>
@@ -427,6 +431,34 @@
                     }
                 );
             });
+
+            const deskripsi = document.getElementById('postDeskripsi');
+            const charCount = document.getElementById('postCharCount');
+            deskripsi?.addEventListener('input', () => {
+                const len = deskripsi.value.length;
+                charCount.textContent = `${len}/3000`;
+            });
+
+            const form = modal.querySelector('form');
+            const submitBtn = document.getElementById('postSubmitBtn');
+            const errorEl = document.getElementById('postError');
+            form?.addEventListener('submit', (e) => {
+                if (submitBtn.disabled) {
+                    e.preventDefault();
+                    return;
+                }
+                errorEl.style.display = 'none';
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Mengirim...';
+            });
+
+            @if($errors->any())
+                errorEl.textContent = '{{ $errors->first() }}';
+                errorEl.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Kirim';
+                modal.classList.add('show');
+            @endif
         })();
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -727,22 +759,6 @@
                 );
             });
         })();
-
-        document.addEventListener('DOMContentLoaded', () => {
-            if (!window.Echo) return;
-            const dot = document.getElementById('navChatDot');
-            const toggleDot = document.getElementById('navToggleDot');
-            if (!dot && !toggleDot) return;
-
-            const isChatPage = @json(request()->is('chat*'));
-
-            window.Echo.private('App.Models.User.{{ auth()->id() }}')
-                .listen('.message.sent', (e) => {
-                    if (isChatPage || window.activeChatConversationId === Number(e.conversation_id)) return;
-                    dot?.classList.add('show');
-                    toggleDot?.classList.add('show');
-                });
-        });
     </script>
     @endauth
 </body>

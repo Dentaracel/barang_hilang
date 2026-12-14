@@ -18,7 +18,7 @@ class PostingController extends Controller
             'lokasi_nama' => ['nullable', 'string', 'max:150'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
-            'deskripsi' => ['required', 'string', 'max:1000'],
+            'deskripsi' => ['required', 'string', 'max:3000'],
         ]);
 
         $firstPath = $request->file('foto')[0]->store('posting', 'public');
@@ -42,7 +42,7 @@ class PostingController extends Controller
             ]);
         }
 
-        return back()->with('status', 'Postingan berhasil diunggah.');
+        return redirect()->route('beranda')->with('status', 'Postingan berhasil diunggah.');
     }
 
     public function destroy(Request $request, Post $post)
