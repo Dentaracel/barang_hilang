@@ -7,6 +7,14 @@
     ];
     $showBack = isset($backMap[$current]);
     $backRoute = $backMap[$current] ?? 'home';
+    $backUrl = null;
+    if ($current === 'profil.publik' && request()->query('from') === 'beranda') {
+        $backRoute = 'beranda';
+    } elseif ($current === 'profil.publik' && request()->query('from') === 'tersimpan') {
+        $backRoute = 'tersimpan.index';
+    } elseif ($current === 'profil.publik' && request()->query('from') === 'komentar' && request()->query('post')) {
+        $backUrl = route('beranda', ['open_post' => request()->query('post')]);
+    }
 @endphp
 
 <!DOCTYPE html>
@@ -68,7 +76,7 @@
     <main class="container page-main">
                 @if ($showBack)
             <div class="back-wrap">
-                <a href="{{ route($backRoute) }}" class="back-btn">
+                <a href="{{ $backUrl ?? route($backRoute) }}" class="back-btn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
                     Kembali
                 </a>
@@ -111,9 +119,16 @@
 
             {{-- Chating --}}
             <a href="{{ route('chat.index') }}" class="nav-item nav-chat-link {{ request()->is('chat*') ? 'active' : '' }}" title="Chating">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8.5L3.5 6A.7.7 0 0 1 4 5z"/><path d="M10 10h7"/><path d="M10 14h5"/></svg>
                 <span class="nav-dot {{ !empty($hasUnreadChat) ? 'show' : '' }}" id="navChatDot" aria-label="Pesan belum dibaca"></span>
             </a>
+
+            {{-- Tersimpan --}}
+            @auth
+                <a href="{{ route('tersimpan.index') }}" class="nav-item {{ request()->is('tersimpan*') ? 'active' : '' }}" title="Postingan Disimpan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4V4z"/></svg>
+                </a>
+            @endauth
 
             {{-- Posting --}}
             @auth

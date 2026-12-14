@@ -14,7 +14,9 @@ class CommentController extends Controller
         $userId = auth()->id();
         
         $comments = Comment::where('post_id', $postId)
-            ->with('user')
+            ->with(['user', 'parent.user'])
+            ->orderByDesc('is_pinned')
+            ->latest()
             ->get()
             ->map(function ($comment) use ($userId) {
                 $userVote = CommentVote::where('comment_id', $comment->id)
@@ -23,9 +25,12 @@ class CommentController extends Controller
                 
                 return [
                     'id' => $comment->id,
+                    'parent_id' => $comment->parent_id,
+                    'reply_to' => $comment->parent?->user?->username,
                     'content' => $comment->content,
                     'likes' => $comment->likes,
                     'dislikes' => $comment->dislikes,
+                    'is_pinned' => (bool) $comment->is_pinned,
                     'created_at' => $comment->created_at,
                     'user_vote' => $userVote ? $userVote->type : null,
                     'user' => [
@@ -47,20 +52,24 @@ class CommentController extends Controller
     {
         $request->validate([
             'content' => ['required', 'string', 'max:500'],
+            'parent_id' => ['nullable', 'exists:comments,id'],
         ]);
 
         $comment = Comment::create([
             'post_id' => $postId,
             'user_id' => $request->user()->id,
+            'parent_id' => $request->parent_id,
             'content' => $request->content,
         ]);
 
-        $comment->load('user');
+        $comment->load(['user', 'parent.user']);
 
         return response()->json([
             'success' => true,
             'comment' => [
                 'id' => $comment->id,
+                'parent_id' => $comment->parent_id,
+                'reply_to' => $comment->parent?->user?->username,
                 'content' => $comment->content,
                 'likes' => $comment->likes,
                 'dislikes' => $comment->dislikes,
@@ -140,10 +149,23 @@ class CommentController extends Controller
 
     public function destroy(Request $request, Comment $comment)
     {
-        abort_unless($comment->user_id === $request->user()->id, 403);
+        $isPostCreator = $comment->post && $comment->post->user_id === $request->user()->id;
+        abort_unless($comment->user_id === $request->user()->id || $isPostCreator, 403);
         $comment->delete();
 
         return response()->json(['success' => true]);
+    }
+
+    public function pin(Request $request, Comment $comment)
+    {
+        abort_unless($comment->post && $comment->post->user_id === $request->user()->id, 403);
+
+        $comment->update(['is_pinned' => ! $comment->is_pinned]);
+
+        return response()->json([
+            'success' => true,
+            'is_pinned' => (bool) $comment->is_pinned,
+        ]);
     }
 }
 

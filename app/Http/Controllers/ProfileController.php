@@ -44,7 +44,7 @@ class ProfileController extends Controller
             $user->update($data);
         }
 
-        return redirect()->route('profil')->with('status', 'Profil berhasil diperbarui.');
+        return redirect()->route('profil');
     }
 
     public function updatePassword(Request $request)
