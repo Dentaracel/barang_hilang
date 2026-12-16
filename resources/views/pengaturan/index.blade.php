@@ -34,7 +34,7 @@
 
   .st-logout { display: flex; align-items: center; gap: .75rem; width: 100%; margin-top: .6rem; padding: .75rem .9rem;
     border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 1rem; font-family: inherit;
-    color: #e5484d; background: #fff1f1; border: 1px solid #ffd5d6; transition: background .2s; }
+    color: var(--danger); background: rgb(248 113 113 / 0.14); border: 1px solid rgb(248 113 113 / 0.3); transition: background .2s; }
   .st-logout svg { width: 20px; height: 20px; flex: none; }
   .st-logout:hover { background: #ffe3e4; }
 
@@ -49,7 +49,7 @@
   .lg-box p { margin: 0 0 1.3rem; color: var(--muted, #6b6f85); font-size: .92rem; }
   .lg-actions { display: flex; gap: .7rem; }
   .lg-actions button { flex: 1; padding: .75rem; border-radius: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
-  .lg-back { background: #fff; color: var(--text, #14142b); border: 1px solid var(--line, #e8eaf3); }
+  .lg-back { background: var(--card-solid); color: var(--text); border: 1px solid var(--line); }
   .lg-confirm { background: #e5484d; color: #fff; border: 0; }
 
 .st-burger, .st-dr, .st-bg { display: none; }
@@ -66,7 +66,7 @@
   .st-bg { display: block !important; position: fixed; inset: 0; z-index: 200; background: rgb(20 20 43 / .4);
     opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
   .st-dr { display: block !important; position: fixed; top: 0; right: 0; bottom: 0; z-index: 210; width: min(82vw, 340px);
-    padding: 1.2rem; overflow-y: auto; background: #fff; box-shadow: -10px 0 30px rgb(30 30 80 / .15);
+    padding: 1.2rem; overflow-y: auto; background: var(--card-solid); box-shadow: -10px 0 30px rgb(0 0 0 / .45);
     transform: translateX(100%); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
   .st-dr-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
   .st-dr-head button { background: none; border: 0; font-size: 1.3rem; cursor: pointer; }
@@ -75,7 +75,7 @@
   .st-dr-item span { display: flex; align-items: center; gap: .75rem; }
   .st-dr-item svg { width: 20px; height: 20px; }
   .st-dr-item i { font-style: normal; color: #a0a4ba; font-size: 1.4rem; }
-  .st-dr-item.on { background: #eceafd; color: #4f46e5; }
+  .st-dr-item.on { background: var(--accent-soft); color: var(--accent); }
   .st-dr-line { height: 1px; background: #e8eaf3; margin: .8rem 0; }
 
   body.menu-open .st-dr { transform: none; }

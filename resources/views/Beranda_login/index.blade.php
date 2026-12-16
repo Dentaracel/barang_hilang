@@ -7,6 +7,9 @@
   .hm-search {
     display: flex; gap: .55rem; padding: .55rem;
     border-radius: 18px; margin-bottom: .9rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: var(--glass-shadow);
   }
   .hm-search .input { flex: 1; }
   .hm-search .btn { width: auto; padding: .6rem 1.2rem; background: var(--aurora); color: #fff; border: 0; }

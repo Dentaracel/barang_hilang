@@ -537,7 +537,7 @@
     <h2 style="margin:0 0 .5rem; font-size:1.25rem;">Hapus postingan?</h2>
     <p style="margin:0 0 1.3rem; color:var(--muted); font-size:.92rem;">Postingan yang dihapus tidak dapat dikembalikan.</p>
     <div style="display:flex; gap:.7rem;">
-      <button type="button" id="cancelDeletePost" style="flex:1; padding:.75rem; border-radius:14px; font-weight:600; cursor:pointer; background:#fff; color:var(--text); border:1px solid var(--line);">Batal</button>
+      <button type="button" id="cancelDeletePost" style="flex:1; padding:.75rem; border-radius:14px; font-weight:600; cursor:pointer; background:var(--card-solid); color:var(--text); border:1px solid var(--line);">Batal</button>
       <button type="button" id="confirmDeletePost" style="flex:1; padding:.75rem; border-radius:14px; font-weight:600; cursor:pointer; background:var(--danger); color:#fff; border:0;">Hapus</button>
     </div>
   </div>
