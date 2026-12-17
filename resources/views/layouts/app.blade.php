@@ -34,7 +34,7 @@
 
         .back-wrap {
             position: fixed;
-            top: calc(1rem + env(safe-area-inset-top));
+            top: calc(4.5rem + env(safe-area-inset-top));
             left: 1rem;
             z-index: 90;
         }
@@ -48,7 +48,62 @@
             transition: background .2s, border-color .2s, transform .2s;
         }
         .back-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-        .page-main { padding-top: 4rem; }
+        .page-main { padding-top: 4.75rem; }
+        .top-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 80;
+            padding: calc(.75rem + env(safe-area-inset-top)) 1.5rem 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+        .top-bar::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(to bottom, rgb(6 9 19 / 0.85) 0%, rgb(6 9 19 / 0.45) 55%, transparent 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            mask-image: linear-gradient(to bottom, black 45%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 45%, transparent 100%);
+        }
+        .top-bar > * { pointer-events: auto; }
+        .tb-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: -0.02em;
+        }
+        .tb-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: .65rem;
+        }
+        .tb-icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #e2e8f0;
+            background: rgb(15 23 42 / 0.55);
+            border: 1px solid rgb(255 255 255 / 0.12);
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+        .tb-icon-btn:hover {
+            background: rgb(37 99 235 / 0.25);
+            border-color: rgb(59 130 246 / 0.5);
+            color: #fff;
+        }
+        .tb-icon-btn svg { width: 18px; height: 18px; }
         .nav-chat-link { position: relative; }
         .nav-dot {
             position: absolute;
@@ -73,6 +128,25 @@
     </style>
 </head>
 <body>
+    <header class="top-bar">
+        <a href="{{ auth()->check() ? route('beranda') : route('home') }}" class="tb-brand">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+                <path d="M11 7.5a3 3 0 0 1 3 3c0 2-3 4.5-3 4.5s-3-2.5-3-4.5a3 3 0 0 1 3-3z" fill="#38bdf8" stroke="none"/>
+            </svg>
+            <span><span style="color:#fff;">Cari</span><span style="color:#38bdf8;">Barang</span></span>
+        </a>
+        <div class="tb-actions">
+            <button type="button" class="tb-icon-btn" title="Pemberitahuan" aria-label="Pemberitahuan" onclick="alert('Belum ada pemberitahuan baru')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            </button>
+            <button type="button" class="tb-icon-btn" title="Customer Service" aria-label="Customer Service" onclick="alert('Hubungi Customer Service: support@caribarang.id')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            </button>
+        </div>
+    </header>
+
     <main class="container page-main">
                 @if ($showBack)
             <div class="back-wrap">
