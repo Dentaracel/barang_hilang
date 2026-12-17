@@ -96,11 +96,17 @@
   .chat-messages {
     flex: 1;
     overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     padding: 1rem;
     display: flex;
     flex-direction: column;
     gap: .55rem;
     background: var(--bg);
+  }
+  .chat-messages::-webkit-scrollbar,
+  .chat-input::-webkit-scrollbar {
+    display: none;
   }
   .chat-notice {
     align-self: center;
@@ -175,6 +181,9 @@
     resize: none;
     min-height: 40px;
     max-height: 120px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     padding: .58rem .9rem;
     border-radius: 14px;
     border: 1px solid var(--line);
