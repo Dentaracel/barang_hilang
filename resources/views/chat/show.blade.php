@@ -256,7 +256,7 @@
       <div class="chat-bubble-row {{ $isMe ? 'me' : 'them' }}" data-msg-id="{{ $msg->id }}">
         <div class="chat-bubble">{{ $msg->body }}</div>
         <div class="chat-time">
-          <span>{{ $msg->created_at->format('H:i') }}</span>
+          <span>{{ $msg->created_at->timezone('Asia/Jakarta')->format('H:i') }}</span>
           @if ($isMe)
             <span class="chat-tick {{ $msg->read_at ? 'read' : '' }}" title="{{ $msg->read_at ? 'Sudah dibaca' : 'Belum dibaca' }}">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>

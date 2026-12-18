@@ -105,7 +105,7 @@ class ChatController extends Controller
                 'conversation_id' => $message->conversation_id,
                 'sender_id' => $message->sender_id,
                 'body' => $message->body,
-                'time_formatted' => $message->created_at->format('H:i'),
+                'time_formatted' => $message->created_at->timezone('Asia/Jakarta')->format('H:i'),
                 'created_at' => $message->created_at->toIso8601String(),
             ],
         ], 201);

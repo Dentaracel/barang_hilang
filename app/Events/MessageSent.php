@@ -49,7 +49,7 @@ class MessageSent implements ShouldBroadcastNow
             'sender_avatar' => $sender->avatar ? asset('storage/'.$sender->avatar) : null,
             'body' => $this->message->body,
             'created_at' => $this->message->created_at?->toIso8601String(),
-            'time_formatted' => $this->message->created_at?->format('H:i'),
+            'time_formatted' => $this->message->created_at?->timezone('Asia/Jakarta')->format('H:i'),
         ];
     }
 }
