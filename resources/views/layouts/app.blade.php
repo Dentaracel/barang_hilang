@@ -31,8 +31,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        html { overflow-y: scroll; }
-        body { overflow-x: clip; }
+        html { overflow-y: scroll; scrollbar-width: none; -ms-overflow-style: none; }
+        body { overflow-x: clip; scrollbar-width: none; -ms-overflow-style: none; }
+        html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
         .back-wrap {
             position: fixed;

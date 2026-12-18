@@ -21,7 +21,10 @@
             font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
+        html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
         .bg-glow {
             position: fixed;
@@ -39,16 +42,18 @@
             z-index: 1;
             max-width: 1140px;
             margin: 0 auto;
-            padding: 1.25rem 1.25rem 4rem;
+            padding: 6.5rem 1.25rem 4rem;
         }
 
         /* Floating glass top navbar */
         .top-nav {
-            position: sticky;
+            position: fixed;
             top: 1rem;
+            left: 1.25rem;
+            right: 1.25rem;
             z-index: 50;
             max-width: 880px;
-            margin: 0 auto 4.25rem;
+            margin: 0 auto;
             padding: .55rem .6rem .55rem 1.25rem;
             border-radius: 999px;
             background: rgb(15 23 42 / 0.72);
