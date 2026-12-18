@@ -2378,7 +2378,6 @@
           commentsData.push(data.comment);
           renderComments();
           if (inputElement) inputElement.value = '';
-          showToast('Komentar berhasil ditambahkan');
         } else {
           showToast(data.message || 'Gagal mengirim komentar');
         }
