@@ -261,7 +261,7 @@
       </div>
       @if ($user->id !== auth()->id())
         <div class="pf-actions">
-          <a href="{{ route('chat.show', $user->username) }}" class="pf-btn">💬 Chat</a>
+          <a href="{{ route('chat.show', $user->username) }}" class="pf-btn" style="display:inline-flex; align-items:center; justify-content:center; gap:.4rem;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8.5L3.5 6A.7.7 0 0 1 4 5z"/><path d="M10 10h7"/><path d="M10 14h5"/></svg>Chat</a>
         </div>
       @endif
     </div>

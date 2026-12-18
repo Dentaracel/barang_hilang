@@ -141,10 +141,10 @@
           @csrf
           <div class="field"><label>Sandi lama</label>
             <input class="input" type="password" name="current_password" required>
-            @error('current_password') <div class="error">{{ $message }}</div> @enderror</div>
+            @error('current_password', 'updatePassword') <div class="error">{{ $message }}</div> @enderror</div>
           <div class="field"><label>Sandi baru</label>
             <input class="input" type="password" name="password" required>
-            @error('password') <div class="error">{{ $message }}</div> @enderror</div>
+            @error('password', 'updatePassword') <div class="error">{{ $message }}</div> @enderror</div>
           <div class="field"><label>Konfirmasi sandi baru</label>
             <input class="input" type="password" name="password_confirmation" required></div>
           <button class="btn" type="submit">Ganti sandi</button>
@@ -157,7 +157,7 @@
           @csrf @method('DELETE')
           <div class="field">
             <input class="input" type="password" name="password" placeholder="Sandi kamu" required>
-            @error('password') <div class="error">{{ $message }}</div> @enderror</div>
+            @error('password', 'deleteAccount') <div class="error">{{ $message }}</div> @enderror</div>
           <button class="st-btn-danger" type="button" id="openDeleteAccount">Hapus akun</button>
         </form>
       </div>

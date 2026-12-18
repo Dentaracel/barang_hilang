@@ -45,7 +45,7 @@ class SettingsController extends Controller
 
     public function updatePassword(Request $request)
     {
-        $request->validate([
+        $request->validateWithBag('updatePassword', [
             'current_password' => 'required',
             'password'         => 'required|min:8|confirmed|different:current_password',
         ]);
@@ -53,7 +53,7 @@ class SettingsController extends Controller
         $user = $request->user();
 
         if (! Hash::check($request->current_password, $user->password)) {
-            return back()->withErrors(['current_password' => 'Sandi lama salah.']);
+            return back()->withErrors(['current_password' => 'Sandi lama salah.'], 'updatePassword');
         }
 
         $user->update(['password' => $request->password]);
@@ -63,12 +63,12 @@ class SettingsController extends Controller
 
     public function destroy(Request $request)
     {
-        $request->validate(['password' => 'required']);
+        $request->validateWithBag('deleteAccount', ['password' => 'required']);
 
         $user = $request->user();
 
         if (! Hash::check($request->password, $user->password)) {
-            return back()->withErrors(['password' => 'Sandi salah.']);
+            return back()->withErrors(['password' => 'Sandi salah.'], 'deleteAccount');
         }
 
         foreach ([$user->avatar, $user->banner] as $file) {

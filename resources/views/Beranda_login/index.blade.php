@@ -1557,7 +1557,7 @@
         } else if (action === 'report') {
           alert('Laporkan postingan');
         } else if (action === 'view-profile') {
-          if (post.username) window.location.href = `/u/${encodeURIComponent(post.username)}`;
+          if (post.username) window.location.href = `/u/${encodeURIComponent(post.username)}?from=beranda`;
         } else if (action === 'chat') {
           if (post.username) window.location.href = `/chat/${encodeURIComponent(post.username)}`;
         }
@@ -1775,7 +1775,7 @@
             alert('Laporkan postingan');
           } else if (action === 'view-profile') {
             const p = postDataMap.get(pid);
-            if (p?.username) window.location.href = `/u/${encodeURIComponent(p.username)}`;
+            if (p?.username) window.location.href = `/u/${encodeURIComponent(p.username)}?from=beranda`;
           } else if (action === 'chat') {
             const p = postDataMap.get(pid);
             if (p?.username) window.location.href = `/chat/${encodeURIComponent(p.username)}`;

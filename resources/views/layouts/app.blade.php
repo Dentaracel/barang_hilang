@@ -24,6 +24,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Barang Hilang')</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -104,6 +106,7 @@
             color: #fff;
         }
         .tb-icon-btn svg { width: 18px; height: 18px; }
+        .post-overlay { opacity: 0; visibility: hidden; }
         .nav-chat-link { position: relative; }
         .nav-dot {
             position: absolute;
@@ -336,6 +339,7 @@
                             Pilih di Peta
                         </button>
                         <span id="sharelocStatus" style="font-size:.8rem; color:var(--muted);">Belum diambil</span>
+                        <button type="button" id="btnResetLoc" title="Pilih ulang lokasi" style="display:none; background:rgb(248 113 113 / 0.14); color:var(--danger); border:1px solid rgb(248 113 113 / 0.3); border-radius:999px; width:24px; height:24px; font-size:.78rem; line-height:1; cursor:pointer; place-items:center;">✕</button>
                     </div>
                     <div id="sharelocMap" style="display:none; height:200px; border-radius:12px; margin-bottom:.5rem; border:1px solid var(--line); overflow:hidden;"></div>
                     <input class="input" type="text" name="lokasi_nama" id="postLokasiNama" placeholder="Nama tempat / patokan (mis. Kantin)">
@@ -448,11 +452,25 @@
             let map = null;
             let marker = null;
 
-            const setCoords = (lat, lng) => {
+            const setCoords = async (lat, lng) => {
                 latInput.value = Number(lat).toFixed(7);
                 lngInput.value = Number(lng).toFixed(7);
-                locStatus.textContent = `Tersimpan (${latInput.value}, ${lngInput.value})`;
-                locStatus.style.color = 'var(--success)';
+                locStatus.textContent = 'Mencari alamat...';
+                locStatus.style.color = 'var(--muted)';
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latInput.value}&lon=${lngInput.value}&accept-language=id`);
+                    const data = await res.json();
+                    const a = data?.address || {};
+                    const parts = [a.road || a.pedestrian, a.village || a.suburb || a.neighbourhood, a.county || a.city_district || a.district, a.city || a.town || a.regency].filter(Boolean);
+                    const readable = parts.length ? parts.join(', ') : (data?.display_name || 'Lokasi tersimpan');
+                    locStatus.textContent = readable;
+                    locStatus.style.color = 'var(--success)';
+                    const locInput = document.getElementById('postLokasiNama');
+                    if (locInput && !locInput.value.trim()) locInput.value = readable;
+                } catch (_) {
+                    locStatus.textContent = 'Lokasi tersimpan';
+                    locStatus.style.color = 'var(--success)';
+                }
             };
 
             const initMap = (lat = -6.200000, lng = 106.816666) => {
@@ -478,7 +496,34 @@
                 setTimeout(() => map.invalidateSize(), 150);
             };
 
+            const btnResetLoc = document.getElementById('btnResetLoc');
+            const disableLocBtn = (btn) => {
+                if (!btn) return;
+                btn.disabled = true;
+                btn.style.opacity = '.45';
+                btn.style.cursor = 'not-allowed';
+                btn.style.pointerEvents = 'none';
+                if (btnResetLoc) btnResetLoc.style.display = 'inline-grid';
+            };
+            const resetLocChoice = () => {
+                [btnLoc, btnPickMap].forEach((b) => {
+                    if (!b) return;
+                    b.disabled = false;
+                    b.style.opacity = '';
+                    b.style.cursor = '';
+                    b.style.pointerEvents = '';
+                });
+                latInput.value = '';
+                lngInput.value = '';
+                mapEl.style.display = 'none';
+                locStatus.textContent = 'Belum diambil';
+                locStatus.style.color = 'var(--muted)';
+                if (btnResetLoc) btnResetLoc.style.display = 'none';
+            };
+            btnResetLoc?.addEventListener('click', resetLocChoice);
+
             btnPickMap?.addEventListener('click', () => {
+                disableLocBtn(btnLoc);
                 const lat = parseFloat(latInput.value) || -6.200000;
                 const lng = parseFloat(lngInput.value) || 106.816666;
                 initMap(lat, lng);
@@ -486,6 +531,7 @@
             });
 
             btnLoc?.addEventListener('click', () => {
+                disableLocBtn(btnPickMap);
                 if (!navigator.geolocation) {
                     locStatus.textContent = 'Browser tidak mendukung lokasi.';
                     return;
@@ -526,7 +572,7 @@
                 submitBtn.textContent = 'Mengirim...';
             });
 
-            @if($errors->any())
+            @if($errors->hasAny(['jenis', 'judul', 'foto', 'fotos', 'deskripsi', 'lokasi_nama', 'latitude', 'longitude']))
                 errorEl.textContent = '{{ $errors->first() }}';
                 errorEl.style.display = 'block';
                 submitBtn.disabled = false;
@@ -667,6 +713,7 @@
                             Pilih di Peta
                         </button>
                         <span id="sharelocStatus" style="font-size:.8rem; color:var(--muted);">Belum diambil</span>
+                        <button type="button" id="btnResetLoc" title="Pilih ulang lokasi" style="display:none; background:rgb(248 113 113 / 0.14); color:var(--danger); border:1px solid rgb(248 113 113 / 0.3); border-radius:999px; width:24px; height:24px; font-size:.78rem; line-height:1; cursor:pointer; place-items:center;">✕</button>
                     </div>
                     <div id="sharelocMap" style="display:none; height:200px; border-radius:12px; margin-bottom:.5rem; border:1px solid var(--line); overflow:hidden;"></div>
                     <input class="input" type="text" name="lokasi_nama" id="postLokasiNama" placeholder="Nama tempat / patokan (mis. Kantin)">
@@ -775,11 +822,25 @@
             let map = null;
             let marker = null;
 
-            const setCoords = (lat, lng) => {
+            const setCoords = async (lat, lng) => {
                 latInput.value = Number(lat).toFixed(7);
                 lngInput.value = Number(lng).toFixed(7);
-                locStatus.textContent = `Tersimpan (${latInput.value}, ${lngInput.value})`;
-                locStatus.style.color = 'var(--success)';
+                locStatus.textContent = 'Mencari alamat...';
+                locStatus.style.color = 'var(--muted)';
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latInput.value}&lon=${lngInput.value}&accept-language=id`);
+                    const data = await res.json();
+                    const a = data?.address || {};
+                    const parts = [a.road || a.pedestrian, a.village || a.suburb || a.neighbourhood, a.county || a.city_district || a.district, a.city || a.town || a.regency].filter(Boolean);
+                    const readable = parts.length ? parts.join(', ') : (data?.display_name || 'Lokasi tersimpan');
+                    locStatus.textContent = readable;
+                    locStatus.style.color = 'var(--success)';
+                    const locInput = document.getElementById('postLokasiNama');
+                    if (locInput && !locInput.value.trim()) locInput.value = readable;
+                } catch (_) {
+                    locStatus.textContent = 'Lokasi tersimpan';
+                    locStatus.style.color = 'var(--success)';
+                }
             };
 
             const initMap = (lat = -6.200000, lng = 106.816666) => {
@@ -805,7 +866,34 @@
                 setTimeout(() => map.invalidateSize(), 150);
             };
 
+            const btnResetLoc = document.getElementById('btnResetLoc');
+            const disableLocBtn = (btn) => {
+                if (!btn) return;
+                btn.disabled = true;
+                btn.style.opacity = '.45';
+                btn.style.cursor = 'not-allowed';
+                btn.style.pointerEvents = 'none';
+                if (btnResetLoc) btnResetLoc.style.display = 'inline-grid';
+            };
+            const resetLocChoice = () => {
+                [btnLoc, btnPickMap].forEach((b) => {
+                    if (!b) return;
+                    b.disabled = false;
+                    b.style.opacity = '';
+                    b.style.cursor = '';
+                    b.style.pointerEvents = '';
+                });
+                latInput.value = '';
+                lngInput.value = '';
+                mapEl.style.display = 'none';
+                locStatus.textContent = 'Belum diambil';
+                locStatus.style.color = 'var(--muted)';
+                if (btnResetLoc) btnResetLoc.style.display = 'none';
+            };
+            btnResetLoc?.addEventListener('click', resetLocChoice);
+
             btnPickMap?.addEventListener('click', () => {
+                disableLocBtn(btnLoc);
                 const lat = parseFloat(latInput.value) || -6.200000;
                 const lng = parseFloat(lngInput.value) || 106.816666;
                 initMap(lat, lng);
@@ -813,6 +901,7 @@
             });
 
             btnLoc?.addEventListener('click', () => {
+                disableLocBtn(btnPickMap);
                 if (!navigator.geolocation) {
                     locStatus.textContent = 'Browser tidak mendukung lokasi.';
                     return;
