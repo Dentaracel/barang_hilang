@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PostingController;
 use App\Http\Controllers\RatingController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SavedPostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
@@ -52,6 +54,7 @@ Route::post('/posting', [PostingController::class, 'store'])->middleware('auth')
 Route::put('/posting/{post}', [PostingController::class, 'update'])->middleware('auth')->name('posting.update');
 Route::delete('/posting/{post}', [PostingController::class, 'destroy'])->middleware('auth')->name('posting.destroy');
 Route::post('/posting/{post}/rating', [RatingController::class, 'store'])->middleware('auth')->name('posting.rating');
+Route::post('/reports', [ReportController::class, 'store'])->middleware('auth')->name('reports.store');
 
 Route::get('/tersimpan', [SavedPostController::class, 'index'])->middleware('auth')->name('tersimpan.index');
 Route::post('/tersimpan/{post}', [SavedPostController::class, 'toggle'])->middleware('auth')->name('tersimpan.toggle');
@@ -114,4 +117,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
         return view('admin.dashboard', compact('totalUsers', 'totalHilang', 'totalDitemukan', 'totalComments', 'recentPosts'));
     })->name('admin.dashboard');
+
+    Route::get('/pengguna', [AdminController::class, 'users'])->name('admin.pengguna');
+    Route::delete('/pengguna/{user}', [AdminController::class, 'destroyUser'])->name('admin.pengguna.destroy');
+
+    Route::get('/laporan', [AdminController::class, 'laporan'])->name('admin.laporan');
+    Route::patch('/laporan/aduan/{report}', [AdminController::class, 'updateReportStatus'])->name('admin.laporan.aduan.status');
+    Route::delete('/laporan/aduan/{report}', [AdminController::class, 'destroyReport'])->name('admin.laporan.aduan.destroy');
+    Route::delete('/laporan/post/{post}', [AdminController::class, 'destroyPost'])->name('admin.laporan.post.destroy');
 });

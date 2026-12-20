@@ -12,6 +12,8 @@
         $backRoute = 'beranda';
     } elseif ($current === 'profil.publik' && request()->query('from') === 'tersimpan') {
         $backRoute = 'tersimpan.index';
+    } elseif ($current === 'profil.publik' && request()->query('from') === 'admin_pengguna') {
+        $backRoute = 'admin.pengguna';
     } elseif ($current === 'profil.publik' && request()->query('from') === 'komentar' && request()->query('post')) {
         $backUrl = route('beranda', ['open_post' => request()->query('post')]);
     }

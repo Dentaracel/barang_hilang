@@ -149,7 +149,7 @@
               @if ($p->user_id === auth()->id())
                 <button type="button" class="sv-dropdown-item danger js-unsave-post" data-post-id="{{ $p->id }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Hapus dari tersimpan</button>
               @else
-                <button type="button" class="sv-dropdown-item" onclick="alert('Laporkan postingan')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Laporkan postingan</button>
+                <button type="button" class="sv-dropdown-item" onclick="fetch('/reports',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}','Accept':'application/json'},body:JSON.stringify({target_type:'post',target_id:{{ $p->id }},reason:'Dilaporkan dari postingan tersimpan'})}).then(()=>alert('Aduan berhasil dikirim ke admin.'))"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Laporkan postingan</button>
                 <button type="button" class="sv-dropdown-item" onclick="window.location.href='{{ route('profil.publik', [$p->user->username, 'from' => 'tersimpan']) }}'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Lihat profil</button>
                 <button type="button" class="sv-dropdown-item" onclick="window.location.href='{{ route('chat.show', $p->user->username) }}'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M4 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8.5L3.5 6A.7.7 0 0 1 4 5z"/><path d="M10 10h7"/><path d="M10 14h5"/></svg>Chat pribadi</button>
               @endif
@@ -390,7 +390,12 @@
       alert('Edit pesan (fitur akan segera hadir)');
     }));
     svList.querySelectorAll('.js-sv-comment-report').forEach(b => b.addEventListener('click', () => {
-      alert('Laporkan pesan');
+      const cid = b.closest('[data-id]')?.dataset?.id || activeSvPostId;
+      fetch('/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+        body: JSON.stringify({ target_type: 'comment', target_id: Number(cid), reason: 'Komentar dilaporkan dari postingan tersimpan' })
+      }).then(() => alert('Aduan berhasil dikirim ke admin.'));
     }));
     svList.querySelectorAll('.js-sv-comment-delete').forEach(b => b.addEventListener('click', async () => {
       const res = await fetch(`/comments/${b.dataset.id}`, {

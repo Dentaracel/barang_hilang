@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Post;
+use App\Models\Report;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class AdminController extends Controller
+{
+    public function users(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        $role = $request->query('role', 'semua');
+
+        $users = User::withCount('posts')
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('name', 'like', "%{$q}%")
+                        ->orWhere('username', 'like', "%{$q}%")
+                        ->orWhere('email', 'like', "%{$q}%");
+                });
+            })
+            ->when(in_array($role, ['user', 'admin'], true), fn ($query) => $query->where('role', $role))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        $totalUsers = User::count();
+        $totalAdmins = User::where('role', 'admin')->count();
+        $totalRegular = $totalUsers - $totalAdmins;
+
+        return view('admin.pengguna', compact('users', 'q', 'role', 'totalUsers', 'totalAdmins', 'totalRegular'));
+    }
+
+    public function destroyUser(Request $request, User $user)
+    {
+        if ($user->id === $request->user()->id) {
+            return back()->with('error', 'Tidak dapat menghapus akun admin yang sedang digunakan.');
+        }
+
+        foreach ([$user->avatar, $user->banner] as $file) {
+            if ($file) {
+                Storage::disk('public')->delete($file);
+            }
+        }
+
+        foreach ($user->posts as $post) {
+            if ($post->foto) {
+                Storage::disk('public')->delete($post->foto);
+            }
+        }
+
+        $user->delete();
+
+        return back()->with('status', 'Akun pengguna berhasil dihapus.');
+    }
+
+    public function laporan(Request $request)
+    {
+        $tab = $request->query('tab', 'aduan');
+        $q = trim((string) $request->query('q', ''));
+        $jenis = $request->query('jenis', 'semua');
+
+        $totalReports = Report::count();
+        $pendingReports = Report::where('status', 'pending')->count();
+        $totalHilang = Post::where('jenis', 'kehilangan')->count();
+        $totalDitemukan = Post::where('jenis', 'ditemukan')->count();
+
+        $reports = Report::with('reporter')
+            ->when($q !== '', fn ($query) => $query->where('reason', 'like', "%{$q}%"))
+            ->latest()
+            ->paginate(12, ['*'], 'aduan_page')
+            ->withQueryString();
+
+        $posts = Post::with(['user', 'images'])
+            ->withCount('comments')
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('judul', 'like', "%{$q}%")
+                        ->orWhere('deskripsi', 'like', "%{$q}%")
+                        ->orWhere('lokasi_nama', 'like', "%{$q}%");
+                });
+            })
+            ->when(in_array($jenis, ['kehilangan', 'ditemukan'], true), fn ($query) => $query->where('jenis', $jenis))
+            ->latest()
+            ->paginate(12, ['*'], 'post_page')
+            ->withQueryString();
+
+        return view('admin.laporan', compact(
+            'tab', 'q', 'jenis',
+            'totalReports', 'pendingReports', 'totalHilang', 'totalDitemukan',
+            'reports', 'posts'
+        ));
+    }
+
+    public function updateReportStatus(Request $request, Report $report)
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:pending,resolved,dismissed'],
+        ]);
+
+        $report->update(['status' => $data['status']]);
+
+        return back()->with('status', 'Status aduan diperbarui.');
+    }
+
+    public function destroyReport(Report $report)
+    {
+        $report->delete();
+
+        return back()->with('status', 'Aduan berhasil dihapus.');
+    }
+
+    public function destroyPost(Post $post)
+    {
+        if ($post->foto) {
+            Storage::disk('public')->delete($post->foto);
+        }
+        foreach ($post->images as $img) {
+            if ($img->path) {
+                Storage::disk('public')->delete($img->path);
+            }
+        }
+        $post->delete();
+
+        return back()->with('status', 'Postingan berhasil dihapus.');
+    }
+}
