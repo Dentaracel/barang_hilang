@@ -443,7 +443,7 @@
                 <span class="js-desc-toggle" style="display:none; color:var(--accent); cursor:pointer; font-size:.88rem; font-weight:600; margin-top:.3rem; margin-bottom:.5rem; display:block;">see more</span>
               </div>
               <div class="pf-post-meta">
-                @if ($p->lokasi_nama)<div style="margin-bottom:.2rem; width:100%;">📍 Lokasi: {{ $p->lokasi_nama }}</div>@endif
+                @if ($p->lokasi_nama)<div style="margin-bottom:.2rem; width:100%; display:inline-flex; align-items:center; gap:.3rem;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Lokasi: {{ $p->lokasi_nama }}</div>@endif
                 <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
                 <div style="margin-left:auto; display:flex; gap:.5rem;">
                   <button type="button" class="js-open-edit-post" data-post-id="{{ $p->id }}" style="background:none; border:0; color:var(--accent); cursor:pointer; font-size:.78rem; font-weight:600;">Edit</button>
@@ -501,7 +501,7 @@
                 <span class="js-desc-toggle" style="display:none; color:var(--accent); cursor:pointer; font-size:.88rem; font-weight:600; margin-top:.3rem; margin-bottom:.5rem; display:block;">see more</span>
               </div>
               <div class="pf-post-meta">
-                @if ($p->lokasi_nama)<div style="margin-bottom:.2rem; width:100%;">📍 Lokasi: {{ $p->lokasi_nama }}</div>@endif
+                @if ($p->lokasi_nama)<div style="margin-bottom:.2rem; width:100%; display:inline-flex; align-items:center; gap:.3rem;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Lokasi: {{ $p->lokasi_nama }}</div>@endif
                 <span>{{ $p->created_at->locale('id')->diffForHumans() }}</span>
                 <div style="margin-left:auto; display:flex; gap:.5rem;">
                   <button type="button" class="js-open-edit-post" data-post-id="{{ $p->id }}" style="background:none; border:0; color:var(--accent); cursor:pointer; font-size:.78rem; font-weight:600;">Edit</button>

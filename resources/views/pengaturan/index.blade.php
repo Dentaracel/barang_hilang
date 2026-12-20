@@ -176,7 +176,7 @@
               <b>{{ $p->judul ?: $p->deskripsi }}</b>
               @if ($p->judul)<div style="font-size:.86rem; color:var(--text); margin-top:.15rem;">{{ $p->deskripsi }}</div>@endif
               <small>
-                @if ($p->lokasi_nama)📍 {{ $p->lokasi_nama }} · @endif
+                @if ($p->lokasi_nama)<span style="display:inline-flex; align-items:center; gap:.25rem; vertical-align:middle;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>{{ $p->lokasi_nama }}</span> · @endif
                 @if ($p->latitude && $p->longitude)<a href="https://maps.google.com/?q={{ $p->latitude }},{{ $p->longitude }}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">Lihat Maps</a> · @endif
                 {{ $p->created_at->locale('id')->diffForHumans() }}
               </small>
@@ -196,7 +196,7 @@
               <b>{{ $p->judul ?: $p->deskripsi }}</b>
               @if ($p->judul)<div style="font-size:.86rem; color:var(--text); margin-top:.15rem;">{{ $p->deskripsi }}</div>@endif
               <small>
-                @if ($p->lokasi_nama)📍 {{ $p->lokasi_nama }} · @endif
+                @if ($p->lokasi_nama)<span style="display:inline-flex; align-items:center; gap:.25rem; vertical-align:middle;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>{{ $p->lokasi_nama }}</span> · @endif
                 @if ($p->latitude && $p->longitude)<a href="https://maps.google.com/?q={{ $p->latitude }},{{ $p->longitude }}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">Lihat Maps</a> · @endif
                 {{ $p->created_at->locale('id')->diffForHumans() }}
               </small>

@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         html { scroll-behavior: smooth; }
@@ -118,6 +118,11 @@
             font-size: .78rem;
             font-weight: 600;
             margin-bottom: 1.25rem;
+            animation: pill-blink 1.6s ease-in-out infinite;
+        }
+        @keyframes pill-blink {
+            0%, 100% { opacity: 1; box-shadow: 0 0 14px rgb(59 130 246 / 0.35); }
+            50% { opacity: .35; box-shadow: none; }
         }
         .hero h1 {
             margin: 0 0 1.1rem;
@@ -192,12 +197,17 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform .3s ease, border-color .3s ease;
+            transition: transform .45s cubic-bezier(.22, 1, .36, 1), border-color .35s ease, box-shadow .45s ease;
         }
         .f-card:hover {
-            border-color: rgb(96 165 250 / 0.5);
-            transform: translateY(-8px) !important;
+            border-color: rgb(96 165 250 / 0.55);
+            box-shadow: 0 28px 55px rgb(0 0 0 / 0.6), 0 0 28px rgb(37 99 235 / 0.25);
         }
+        .f-card.c1:hover { transform: rotate(-3deg) translateY(-10px) scale(1.02); }
+        .f-card.c2:hover { transform: rotate(-1.5deg) translateY(-12px) scale(1.02); }
+        .f-card.c3:hover { transform: translateY(-12px) scale(1.03); }
+        .f-card.c4:hover { transform: rotate(1.5deg) translateY(-12px) scale(1.02); }
+        .f-card.c5:hover { transform: rotate(3deg) translateY(-10px) scale(1.02); }
         .f-card.c1 { transform: rotate(-6deg) translateY(18px); }
         .f-card.c2 { transform: rotate(-3deg) translateY(6px); }
         .f-card.c3 {
@@ -320,10 +330,70 @@
                 width: 100%;
             }
         }
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-18px); }
+            to { opacity: 1; transform: none; }
+        }
+        @keyframes fadeBlur {
+            from { opacity: 0; filter: blur(8px); transform: translateY(8px); }
+            to { opacity: 1; filter: blur(0); transform: none; }
+        }
+        @keyframes fadeScale {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes fadeLeft {
+            from { opacity: 0; transform: translateX(-28px); }
+            to { opacity: 1; transform: none; }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to { opacity: 1; transform: none; }
+        }
+        .top-nav { animation: fadeDown 1.05s cubic-bezier(.16, 1, .3, 1) both; }
+        .hero { animation: fadeBlur 1.2s .22s cubic-bezier(.16, 1, .3, 1) both; }
+        .cta-box { animation: fadeUp 1.25s 1.15s cubic-bezier(.16, 1, .3, 1) both; }
+
+        .step-card {
+            transition: opacity .9s cubic-bezier(.16, 1, .3, 1), transform .9s cubic-bezier(.16, 1, .3, 1), filter .9s ease;
+        }
+        .step-card.step-1 { opacity: 0; transform: translateX(-48px); }
+        .step-card.step-2 { opacity: 0; filter: blur(6px); transform: scale(0.96); transition-delay: .15s; }
+        .step-card.step-3 { opacity: 0; transform: translateX(48px); transition-delay: .3s; }
+        .step-card.in-view { opacity: 1; transform: none; filter: blur(0); }
+
+        @keyframes dealC3 {
+            from { opacity: 0; transform: scale(0.82) translateY(20px); }
+            to { opacity: 1; transform: none; }
+        }
+        @keyframes dealC2 {
+            from { opacity: 0; transform: translateX(220px) scale(0.85) rotate(0deg); }
+            to { opacity: 1; transform: rotate(-3deg) translateY(6px); }
+        }
+        @keyframes dealC4 {
+            from { opacity: 0; transform: translateX(-220px) scale(0.85) rotate(0deg); }
+            to { opacity: 1; transform: rotate(3deg) translateY(6px); }
+        }
+        @keyframes dealC1 {
+            from { opacity: 0; transform: translateX(440px) scale(0.85) rotate(0deg); }
+            to { opacity: 1; transform: rotate(-6deg) translateY(18px); }
+        }
+        @keyframes dealC5 {
+            from { opacity: 0; transform: translateX(-440px) scale(0.85) rotate(0deg); }
+            to { opacity: 1; transform: rotate(6deg) translateY(18px); }
+        }
+        @media (min-width: 901px) {
+            .f-card.c3 { animation: dealC3 .9s .35s cubic-bezier(.16, 1, .3, 1) backwards; }
+            .f-card.c2 { animation: dealC2 .95s .55s cubic-bezier(.16, 1, .3, 1) backwards; }
+            .f-card.c4 { animation: dealC4 .95s .55s cubic-bezier(.16, 1, .3, 1) backwards; }
+            .f-card.c1 { animation: dealC1 1s .75s cubic-bezier(.16, 1, .3, 1) backwards; }
+            .f-card.c5 { animation: dealC5 1s .75s cubic-bezier(.16, 1, .3, 1) backwards; }
+        }
     </style>
 </head>
 <body>
     <div class="bg-glow"></div>
+    <canvas id="smokeCanvas" style="position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0;"></canvas>
 
     <div class="wrap">
         <header class="top-nav">
@@ -347,7 +417,7 @@
 
         <section class="hero">
             <span class="hero-pill">Platform Lost & Found Real-Time</span>
-            <h1>Temukan & Laporkan Barang dengan Cepat.</h1>
+            <h1>Temukan & Laporkan Barang <span id="heroTitle" style="font-family:'JetBrains Mono', monospace; color:#60a5fa; display:inline-block; min-height:1.15em;">dengan Cepat.</span></h1>
             <p>
                 Laporkan barang hilang atau temuan lengkap dengan titik lokasi peta, komentar real-time, dan chat langsung bersama komunitas.
             </p>
@@ -423,18 +493,18 @@
                 <h2>Cara Kerja CariBarang</h2>
                 <p>Tiga langkah mudah untuk menemukan atau mengembalikan barang.</p>
             </div>
-            <div class="steps-grid">
-                <div class="step-card">
+            <div class="steps-grid" id="stepsGrid">
+                <div class="step-card step-1">
                     <span class="step-num">1</span>
                     <h3>Masuk atau Daftar</h3>
                     <p>Masuk dengan akunmu atau Google untuk mulai membuat laporan dan berinteraksi.</p>
                 </div>
-                <div class="step-card">
+                <div class="step-card step-2">
                     <span class="step-num">2</span>
                     <h3>Buat Laporan & Pin Lokasi</h3>
                     <p>Unggah foto barang, tulis deskripsi singkat, lalu tandai titik lokasi di peta.</p>
                 </div>
-                <div class="step-card">
+                <div class="step-card step-3">
                     <span class="step-num">3</span>
                     <h3>Terhubung Secara Real-Time</h3>
                     <p>Diskusikan lewat komentar atau hubungi langsung pemilik barang melalui chat.</p>
@@ -458,5 +528,120 @@
             @endauth
         </section>
     </div>
+
+    <script>
+        (function typing() {
+            const el = document.getElementById('heroTitle');
+            if (!el) return;
+            const full = el.textContent.trim();
+            let i = 0;
+            let deleting = false;
+            let delay = 100;
+
+            function step() {
+                if (deleting) {
+                    el.textContent = full.substring(0, i - 1) || '\u00A0';
+                    i--;
+                    delay = 50;
+                } else {
+                    el.textContent = full.substring(0, i + 1);
+                    i++;
+                    delay = 120;
+                }
+                if (!deleting && i === full.length) {
+                    deleting = true;
+                    delay = 2000;
+                } else if (deleting && i === 0) {
+                    deleting = false;
+                    delay = 500;
+                }
+                setTimeout(step, delay);
+            }
+            step();
+        })();
+
+        (function () {
+            const grid = document.getElementById('stepsGrid');
+            if (!grid) return;
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        grid.querySelectorAll('.step-card').forEach((c) => c.classList.add('in-view'));
+                        obs.disconnect();
+                    }
+                });
+            }, { threshold: 0.2 });
+            obs.observe(grid);
+        })();
+
+        (function () {
+            if (!window.matchMedia('(pointer: fine)').matches) return;
+            const canvas = document.getElementById('smokeCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w = (canvas.width = window.innerWidth);
+            let h = (canvas.height = window.innerHeight);
+            window.addEventListener('resize', () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+
+            const particles = [];
+            const colors = [
+                '37, 99, 235',
+                '56, 189, 248',
+                '15, 23, 42'
+            ];
+
+            let mouseX = w / 2;
+            let mouseY = h / 2;
+            let tick = 0;
+
+            const spawn = (x, y, count = 1) => {
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: x + (Math.random() - 0.5) * 10,
+                        y: y + (Math.random() - 0.5) * 10,
+                        vx: (Math.random() - 0.5) * 0.9,
+                        vy: (Math.random() - 0.5) * 0.9 - 0.35,
+                        r: 18 + Math.random() * 22,
+                        alpha: 0.22,
+                        color: colors[Math.floor(Math.random() * colors.length)]
+                    });
+                }
+            };
+
+            window.addEventListener('pointermove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                spawn(mouseX, mouseY, 2);
+            }, { passive: true });
+
+            const draw = () => {
+                if (++tick % 3 === 0) spawn(mouseX, mouseY, 1);
+                ctx.clearRect(0, 0, w, h);
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.r += 0.65;
+                    p.alpha -= 0.0045;
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+                    const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+                    grad.addColorStop(0, `rgba(${p.color}, ${p.alpha})`);
+                    grad.addColorStop(1, `rgba(${p.color}, 0)`);
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            };
+            draw();
+        })();
+    </script>
 </body>
 </html>
