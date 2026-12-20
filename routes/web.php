@@ -105,5 +105,13 @@ Route::middleware('auth')->group(function () {
 Route::get('/api/posts/{post}/comments', [CommentController::class, 'index'])->middleware('auth');
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
-    Route::get('/', fn () => view('admin.dashboard'))->name('admin.dashboard');
+    Route::get('/', function () {
+        $totalUsers = \App\Models\User::count();
+        $totalHilang = \App\Models\Post::where('jenis', 'kehilangan')->count();
+        $totalDitemukan = \App\Models\Post::where('jenis', 'ditemukan')->count();
+        $totalComments = \App\Models\Comment::count();
+        $recentPosts = \App\Models\Post::with('user')->latest()->limit(8)->get();
+
+        return view('admin.dashboard', compact('totalUsers', 'totalHilang', 'totalDitemukan', 'totalComments', 'recentPosts'));
+    })->name('admin.dashboard');
 });

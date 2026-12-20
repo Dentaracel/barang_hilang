@@ -164,6 +164,7 @@
         @yield('content')
     </main>
 
+    @unless (request()->routeIs('admin.*'))
     @auth
         @php $navUser = auth()->user(); @endphp
         <a href="{{ route('profil') }}" class="corner-profile" title="{{ $navUser->name }}">
@@ -226,6 +227,7 @@
             <span class="nav-dot nav-toggle-dot {{ !empty($hasUnreadChat) ? 'show' : '' }}" id="navToggleDot" aria-hidden="true"></span>
         </button>
     </nav>
+    @endunless
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

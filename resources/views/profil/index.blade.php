@@ -382,6 +382,9 @@
 
       <div class="pf-actions">
         <a href="{{ route('profil.edit') }}" class="pf-btn">Edit profil</a>
+        @if ($u->isAdmin())
+          <a href="{{ route('admin.dashboard') }}" class="pf-btn" style="background:var(--card-solid); color:var(--text); border:1px solid var(--line); box-shadow:var(--shadow);">Dashboard</a>
+        @endif
         <a href="{{ route('pengaturan') }}" class="pf-gear" title="Pengaturan" aria-label="Pengaturan">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
