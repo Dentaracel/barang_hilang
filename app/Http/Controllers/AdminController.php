@@ -70,10 +70,32 @@ class AdminController extends Controller
         $totalDitemukan = Post::where('jenis', 'ditemukan')->count();
 
         $reports = Report::with('reporter')
-            ->when($q !== '', fn ($query) => $query->where('reason', 'like', "%{$q}%"))
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where('reason', 'like', "%{$q}%")
+                    ->orWhereHas('reporter', fn ($u) => $u->where('name', 'like', "%{$q}%")->orWhere('username', 'like', "%{$q}%"));
+            })
             ->latest()
             ->paginate(12, ['*'], 'aduan_page')
             ->withQueryString();
+
+        $postIds = $reports->where('target_type', 'post')->pluck('target_id')->unique();
+        $commentIds = $reports->where('target_type', 'comment')->pluck('target_id')->unique();
+
+        $postMap = Post::with('user')->whereIn('id', $postIds)->get()->keyBy('id');
+        $commentMap = \App\Models\Comment::with(['user', 'post'])->whereIn('id', $commentIds)->get()->keyBy('id');
+
+        $reports->getCollection()->transform(function ($r) use ($postMap, $commentMap) {
+            if ($r->target_type === 'comment') {
+                $c = $commentMap->get($r->target_id);
+                $r->target_user_name = $c?->user?->name ?? 'User dihapus';
+                $r->target_post_title = $c?->post?->judul ?: ($c?->content ? \Illuminate\Support\Str::limit($c->content, 30) : '-');
+            } else {
+                $p = $postMap->get($r->target_id);
+                $r->target_user_name = $p?->user?->name ?? 'User dihapus';
+                $r->target_post_title = $p?->judul ?: ($p?->deskripsi ? \Illuminate\Support\Str::limit($p->deskripsi, 34) : 'Postingan dihapus');
+            }
+            return $r;
+        });
 
         $posts = Post::with(['user', 'images'])
             ->withCount('comments')

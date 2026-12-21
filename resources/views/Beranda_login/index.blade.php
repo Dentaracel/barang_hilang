@@ -1555,7 +1555,7 @@
         } else if (action === 'edit') {
           showEditPostModal(postId);
         } else if (action === 'report') {
-          alert('Laporkan postingan');
+          window.openReportModal('post', postId);
         } else if (action === 'view-profile') {
           if (post.username) window.location.href = `/u/${encodeURIComponent(post.username)}?from=beranda`;
         } else if (action === 'chat') {
@@ -1772,7 +1772,8 @@
             showDeleteModal(pid);
             pdmDropdown.classList.remove('show');
           } else if (action === 'report') {
-            alert('Laporkan postingan');
+            window.openReportModal('post', pid);
+            pdmDropdown.classList.remove('show');
           } else if (action === 'view-profile') {
             const p = postDataMap.get(pid);
             if (p?.username) window.location.href = `/u/${encodeURIComponent(p.username)}?from=beranda`;
@@ -1904,6 +1905,10 @@
      });
 
       const closePdDetail = () => {
+        if (new URLSearchParams(window.location.search).get('from') === 'admin_laporan') {
+          window.location.href = '{{ route('admin.laporan', ['tab' => 'postingan']) }}';
+          return;
+        }
         pdOverlay.classList.remove('show');
         pdOverlay.setAttribute('aria-hidden', 'true');
         pdModal.classList.remove('expanded');
@@ -2314,7 +2319,7 @@
           } else if (action === 'delete') {
             showDeleteModal(comment.id, true);
           } else if (action === 'report') {
-            alert('Laporkan pesan');
+            window.openReportModal('comment', comment.id);
           } else if (action === 'view-profile') {
             window.location.href = `/u/${encodeURIComponent(comment.user.username)}`;
           } else if (action === 'chat') {
@@ -2542,4 +2547,120 @@
   </div>
 </div>
 
+<div class="post-overlay" id="reportModal" aria-hidden="true" style="position:fixed; inset:0; z-index:320; display:grid; place-items:center; padding:1rem; background:rgb(6 9 19 / 0.72); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); opacity:0; visibility:hidden; transition:opacity .25s ease, visibility .25s ease;">
+  <div class="post-box glass" id="reportModalBox" role="dialog" aria-modal="true" style="width:100%; max-width:430px; padding:1.4rem; border-radius:20px; background:var(--card-solid); border:1px solid var(--line); box-shadow:var(--glass-shadow); transform:translateY(18px) scale(.94); transition:transform .3s cubic-bezier(.16, 1, .3, 1);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h2 id="reportModalTitle" style="margin:0; font-size:1.2rem; color:var(--text);">Laporkan Postingan</h2>
+      <button type="button" id="closeReportModal" aria-label="Tutup" style="background:none; border:0; font-size:1.2rem; color:var(--muted); cursor:pointer;">✕</button>
+    </div>
+
+    <form id="reportForm">
+      <div style="display:grid; gap:.5rem; margin-bottom:.9rem;">
+        <label style="display:flex; align-items:center; gap:.55rem; padding:.6rem .8rem; border-radius:12px; border:1px solid var(--line); cursor:pointer; font-size:.88rem; color:var(--text);">
+          <input type="radio" name="report_reason" value="Spam atau iklan" checked> Spam atau iklan
+        </label>
+        <label style="display:flex; align-items:center; gap:.55rem; padding:.6rem .8rem; border-radius:12px; border:1px solid var(--line); cursor:pointer; font-size:.88rem; color:var(--text);">
+          <input type="radio" name="report_reason" value="Informasi palsu / hoaks"> Informasi palsu / hoaks
+        </label>
+        <label style="display:flex; align-items:center; gap:.55rem; padding:.6rem .8rem; border-radius:12px; border:1px solid var(--line); cursor:pointer; font-size:.88rem; color:var(--text);">
+          <input type="radio" name="report_reason" value="Penipuan atau mencurigakan"> Penipuan atau mencurigakan
+        </label>
+        <label style="display:flex; align-items:center; gap:.55rem; padding:.6rem .8rem; border-radius:12px; border:1px solid var(--line); cursor:pointer; font-size:.88rem; color:var(--text);">
+          <input type="radio" name="report_reason" value="Konten tidak pantas"> Konten tidak pantas
+        </label>
+        <label style="display:flex; align-items:center; gap:.55rem; padding:.6rem .8rem; border-radius:12px; border:1px solid var(--line); cursor:pointer; font-size:.88rem; color:var(--text);">
+          <input type="radio" name="report_reason" value="Lainnya"> Lainnya
+        </label>
+      </div>
+
+      <div class="field" style="margin-bottom:1rem;">
+        <textarea class="input" id="reportDetail" rows="3" placeholder="Jelaskan detail laporan (opsional)..." style="resize:vertical;"></textarea>
+      </div>
+
+      <div id="reportFeedback" style="display:none; font-size:.84rem; margin-bottom:.85rem; padding:.55rem .75rem; border-radius:10px;"></div>
+
+      <div style="display:flex; gap:.6rem;">
+        <button type="button" id="cancelReportModal" class="btn" style="background:var(--card); color:var(--text); border:1px solid var(--line);">Batal</button>
+        <button type="submit" id="submitReportBtn" class="btn" style="background:#dc2626; color:#fff; border:0;">Kirim Laporan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const modal = document.getElementById('reportModal');
+    const modalBox = document.getElementById('reportModalBox');
+    const titleEl = document.getElementById('reportModalTitle');
+    const form = document.getElementById('reportForm');
+    const detailEl = document.getElementById('reportDetail');
+    const feedback = document.getElementById('reportFeedback');
+    const submitBtn = document.getElementById('submitReportBtn');
+    let targetType = 'post';
+    let targetId = null;
+
+    const closeModal = () => {
+      modal.style.opacity = '0';
+      modal.style.visibility = 'hidden';
+      if (modalBox) modalBox.style.transform = 'translateY(18px) scale(.94)';
+      modal.setAttribute('aria-hidden', 'true');
+      feedback.style.display = 'none';
+      detailEl.value = '';
+    };
+
+    window.openReportModal = (type, id) => {
+      targetType = type;
+      targetId = Number(id);
+      titleEl.textContent = type === 'comment' ? 'Laporkan Komentar' : 'Laporkan Postingan';
+      feedback.style.display = 'none';
+      detailEl.value = '';
+      modal.style.opacity = '1';
+      modal.style.visibility = 'visible';
+      if (modalBox) modalBox.style.transform = 'translateY(0) scale(1)';
+      modal.setAttribute('aria-hidden', 'false');
+    };
+
+    document.getElementById('closeReportModal')?.addEventListener('click', closeModal);
+    document.getElementById('cancelReportModal')?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal?.getAttribute('aria-hidden') === 'false') closeModal(); });
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!targetId) return;
+      const selected = form.querySelector('input[name="report_reason"]:checked')?.value || 'Lainnya';
+      const detail = detailEl.value.trim();
+      const reason = detail ? `${selected}: ${detail}` : selected;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Mengirim...';
+      try {
+        const res = await fetch('{{ route('reports.store') }}', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ target_type: targetType, target_id: targetId, reason })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Gagal mengirim laporan.');
+        feedback.style.display = 'block';
+        feedback.style.background = 'rgb(52 211 153 / 0.14)';
+        feedback.style.color = 'var(--success)';
+        feedback.textContent = data.message || 'Aduan berhasil dikirim ke admin.';
+        setTimeout(closeModal, 900);
+      } catch (err) {
+        feedback.style.display = 'block';
+        feedback.style.background = 'rgb(248 113 113 / 0.14)';
+        feedback.style.color = 'var(--danger)';
+        feedback.textContent = err.message || 'Terjadi kesalahan.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Kirim Laporan';
+      }
+    });
+  })();
+</script>
 @endsection

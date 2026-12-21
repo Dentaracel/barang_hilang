@@ -182,9 +182,20 @@
       </div>
     </div>
 
-    <div class="adm-tabs">
-      <a href="{{ route('admin.laporan', ['tab' => 'aduan']) }}" class="adm-tab {{ $tab === 'aduan' ? 'active' : '' }}">Aduan Masuk ({{ $pendingReports }})</a>
-      <a href="{{ route('admin.laporan', ['tab' => 'postingan']) }}" class="adm-tab {{ $tab === 'postingan' ? 'active' : '' }}">Semua Postingan</a>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap;">
+      <div class="adm-tabs">
+        <a href="{{ route('admin.laporan', ['tab' => 'aduan']) }}" class="adm-tab {{ $tab === 'aduan' ? 'active' : '' }}">Aduan Masuk ({{ $pendingReports }})</a>
+        <a href="{{ route('admin.laporan', ['tab' => 'postingan']) }}" class="adm-tab {{ $tab === 'postingan' ? 'active' : '' }}">Semua Postingan</a>
+      </div>
+
+      <form method="GET" action="{{ route('admin.laporan') }}" style="display:flex; gap:.5rem; flex:1; min-width:220px; max-width:380px;">
+        <input type="hidden" name="tab" value="{{ $tab }}">
+        @if ($tab === 'postingan' && $jenis !== 'semua')
+          <input type="hidden" name="jenis" value="{{ $jenis }}">
+        @endif
+        <input class="input" type="search" name="q" value="{{ $q }}" placeholder="{{ $tab === 'aduan' ? 'Cari pelapor atau alasan aduan...' : 'Cari judul, deskripsi, atau lokasi...' }}" style="flex:1; padding:.55rem .9rem;">
+        <button class="btn" type="submit" style="width:auto; padding:.55rem 1.05rem; background:var(--aurora); color:#fff; border:0; border-radius:12px;">Cari</button>
+      </form>
     </div>
 
     @if ($tab === 'aduan')
@@ -195,7 +206,7 @@
               <tr>
                 <th>Pelapor</th>
                 <th>Tipe</th>
-                <th>ID Target</th>
+                <th>Target</th>
                 <th>Alasan</th>
                 <th>Status</th>
                 <th>Waktu</th>
@@ -207,7 +218,7 @@
                 <tr>
                   <td><b>{{ $r->reporter?->name ?? 'User' }}</b><br><small style="color:var(--muted);">{{ '@'.($r->reporter?->username ?? '-') }}</small></td>
                   <td>{{ $r->target_type === 'comment' ? 'Komentar' : 'Postingan' }}</td>
-                  <td>#{{ $r->target_id }}</td>
+                  <td><b>{{ $r->target_user_name }}</b><br><small style="color:var(--muted);">{{ $r->target_post_title }}</small></td>
                   <td>{{ $r->reason }}</td>
                   <td><span class="adm-badge {{ $r->status }}">{{ ucfirst($r->status) }}</span></td>
                   <td style="color:var(--muted); white-space:nowrap;">{{ $r->created_at->locale('id')->diffForHumans() }}</td>
@@ -261,7 +272,7 @@
                   <td style="color:var(--muted); white-space:nowrap;">{{ $p->created_at->locale('id')->diffForHumans() }}</td>
                   <td>
                     <div class="adm-actions">
-                      <a href="{{ route('beranda', ['open_post' => $p->id]) }}" class="adm-act-btn">Lihat</a>
+                      <a href="{{ route('beranda', ['open_post' => $p->id, 'from' => 'admin_laporan']) }}" class="adm-act-btn">Lihat</a>
                       <form method="POST" action="{{ route('admin.laporan.post.destroy', $p) }}" onsubmit="return confirm('Hapus postingan ini?')">
                         @csrf @method('DELETE')
                         <button type="submit" class="adm-act-btn danger">Hapus</button>
