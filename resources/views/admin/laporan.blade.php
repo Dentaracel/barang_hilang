@@ -54,6 +54,13 @@
   .adm-topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
   .adm-topbar h1 { margin: 0; font-size: 1.55rem; font-weight: 800; color: var(--text); }
   .adm-topbar p { margin: .2rem 0 0; font-size: .86rem; color: var(--muted); }
+  .adm-top-right { display: flex; align-items: center; gap: .65rem; }
+  .adm-date-pill {
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .48rem .85rem; border-radius: 12px;
+    background: var(--card); border: 1px solid var(--line);
+    color: var(--text); font-size: .82rem; font-weight: 600;
+  }
   .adm-avatar {
     width: 38px; height: 38px; border-radius: 50%;
     display: grid; place-items: center; font-weight: 700; color: #fff;
@@ -134,16 +141,20 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           Laporan
         </a>
-        <a href="{{ route('pengaturan') }}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          Pengaturan
+        <a href="{{ route('admin.pemberitahuan') }}" class="{{ request()->routeIs('admin.pemberitahuan*') ? 'active' : '' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          Pemberitahuan
+        </a>
+        <a href="{{ route('admin.cs') }}" class="{{ request()->routeIs('admin.cs*') ? 'active' : '' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          Customer Service
         </a>
       </nav>
     </div>
 
     <div class="adm-side-box">
       <h4>Mode Admin</h4>
-      <p>Pantau laporan dan aduan komunitas secara real-time.</p>
+      <p>Pantau laporan dan aktivitas komunitas secara real-time.</p>
       <a href="{{ route('profil') }}" class="adm-side-btn">Kembali ke Profil</a>
     </div>
   </aside>
@@ -154,8 +165,14 @@
         <h1>Laporan & Aduan</h1>
         <p>Kelola semua aduan pengguna serta postingan barang hilang/temuan.</p>
       </div>
-      <div class="adm-avatar" @if($me->avatar) style="background:url('{{ asset('storage/'.$me->avatar) }}') center/cover" @endif>
-        @unless($me->avatar) {{ strtoupper(mb_substr($me->name, 0, 1)) }} @endunless
+      <div class="adm-top-right">
+        <div class="adm-date-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>{{ now()->locale('id')->translatedFormat('d M Y') }}</span>
+        </div>
+        <div class="adm-avatar" @if($me->avatar) style="background:url('{{ asset('storage/'.$me->avatar) }}') center/cover" @endif>
+          @unless($me->avatar) {{ strtoupper(mb_substr($me->name, 0, 1)) }} @endunless
+        </div>
       </div>
     </div>
 

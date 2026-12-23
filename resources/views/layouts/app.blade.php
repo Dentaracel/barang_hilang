@@ -131,6 +131,113 @@
             letter-spacing: -0.02em;
         }
         button, input, select, textarea { font-family: inherit; }
+        .notif-wrap { position: relative; }
+        .notif-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            background: rgb(2 6 23 / 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            overscroll-behavior: contain;
+        }
+        .notif-overlay.open { display: flex; }
+        .notif-panel {
+            width: min(600px, calc(100vw - 2rem));
+            max-height: 82vh;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            border-radius: 22px;
+            background: rgb(11 18 35 / 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgb(59 130 246 / 0.28);
+            box-shadow: 0 28px 70px rgb(0 0 0 / 0.65);
+            padding: 1.2rem 1.3rem;
+        }
+        .notif-panel::-webkit-scrollbar { display: none; }
+        .notif-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 0 .85rem; margin-bottom: .85rem;
+            border-bottom: 1px solid rgb(255 255 255 / 0.08);
+            font-size: 1.05rem; font-weight: 800; color: #f8fafc;
+        }
+        .notif-close {
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 1px solid rgb(255 255 255 / 0.12);
+            background: rgb(255 255 255 / 0.05);
+            color: #e2e8f0; font-size: 1.2rem; line-height: 1;
+            display: grid; place-items: center; cursor: pointer;
+            transition: background .2s, border-color .2s;
+        }
+        .notif-close:hover { background: rgb(248 113 113 / 0.18); border-color: rgb(248 113 113 / 0.4); color: #fca5a5; }
+        .notif-list { display: grid; gap: .7rem; }
+        .notif-item {
+            padding: .95rem 1rem; border-radius: 16px;
+            background: rgb(255 255 255 / 0.035);
+            border: 1px solid rgb(255 255 255 / 0.07);
+            min-width: 0; overflow: hidden;
+        }
+        .notif-item-top { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; margin-bottom: .4rem; min-width: 0; }
+        .notif-badge {
+            font-size: .72rem; font-weight: 700; padding: .2rem .58rem; border-radius: 999px; flex: none;
+        }
+        .notif-badge.info { background: rgb(59 130 246 / 0.2); color: #60a5fa; }
+        .notif-badge.warning { background: rgb(245 158 11 / 0.2); color: #fbbf24; }
+        .notif-badge.success { background: rgb(52 211 153 / 0.2); color: #34d399; }
+        .notif-title { font-size: .95rem; font-weight: 700; color: #f1f5f9; overflow-wrap: anywhere; word-break: break-word; }
+        .notif-msg { font-size: .88rem; color: #cbd5e1; line-height: 1.55; margin: 0 0 .45rem; white-space: pre-line; overflow-wrap: anywhere; word-break: break-word; }
+        .notif-time { font-size: .75rem; color: #64748b; }
+        .notif-empty { font-size: .88rem; color: #94a3b8; text-align: center; padding: 1.8rem .5rem; margin: 0; }
+        .cs-panel {
+            height: min(560px, 82vh);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .cs-tabs { display: flex; gap: .4rem; margin-bottom: 1rem; flex-wrap: wrap; flex: none; }
+        .cs-tab-btn {
+            padding: .46rem .9rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.1);
+            background: rgb(255 255 255 / 0.04); color: #94a3b8; font-size: .82rem; font-weight: 600; cursor: pointer;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+        .cs-tab-btn.active { background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; border-color: transparent; }
+        .cs-pane { display: none; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; }
+        .cs-pane::-webkit-scrollbar { display: none; }
+        .cs-pane.active { display: block; }
+        .cs-faq { display: grid; gap: .55rem; }
+        .cs-faq details {
+            border-radius: 12px; background: rgb(255 255 255 / 0.035); border: 1px solid rgb(255 255 255 / 0.07);
+            padding: .75rem .9rem;
+        }
+        .cs-faq summary { font-size: .88rem; font-weight: 700; color: #f1f5f9; cursor: pointer; list-style: none; }
+        .cs-faq details p { margin: .5rem 0 0; font-size: .84rem; color: #cbd5e1; line-height: 1.5; }
+        .cs-m-form { display: grid; gap: .75rem; }
+        .cs-m-field label { display: block; font-size: .78rem; font-weight: 600; color: #94a3b8; margin-bottom: .3rem; }
+        .cs-m-input, .cs-m-textarea {
+            width: 100%; padding: .62rem .8rem; border-radius: 11px;
+            background: rgb(6 9 19 / 0.7); border: 1px solid rgb(255 255 255 / 0.1);
+            color: #f8fafc; font-size: .88rem; outline: none;
+        }
+        .cs-m-input:focus, .cs-m-textarea:focus { border-color: #3b82f6; }
+        .cs-m-textarea { min-height: 86px; resize: vertical; scrollbar-width: none; }
+        .cs-m-textarea::-webkit-scrollbar { display: none; }
+        .cs-m-submit {
+            padding: .65rem 1.2rem; border-radius: 11px; border: 0;
+            background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff;
+            font-size: .88rem; font-weight: 700; cursor: pointer; justify-self: start;
+        }
+        .cs-m-msg { padding: .6rem .85rem; border-radius: 10px; font-size: .83rem; font-weight: 600; display: none; }
+        .cs-m-msg.ok { display: block; background: rgb(52 211 153 / 0.14); color: #34d399; border: 1px solid rgb(52 211 153 / 0.3); }
+        .cs-m-msg.err { display: block; background: rgb(248 113 113 / 0.14); color: #fca5a5; border: 1px solid rgb(248 113 113 / 0.3); }
+        .cs-m-foot { margin-top: .95rem; padding-top: .75rem; border-top: 1px solid rgb(255 255 255 / 0.08); font-size: .78rem; color: #64748b; text-align: center; }
+        .cs-m-foot a { color: #60a5fa; text-decoration: none; }
     </style>
 </head>
 <body>
@@ -144,14 +251,276 @@
             <span><span style="color:#fff;">Cari</span><span style="color:#38bdf8;">Barang</span></span>
         </a>
         <div class="tb-actions">
-            <button type="button" class="tb-icon-btn" title="Pemberitahuan" aria-label="Pemberitahuan" onclick="alert('Belum ada pemberitahuan baru')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            </button>
-            <button type="button" class="tb-icon-btn" title="Customer Service" aria-label="Customer Service" onclick="alert('Hubungi Customer Service: support@caribarang.id')">
+            <div class="notif-wrap" id="notifWrap">
+                <button type="button" class="tb-icon-btn" id="notifToggleBtn" title="Pemberitahuan" aria-label="Pemberitahuan" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                </button>
+            </div>
+            <button type="button" class="tb-icon-btn" id="csToggleBtn" title="Customer Service" aria-label="Customer Service" aria-expanded="false">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
             </button>
         </div>
     </header>
+    <div class="notif-overlay" id="csOverlay" role="dialog" aria-modal="true" aria-label="Customer Service">
+        <div class="notif-panel cs-panel">
+            <div class="notif-head">
+                <span>Customer Service</span>
+                <button type="button" class="notif-close" id="csCloseBtn" aria-label="Tutup">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="cs-tabs">
+                <button type="button" class="cs-tab-btn active" data-cs-tab="faq">FAQ</button>
+                <button type="button" class="cs-tab-btn" data-cs-tab="send">Kirim Pesan</button>
+                @auth
+                <button type="button" class="cs-tab-btn" data-cs-tab="mine">Riwayat Tiket</button>
+                @endauth
+            </div>
+            <div class="cs-pane active" data-cs-pane="faq">
+                <div class="cs-faq">
+                    <details open>
+                        <summary>Bagaimana cara melaporkan barang hilang atau ditemukan?</summary>
+                        <p>Masuk ke halaman Beranda lalu tekan tombol + di pojok kanan bawah untuk membuat postingan baru beserta foto dan lokasi.</p>
+                    </details>
+                    <details>
+                        <summary>Bagaimana cara menghubungi pemilik/penemu barang?</summary>
+                        <p>Buka profil pengguna melalui postingan, lalu tekan tombol Chat untuk berkomunikasi secara langsung.</p>
+                    </details>
+                    <details>
+                        <summary>Apa yang harus dilakukan jika melihat postingan spam atau penipuan?</summary>
+                        <p>Tekan ikon titik tiga pada postingan tersebut lalu pilih Laporkan agar segera ditinjau oleh admin.</p>
+                    </details>
+                </div>
+            </div>
+            <div class="cs-pane" data-cs-pane="send">
+                <div id="csFormFeedback" class="cs-m-msg" role="alert"></div>
+                <form id="csTicketForm" class="cs-m-form" enctype="multipart/form-data">
+                    @csrf
+                    @guest
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65rem;">
+                        <div class="cs-m-field">
+                            <label for="cs-gname">Nama</label>
+                            <input id="cs-gname" name="guest_name" type="text" class="cs-m-input" maxlength="100" required>
+                        </div>
+                        <div class="cs-m-field">
+                            <label for="cs-gemail">Email</label>
+                            <input id="cs-gemail" name="guest_email" type="email" class="cs-m-input" maxlength="150" required>
+                        </div>
+                    </div>
+                    @endguest
+                    <div class="cs-m-field">
+                        <label for="cs-cat">Kategori</label>
+                        <select id="cs-cat" name="category" class="cs-m-input" required>
+                            <option value="teknis">Teknis</option>
+                            <option value="akun">Akun</option>
+                            <option value="laporan">Laporan</option>
+                            <option value="lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="cs-m-field">
+                        <label for="cs-subj">Subjek</label>
+                        <input id="cs-subj" name="subject" type="text" class="cs-m-input" maxlength="150" placeholder="Ringkasan kendala Anda..." required>
+                    </div>
+                    <div class="cs-m-field">
+                        <label for="cs-msg">Pesan</label>
+                        <textarea id="cs-msg" name="message" class="cs-m-textarea" maxlength="2000" placeholder="Jelaskan detail pertanyaan atau kendala Anda..." required></textarea>
+                    </div>
+                    <div class="cs-m-field">
+                        <label for="cs-attach">Lampiran Screenshot (opsional, maks. 2MB)</label>
+                        <input id="cs-attach" name="attachment" type="file" accept="image/*" class="cs-m-input" style="padding:.45rem .65rem;">
+                    </div>
+                    <button type="submit" class="cs-m-submit" id="csSubmitBtn">Kirim Pesan</button>
+                </form>
+            </div>
+            @auth
+            <div class="cs-pane" data-cs-pane="mine">
+                <div class="notif-list" id="csMineList">
+                    <p class="notif-empty">Memuat riwayat tiket...</p>
+                </div>
+            </div>
+            @endauth
+            <div class="cs-m-foot">
+                Email cadangan: <a href="mailto:support@caribarang.id">support@caribarang.id</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        (() => {
+            const btn = document.getElementById('csToggleBtn');
+            const overlay = document.getElementById('csOverlay');
+            const closeBtn = document.getElementById('csCloseBtn');
+            const form = document.getElementById('csTicketForm');
+            const feedback = document.getElementById('csFormFeedback');
+            const submitBtn = document.getElementById('csSubmitBtn');
+            const mineList = document.getElementById('csMineList');
+            if (!btn || !overlay) return;
+
+            const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const statusLabel = (s) => s === 'closed' ? 'Selesai' : (s === 'in_progress' ? 'Diproses' : 'Menunggu');
+            const statusClass = (s) => s === 'closed' ? 'success' : (s === 'in_progress' ? 'info' : 'warning');
+
+            async function loadMine() {
+                if (!mineList) return;
+                mineList.innerHTML = '<p class="notif-empty">Memuat riwayat tiket...</p>';
+                try {
+                    const res = await fetch('{{ route("cs.tickets.mine") }}', { headers: { 'Accept': 'application/json' } });
+                    const data = await res.json();
+                    const items = data.tickets || [];
+                    if (!items.length) {
+                        mineList.innerHTML = '<p class="notif-empty">Belum ada tiket yang dikirim.</p>';
+                        return;
+                    }
+                    mineList.innerHTML = items.map((t) => `
+                        <div class="notif-item">
+                            <div class="notif-item-top">
+                                <span class="notif-badge ${statusClass(t.status)}">${statusLabel(t.status)}</span>
+                                <span class="notif-title">${esc(t.subject)}</span>
+                            </div>
+                            <p class="notif-msg">${esc(t.message)}</p>
+                            ${t.admin_reply ? `<p class="notif-msg" style="color:#93c5fd;margin-top:.35rem;"><strong>Balasan Admin:</strong> ${esc(t.admin_reply)}</p>` : ''}
+                            <div class="notif-time">${esc(t.time_ago || '')}</div>
+                        </div>
+                    `).join('');
+                } catch (e) {
+                    mineList.innerHTML = '<p class="notif-empty">Gagal memuat riwayat tiket.</p>';
+                }
+            }
+
+            function closeCs() {
+                overlay.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+                document.documentElement.style.overflow = '';
+                document.body.style.overflow = '';
+                document.querySelector('main')?.removeAttribute('inert');
+            }
+
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                overlay.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+                document.documentElement.style.overflow = 'hidden';
+                document.body.style.overflow = 'hidden';
+                document.querySelector('main')?.setAttribute('inert', '');
+            });
+
+            closeBtn?.addEventListener('click', closeCs);
+            overlay.addEventListener('click', (e) => { if (e.target === overlay) closeCs(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeCs(); });
+
+            overlay.querySelectorAll('[data-cs-tab]').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.csTab;
+                    overlay.querySelectorAll('[data-cs-tab]').forEach((b) => b.classList.toggle('active', b === tab));
+                    overlay.querySelectorAll('[data-cs-pane]').forEach((p) => p.classList.toggle('active', p.dataset.csPane === target));
+                    if (target === 'mine') loadMine();
+                });
+            });
+
+            form?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                feedback.className = 'cs-m-msg';
+                submitBtn.disabled = true;
+                try {
+                    const res = await fetch('{{ route("cs.tickets.store") }}', {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json' },
+                        body: new FormData(form),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) {
+                        const firstErr = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Gagal mengirim pesan.');
+                        feedback.textContent = firstErr;
+                        feedback.className = 'cs-m-msg err';
+                    } else {
+                        feedback.textContent = data.message || 'Pesan berhasil dikirim.';
+                        feedback.className = 'cs-m-msg ok';
+                        form.reset();
+                    }
+                } catch (err) {
+                    feedback.textContent = 'Terjadi kesalahan jaringan.';
+                    feedback.className = 'cs-m-msg err';
+                } finally {
+                    submitBtn.disabled = false;
+                }
+            });
+        })();
+    </script>
+    <div class="notif-overlay" id="notifOverlay" role="dialog" aria-modal="true" aria-label="Daftar pemberitahuan">
+        <div class="notif-panel" id="notifPanel">
+            <div class="notif-head">
+                <span>Pemberitahuan</span>
+                <button type="button" class="notif-close" id="notifCloseBtn" aria-label="Tutup">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="notif-list" id="notifList">
+                <p class="notif-empty">Memuat pemberitahuan...</p>
+            </div>
+        </div>
+    </div>
+    <script>
+        (() => {
+            const btn = document.getElementById('notifToggleBtn');
+            const overlay = document.getElementById('notifOverlay');
+            const closeBtn = document.getElementById('notifCloseBtn');
+            const list = document.getElementById('notifList');
+            if (!btn || !overlay || !list) return;
+
+            const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const labelType = (t) => t === 'warning' ? 'Peringatan' : (t === 'success' ? 'Update' : 'Info');
+
+            async function loadNotif() {
+                list.innerHTML = '<p class="notif-empty">Memuat pemberitahuan...</p>';
+                try {
+                    const res = await fetch('{{ route("pemberitahuan.latest") }}', { headers: { 'Accept': 'application/json' } });
+                    const data = await res.json();
+                    const items = data.announcements || [];
+                    if (!items.length) {
+                        list.innerHTML = '<p class="notif-empty">Belum ada pemberitahuan baru.</p>';
+                        return;
+                    }
+                    list.innerHTML = items.map((a) => `
+                        <div class="notif-item">
+                            <div class="notif-item-top">
+                                <span class="notif-badge ${esc(a.type)}">${labelType(a.type)}</span>
+                                <span class="notif-title">${esc(a.title)}</span>
+                            </div>
+                            <p class="notif-msg">${esc(a.message)}</p>
+                            <div class="notif-time">${esc(a.time_ago || '')}</div>
+                        </div>
+                    `).join('');
+                } catch (e) {
+                    list.innerHTML = '<p class="notif-empty">Gagal memuat pemberitahuan.</p>';
+                }
+            }
+
+            function closeNotif() {
+                overlay.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+                document.documentElement.style.overflow = '';
+                document.body.style.overflow = '';
+                document.querySelector('main')?.removeAttribute('inert');
+            }
+
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                overlay.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+                document.documentElement.style.overflow = 'hidden';
+                document.body.style.overflow = 'hidden';
+                document.querySelector('main')?.setAttribute('inert', '');
+                loadNotif();
+            });
+
+            closeBtn?.addEventListener('click', closeNotif);
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeNotif();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && overlay.classList.contains('open')) closeNotif();
+            });
+        })();
+    </script>
 
     <main class="container page-main">
                 @if ($showBack)

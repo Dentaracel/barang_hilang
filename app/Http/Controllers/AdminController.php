@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\Post;
 use App\Models\Report;
+use App\Models\SupportTicket;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -149,5 +151,92 @@ class AdminController extends Controller
         $post->delete();
 
         return back()->with('status', 'Postingan berhasil dihapus.');
+    }
+
+    public function pemberitahuan()
+    {
+        $announcements = Announcement::with('user')->latest()->paginate(15);
+
+        return view('admin.pemberitahuan', compact('announcements'));
+    }
+
+    public function storeAnnouncement(Request $request)
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'message' => ['required', 'string', 'max:2000'],
+            'type' => ['required', 'in:info,warning'],
+        ]);
+
+        Announcement::create([
+            'user_id' => $request->user()->id,
+            'title' => $data['title'],
+            'message' => $data['message'],
+            'type' => $data['type'],
+        ]);
+
+        return back()->with('status', 'Pemberitahuan berhasil dikirim ke semua pengguna.');
+    }
+
+    public function destroyAnnouncement(Announcement $announcement)
+    {
+        $announcement->delete();
+
+        return back()->with('status', 'Pemberitahuan berhasil dihapus.');
+    }
+
+    public function cs(Request $request)
+    {
+        $status = $request->query('status', 'semua');
+        $q = trim((string) $request->query('q', ''));
+
+        $totalTickets = SupportTicket::count();
+        $openTickets = SupportTicket::where('status', 'open')->count();
+        $closedTickets = SupportTicket::where('status', 'closed')->count();
+
+        $tickets = SupportTicket::with(['user', 'replier'])
+            ->when(in_array($status, ['open', 'in_progress', 'closed'], true), fn ($query) => $query->where('status', $status))
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('subject', 'like', "%{$q}%")
+                        ->orWhere('message', 'like', "%{$q}%")
+                        ->orWhere('guest_name', 'like', "%{$q}%")
+                        ->orWhere('guest_email', 'like', "%{$q}%")
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$q}%")->orWhere('email', 'like', "%{$q}%"));
+                });
+            })
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.cs', compact('tickets', 'status', 'q', 'totalTickets', 'openTickets', 'closedTickets'));
+    }
+
+    public function replyTicket(Request $request, SupportTicket $ticket)
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:open,in_progress,closed'],
+            'admin_reply' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $ticket->status = $data['status'];
+        if (array_key_exists('admin_reply', $data) && trim((string) $data['admin_reply']) !== '') {
+            $ticket->admin_reply = trim((string) $data['admin_reply']);
+            $ticket->replied_by = $request->user()->id;
+            $ticket->replied_at = now();
+        }
+        $ticket->save();
+
+        return back()->with('status', 'Tiket Customer Service berhasil diperbarui.');
+    }
+
+    public function destroyTicket(SupportTicket $ticket)
+    {
+        if ($ticket->attachment) {
+            Storage::disk('public')->delete($ticket->attachment);
+        }
+        $ticket->delete();
+
+        return back()->with('status', 'Tiket berhasil dihapus.');
     }
 }

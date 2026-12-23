@@ -13,6 +13,10 @@ return new class extends Migration
     {
         Schema::create('announcements', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('title', 150);
+            $table->text('message');
+            $table->string('type', 20)->default('info');
             $table->timestamps();
         });
     }

@@ -529,6 +529,147 @@
         </section>
     </div>
 
+    <style>
+        .cb-footer {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            margin-top: 5rem;
+            padding: 3.5rem 1.5rem 2.75rem;
+            background: #000;
+            border-top: 1px solid rgb(255 255 255 / 0.06);
+            text-align: center;
+            color: #94a3b8;
+        }
+        .cb-footer-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .cb-footer-globe {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgb(255 255 255 / 0.16);
+            background: transparent;
+            color: #94a3b8;
+            display: grid;
+            place-items: center;
+            transition: border-color .2s, color .2s, transform .2s;
+        }
+        .cb-footer-globe:hover { border-color: #38bdf8; color: #fff; transform: scale(1.06); }
+        .cb-footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #fff;
+            text-decoration: none;
+            margin-bottom: 1.5rem;
+        }
+        .cb-footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: .75rem 1.65rem;
+            margin-bottom: 1.35rem;
+        }
+        .cb-footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: .82rem;
+            font-weight: 500;
+            transition: color .2s;
+        }
+        .cb-footer-links a:hover { color: #38bdf8; }
+        .cb-footer-note {
+            max-width: 720px;
+            margin: 0 auto 2rem;
+            font-size: .74rem;
+            line-height: 1.6;
+            color: #64748b;
+        }
+        .cb-footer-wordmark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .18rem;
+            font-size: clamp(1.35rem, 3vw, 1.9rem);
+            font-weight: 800;
+            letter-spacing: .24em;
+            color: #f8fafc;
+            margin-bottom: 1.25rem;
+            user-select: none;
+        }
+        .cb-footer-ring {
+            display: inline-block;
+            width: 1.05em;
+            height: 1.05em;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            background:
+                linear-gradient(#000, #000) padding-box,
+                conic-gradient(from 180deg, #38bdf8, #818cf8, #0ea5e9, #38bdf8) border-box;
+            box-shadow: 0 0 18px rgb(56 189 248 / 0.45);
+            margin-right: .16em;
+        }
+        .cb-footer-copy {
+            font-size: .76rem;
+            color: #94a3b8;
+            margin: 0;
+        }
+        @media (max-width: 640px) {
+            .cb-footer-globe { position: static; margin: 0 auto 1.25rem; }
+        }
+    </style>
+
+    <footer class="cb-footer">
+        <div class="cb-footer-inner">
+            <div class="cb-footer-globe" title="Bahasa Indonesia" aria-label="Bahasa Indonesia">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M2 12h20"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+            </div>
+
+            <div>
+                <a href="{{ route('home') }}" class="cb-footer-logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <span>Cari<span style="color:#38bdf8;">Barang</span></span>
+                </a>
+            </div>
+
+            <nav class="cb-footer-links" aria-label="Tautan footer">
+                <a href="#fitur">Kebijakan Privasi</a>
+                <a href="#cara-kerja">Syarat Layanan</a>
+                <a href="#fitur">Tentang Kami</a>
+                <a href="mailto:support@caribarang.id">Hubungi Kami</a>
+                <a href="{{ route('login') }}">Pusat Bantuan</a>
+            </nav>
+
+            <p class="cb-footer-note">
+                CariBarang adalah platform komunitas lost &amp; found real-time untuk membantu melaporkan dan menemukan barang hilang dengan cepat.
+                Pastikan selalu memverifikasi kepemilikan barang sebelum melakukan serah terima.
+            </p>
+
+            <div class="cb-footer-wordmark" aria-label="CariBarang">
+                <span class="cb-footer-ring" aria-hidden="true"></span>
+                <span>CARIBARANG</span>
+            </div>
+
+            <p class="cb-footer-copy">Copyright &copy; {{ date('Y') }} CariBarang. All Rights Reserved.</p>
+        </div>
+    </footer>
+
     <script>
         (function typing() {
             const el = document.getElementById('heroTitle');
@@ -641,6 +782,53 @@
                 requestAnimationFrame(draw);
             };
             draw();
+        })();
+
+        // Interactive polish: scroll progress bar, card spotlight glow, magnetic CTA button
+        (() => {
+            const bar = document.createElement('div');
+            bar.style.cssText = 'position:fixed;top:0;left:0;height:2.5px;width:0;z-index:999;pointer-events:none;background:linear-gradient(90deg,#2563eb,#38bdf8);box-shadow:0 0 10px rgba(56,189,248,0.65);transition:width .08s linear;';
+            document.body.appendChild(bar);
+
+            const updateBar = () => {
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                bar.style.width = max > 0 ? `${Math.min(100, (window.scrollY / max) * 100)}%` : '0%';
+            };
+            window.addEventListener('scroll', updateBar, { passive: true });
+            updateBar();
+
+            const style = document.createElement('style');
+            style.textContent = `
+                .f-card, .step-card { position: relative; overflow: hidden; }
+                .f-card::after, .step-card::after {
+                    content: ''; position: absolute; inset: 0; pointer-events: none;
+                    opacity: 0; transition: opacity .3s ease;
+                    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.16), transparent 65%);
+                }
+                .f-card:hover::after, .step-card:hover::after { opacity: 1; }
+                .hero-btn { transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease; }
+            `;
+            document.head.appendChild(style);
+
+            document.querySelectorAll('.f-card, .step-card').forEach((card) => {
+                card.addEventListener('pointermove', (e) => {
+                    const r = card.getBoundingClientRect();
+                    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+                    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+                });
+            });
+
+            document.querySelectorAll('.hero-btn').forEach((btn) => {
+                btn.addEventListener('pointermove', (e) => {
+                    const r = btn.getBoundingClientRect();
+                    const x = (e.clientX - r.left - r.width / 2) * 0.18;
+                    const y = (e.clientY - r.top - r.height / 2) * 0.22;
+                    btn.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+                });
+                btn.addEventListener('pointerleave', () => {
+                    btn.style.transform = '';
+                });
+            });
         })();
     </script>
 </body>

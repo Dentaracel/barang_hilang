@@ -12,6 +12,7 @@ use App\Http\Controllers\SavedPostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SupportTicketController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'))->name('home');
@@ -107,6 +108,24 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/api/posts/{post}/comments', [CommentController::class, 'index'])->middleware('auth');
 
+Route::get('/pemberitahuan/latest', function () {
+    $items = \App\Models\Announcement::latest()
+        ->limit(10)
+        ->get()
+        ->map(fn ($a) => [
+            'id' => $a->id,
+            'title' => $a->title,
+            'message' => $a->message,
+            'type' => $a->type,
+            'time_ago' => $a->created_at?->diffForHumans(),
+        ]);
+
+    return response()->json(['announcements' => $items]);
+})->name('pemberitahuan.latest');
+
+Route::post('/cs/tickets', [SupportTicketController::class, 'store'])->name('cs.tickets.store');
+Route::get('/cs/tickets/me', [SupportTicketController::class, 'mine'])->middleware('auth')->name('cs.tickets.mine');
+
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/', function () {
         $totalUsers = \App\Models\User::count();
@@ -125,4 +144,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::patch('/laporan/aduan/{report}', [AdminController::class, 'updateReportStatus'])->name('admin.laporan.aduan.status');
     Route::delete('/laporan/aduan/{report}', [AdminController::class, 'destroyReport'])->name('admin.laporan.aduan.destroy');
     Route::delete('/laporan/post/{post}', [AdminController::class, 'destroyPost'])->name('admin.laporan.post.destroy');
+
+    Route::get('/pemberitahuan', [AdminController::class, 'pemberitahuan'])->name('admin.pemberitahuan');
+    Route::post('/pemberitahuan', [AdminController::class, 'storeAnnouncement'])->name('admin.pemberitahuan.store');
+    Route::delete('/pemberitahuan/{announcement}', [AdminController::class, 'destroyAnnouncement'])->name('admin.pemberitahuan.destroy');
+
+    Route::get('/cs', [AdminController::class, 'cs'])->name('admin.cs');
+    Route::patch('/cs/{ticket}', [AdminController::class, 'replyTicket'])->name('admin.cs.reply');
+    Route::delete('/cs/{ticket}', [AdminController::class, 'destroyTicket'])->name('admin.cs.destroy');
 });
