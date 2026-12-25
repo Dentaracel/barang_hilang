@@ -133,6 +133,26 @@
         }
         button, input, select, textarea { font-family: inherit; }
         .notif-wrap { position: relative; }
+        .notif-count-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 18px;
+            text-align: center;
+            border: 2px solid #FFF9F0;
+            box-shadow: 0 2px 6px rgb(239 68 68 / 0.45);
+            display: none;
+            pointer-events: none;
+        }
+        .notif-count-badge.show { display: block; }
         .notif-overlay {
             position: fixed;
             inset: 0;
@@ -150,19 +170,18 @@
         .notif-panel {
             width: min(620px, calc(100vw - 2rem));
             max-height: 82vh;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
             border-radius: 24px;
             background: #FFF9F0;
             border: 1px solid #D0E3FF;
             box-shadow: 0 24px 64px rgb(8 31 92 / 0.18);
             padding: 1.35rem 1.45rem;
         }
-        .notif-panel::-webkit-scrollbar { display: none; }
         .notif-head {
             display: flex; align-items: center; justify-content: space-between;
+            flex: none;
             padding: 0 0 .9rem; margin-bottom: 1rem;
             border-bottom: 1px solid #D0E3FF;
             font-size: 1.1rem; font-weight: 800; color: #081F5C; letter-spacing: -0.02em;
@@ -176,13 +195,22 @@
             transition: background .2s, border-color .2s, transform .2s;
         }
         .notif-close:hover { background: #FEE2E2; border-color: #FCA5A5; color: #DC2626; transform: rotate(90deg); }
-        .notif-list { display: grid; gap: .8rem; }
+        .notif-list {
+            display: flex;
+            flex-direction: column;
+            gap: .8rem;
+            flex: 1; min-height: 0;
+            overflow-y: auto; overscroll-behavior: contain;
+            scrollbar-width: none; -ms-overflow-style: none;
+            padding-bottom: .25rem;
+        }
+        .notif-list::-webkit-scrollbar { display: none; }
         .notif-item {
             padding: 1rem 1.1rem; border-radius: 16px;
             background: #FFFFFF;
             border: 1px solid #E2ECFB;
             box-shadow: 0 6px 18px rgb(8 31 92 / 0.05);
-            min-width: 0; overflow: hidden;
+            min-width: 0; flex-shrink: 0;
             transition: border-color .2s, box-shadow .2s, transform .2s;
         }
         .notif-item:hover {
@@ -261,6 +289,7 @@
             <div class="notif-wrap" id="notifWrap">
                 <button type="button" class="tb-icon-btn" id="notifToggleBtn" title="Pemberitahuan" aria-label="Pemberitahuan" aria-expanded="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span class="notif-count-badge" id="notifCountBadge"></span>
                 </button>
             </div>
             <button type="button" class="tb-icon-btn" id="csToggleBtn" title="Customer Service" aria-label="Customer Service" aria-expanded="false">
@@ -468,13 +497,39 @@
     <script>
         (() => {
             const btn = document.getElementById('notifToggleBtn');
+            const badge = document.getElementById('notifCountBadge');
             const overlay = document.getElementById('notifOverlay');
             const closeBtn = document.getElementById('notifCloseBtn');
             const list = document.getElementById('notifList');
             if (!btn || !overlay || !list) return;
 
+            const SEEN_KEY = 'cb_notif_last_seen_id';
+            const getSeenId = () => Number(localStorage.getItem(SEEN_KEY) || 0);
+            const setSeenId = (id) => {
+                if (id > getSeenId()) localStorage.setItem(SEEN_KEY, String(id));
+            };
+            const updateBadge = (items) => {
+                if (!badge) return;
+                const seen = getSeenId();
+                const unread = items.filter((a) => Number(a.id) > seen).length;
+                if (unread > 0) {
+                    badge.textContent = unread > 9 ? '9+' : String(unread);
+                    badge.classList.add('show');
+                } else {
+                    badge.classList.remove('show');
+                }
+            };
+
             const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
             const labelType = (t) => t === 'warning' ? 'Peringatan' : (t === 'success' ? 'Update' : 'Info');
+
+            async function checkUnread() {
+                try {
+                    const res = await fetch('{{ route("pemberitahuan.latest") }}', { headers: { 'Accept': 'application/json' } });
+                    const data = await res.json();
+                    updateBadge(data.announcements || []);
+                } catch {}
+            }
 
             async function loadNotif() {
                 list.innerHTML = '<p class="notif-empty">Memuat pemberitahuan...</p>';
@@ -482,6 +537,11 @@
                     const res = await fetch('{{ route("pemberitahuan.latest") }}', { headers: { 'Accept': 'application/json' } });
                     const data = await res.json();
                     const items = data.announcements || [];
+                    if (items.length) {
+                        const maxId = Math.max(...items.map((a) => Number(a.id) || 0));
+                        setSeenId(maxId);
+                    }
+                    badge?.classList.remove('show');
                     if (!items.length) {
                         list.innerHTML = '<p class="notif-empty">Belum ada pemberitahuan baru.</p>';
                         return;
@@ -500,6 +560,8 @@
                     list.innerHTML = '<p class="notif-empty">Gagal memuat pemberitahuan.</p>';
                 }
             }
+
+            checkUnread();
 
             function closeNotif() {
                 overlay.classList.remove('open');
