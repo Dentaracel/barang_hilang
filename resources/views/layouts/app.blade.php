@@ -1379,5 +1379,151 @@
             draw();
         })();
     </script>
+    <script>
+        (() => {
+            const style = document.createElement('style');
+            style.textContent = `
+                .cb-hist-dd {
+                    position: fixed;
+                    z-index: 950;
+                    background: #FFFFFF;
+                    border: 1px solid #D0E3FF;
+                    border-radius: 14px;
+                    box-shadow: 0 14px 34px rgb(8 31 92 / 0.12);
+                    padding: .35rem;
+                    display: none;
+                    overflow: hidden;
+                }
+                .cb-hist-dd.open { display: block; }
+                .cb-hist-item {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: .5rem;
+                    padding: .5rem .7rem;
+                    border-radius: 10px;
+                    font-size: .88rem;
+                    color: #081F5C;
+                    cursor: pointer;
+                    transition: background .15s ease;
+                }
+                .cb-hist-item:hover { background: #F7F2EB; }
+                .cb-hist-text {
+                    display: flex;
+                    align-items: center;
+                    gap: .5rem;
+                    min-width: 0;
+                    flex: 1;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+                .cb-hist-del {
+                    width: 22px;
+                    height: 22px;
+                    border: 0;
+                    border-radius: 6px;
+                    background: transparent;
+                    color: #7096D1;
+                    cursor: pointer;
+                    display: grid;
+                    place-items: center;
+                    flex: none;
+                }
+                .cb-hist-del:hover { background: #FEE2E2; color: #DC2626; }
+            `;
+            document.head.appendChild(style);
+
+            const dd = document.createElement('div');
+            dd.className = 'cb-hist-dd';
+            document.body.appendChild(dd);
+
+            let activeInput = null;
+            const keyFor = (el) => `cb_hist_${location.pathname}_${el.name || 'q'}`;
+            const load = (k) => {
+                try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; }
+            };
+            const save = (k, arr) => {
+                try { localStorage.setItem(k, JSON.stringify(arr.slice(0, 6))); } catch {}
+            };
+
+            const position = (el) => {
+                const r = el.getBoundingClientRect();
+                dd.style.left = `${r.left}px`;
+                dd.style.top = `${r.bottom + 6}px`;
+                dd.style.width = `${r.width}px`;
+            };
+
+            const render = (el) => {
+                const k = keyFor(el);
+                const q = el.value.trim().toLowerCase();
+                const items = load(k).filter((t) => !q || t.toLowerCase().includes(q));
+                if (!items.length) {
+                    dd.classList.remove('open');
+                    return;
+                }
+                dd.innerHTML = '';
+                items.forEach((term) => {
+                    const row = document.createElement('div');
+                    row.className = 'cb-hist-item';
+
+                    const text = document.createElement('span');
+                    text.className = 'cb-hist-text';
+                    text.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7096D1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>';
+                    const label = document.createElement('span');
+                    label.textContent = term;
+                    text.appendChild(label);
+
+                    text.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        el.value = term;
+                        dd.classList.remove('open');
+                        el.form?.submit();
+                    });
+
+                    const del = document.createElement('button');
+                    del.type = 'button';
+                    del.className = 'cb-hist-del';
+                    del.setAttribute('aria-label', 'Hapus riwayat');
+                    del.innerHTML = '&times;';
+                    del.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        save(k, load(k).filter((x) => x !== term));
+                        render(el);
+                    });
+
+                    row.append(text, del);
+                    dd.appendChild(row);
+                });
+                position(el);
+                dd.classList.add('open');
+            };
+
+            document.querySelectorAll('input[type="search"], input[name="q"], input[type="text"]').forEach((el) => {
+                el.setAttribute('autocomplete', 'off');
+            });
+
+            document.querySelectorAll('input[type="search"], input[name="q"]').forEach((el) => {
+                el.addEventListener('focus', () => { activeInput = el; render(el); });
+                el.addEventListener('input', () => { if (activeInput === el) render(el); });
+                el.addEventListener('blur', () => setTimeout(() => { if (activeInput === el) dd.classList.remove('open'); }, 120));
+                el.addEventListener('keydown', (e) => { if (e.key === 'Escape') dd.classList.remove('open'); });
+                el.form?.addEventListener('submit', () => {
+                    const v = el.value.trim();
+                    if (!v) return;
+                    const k = keyFor(el);
+                    save(k, [v, ...load(k).filter((x) => x !== v)]);
+                });
+            });
+
+            window.addEventListener('resize', () => {
+                if (activeInput && dd.classList.contains('open')) position(activeInput);
+            });
+            window.addEventListener('scroll', () => {
+                if (activeInput && dd.classList.contains('open')) position(activeInput);
+            }, { passive: true });
+        })();
+    </script>
 </body>
 </html>
