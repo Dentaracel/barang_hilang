@@ -16,8 +16,8 @@
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            background: #060913;
-            color: #f8fafc;
+            background: #FFF9F0;
+            color: #081F5C;
             font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
@@ -27,14 +27,7 @@
         html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
         .bg-glow {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            background:
-                radial-gradient(ellipse 60% 50% at 68% 30%, rgb(37 99 235 / 0.28) 0%, transparent 70%),
-                radial-gradient(ellipse 45% 40% at 30% 70%, rgb(59 130 246 / 0.14) 0%, transparent 65%),
-                linear-gradient(125deg, transparent 42%, rgb(37 99 235 / 0.11) 56%, transparent 72%);
+            display: none;
         }
 
         .wrap {
@@ -56,15 +49,15 @@
             margin: 0 auto;
             padding: .55rem .6rem .55rem 1.25rem;
             border-radius: 999px;
-            background: rgb(15 23 42 / 0.72);
+            background: rgb(255 255 255 / 0.88);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgb(255 255 255 / 0.12);
+            border: 1px solid #D0E3FF;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
-            box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+            box-shadow: 0 10px 28px rgb(8 31 92 / 0.08);
         }
         .brand {
             display: flex;
@@ -72,7 +65,7 @@
             gap: .55rem;
             font-weight: 800;
             font-size: 1.02rem;
-            color: #fff;
+            color: #081F5C;
             text-decoration: none;
         }
         .nav-links {
@@ -81,24 +74,24 @@
             gap: 1.6rem;
         }
         .nav-links a {
-            color: #cbd5e1;
+            color: #4A5D85;
             text-decoration: none;
             font-size: .88rem;
             font-weight: 500;
             transition: color .2s;
         }
-        .nav-links a:hover { color: #fff; }
+        .nav-links a:hover { color: #334EAC; }
         .nav-cta {
             padding: .55rem 1.2rem;
             border-radius: 999px;
-            background: #fff;
-            color: #0f172a;
+            background: #334EAC;
+            color: #fff;
             text-decoration: none;
             font-weight: 700;
             font-size: .85rem;
             transition: transform .2s, background .2s;
         }
-        .nav-cta:hover { transform: translateY(-1px); background: #e2e8f0; }
+        .nav-cta:hover { transform: translateY(-1px); background: #263d8d; }
 
         /* Hero */
         .hero {
@@ -112,9 +105,9 @@
             gap: .45rem;
             padding: .35rem .9rem;
             border-radius: 999px;
-            background: rgb(37 99 235 / 0.15);
-            border: 1px solid rgb(59 130 246 / 0.35);
-            color: #93c5fd;
+            background: #D0E3FF;
+            border: 1px solid #BAD6EB;
+            color: #334EAC;
             font-size: .78rem;
             font-weight: 600;
             margin-bottom: 1.25rem;
@@ -130,15 +123,12 @@
             font-weight: 800;
             letter-spacing: -0.03em;
             line-height: 1.1;
-            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+            color: #081F5C;
         }
         .hero p {
             margin: 0 auto 2rem;
             max-width: 560px;
-            color: #94a3b8;
+            color: #4A5D85;
             font-size: 1.02rem;
             line-height: 1.65;
         }
@@ -155,30 +145,30 @@
             gap: .75rem;
             padding: .45rem .45rem .45rem 1.35rem;
             border-radius: 999px;
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            background: linear-gradient(135deg, #334EAC 0%, #4A68C2 100%);
             color: #fff;
             text-decoration: none;
             font-weight: 600;
             font-size: .95rem;
-            box-shadow: 0 0 32px rgb(37 99 235 / 0.45);
+            box-shadow: 0 10px 26px rgb(51 78 172 / 0.28);
             transition: transform .2s, box-shadow .2s;
         }
         .hero-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 0 42px rgb(37 99 235 / 0.65);
+            box-shadow: 0 14px 32px rgb(51 78 172 / 0.36);
         }
         .hero-btn-icon {
             width: 34px;
             height: 34px;
             border-radius: 50%;
             background: #fff;
-            color: #0f172a;
+            color: #334EAC;
             display: grid;
             place-items: center;
             font-weight: 700;
         }
 
-        /* 5 Fanned Dark Glass Cards */
+        /* 5 Fanned Clean Cards */
         .cards-fan {
             display: flex;
             align-items: center;
@@ -191,17 +181,17 @@
             min-height: 255px;
             padding: 1.25rem;
             border-radius: 20px;
-            background: linear-gradient(160deg, rgb(15 23 42 / 0.88) 0%, rgb(9 13 26 / 0.94) 100%);
-            border: 1px solid rgb(255 255 255 / 0.1);
-            box-shadow: 0 20px 45px rgb(0 0 0 / 0.5);
+            background: #FFFFFF;
+            border: 1px solid #D0E3FF;
+            box-shadow: 0 14px 32px rgb(8 31 92 / 0.08);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             transition: transform .45s cubic-bezier(.22, 1, .36, 1), border-color .35s ease, box-shadow .45s ease;
         }
         .f-card:hover {
-            border-color: rgb(96 165 250 / 0.55);
-            box-shadow: 0 28px 55px rgb(0 0 0 / 0.6), 0 0 28px rgb(37 99 235 / 0.25);
+            border-color: #7096D1;
+            box-shadow: 0 20px 42px rgb(8 31 92 / 0.12);
         }
         .f-card.c1:hover { transform: rotate(-3deg) translateY(-10px) scale(1.02); }
         .f-card.c2:hover { transform: rotate(-1.5deg) translateY(-12px) scale(1.02); }
@@ -213,8 +203,8 @@
         .f-card.c3 {
             width: 240px;
             min-height: 280px;
-            border-color: rgb(59 130 246 / 0.48);
-            box-shadow: 0 0 45px rgb(37 99 235 / 0.28), 0 24px 50px rgb(0 0 0 / 0.6);
+            border-color: #334EAC;
+            box-shadow: 0 18px 44px rgb(51 78 172 / 0.16);
         }
         .f-card.c4 { transform: rotate(3deg) translateY(6px); }
         .f-card.c5 { transform: rotate(6deg) translateY(18px); }
@@ -223,22 +213,22 @@
             font-size: .68rem;
             letter-spacing: .08em;
             text-transform: uppercase;
-            color: #64748b;
+            color: #7096D1;
             font-weight: 700;
         }
         .f-icon {
             width: 44px;
             height: 44px;
             border-radius: 12px;
-            background: rgb(37 99 235 / 0.16);
-            border: 1px solid rgb(59 130 246 / 0.3);
-            color: #60a5fa;
+            background: #D0E3FF;
+            border: 1px solid #BAD6EB;
+            color: #334EAC;
             display: grid;
             place-items: center;
             margin: 1rem 0;
         }
-        .f-title { font-size: 1rem; font-weight: 700; margin: 0 0 .35rem; color: #f8fafc; }
-        .f-desc { font-size: .82rem; color: #94a3b8; line-height: 1.45; margin: 0; }
+        .f-title { font-size: 1rem; font-weight: 700; margin: 0 0 .35rem; color: #081F5C; }
+        .f-desc { font-size: .82rem; color: #4A5D85; line-height: 1.45; margin: 0; }
         .f-status {
             margin-top: 1rem;
             display: inline-flex;
@@ -273,7 +263,7 @@
         }
         .section-head p {
             margin: 0;
-            color: #94a3b8;
+            color: #4A5D85;
             font-size: .95rem;
         }
         .steps-grid {
@@ -284,8 +274,9 @@
         .step-card {
             padding: 1.5rem;
             border-radius: 20px;
-            background: rgb(15 23 42 / 0.65);
-            border: 1px solid rgb(255 255 255 / 0.1);
+            background: #FFFFFF;
+            border: 1px solid #D0E3FF;
+            box-shadow: 0 10px 26px rgb(8 31 92 / 0.06);
         }
         .step-num {
             display: inline-grid;
@@ -293,14 +284,14 @@
             width: 32px;
             height: 32px;
             border-radius: 10px;
-            background: rgb(37 99 235 / 0.2);
-            color: #60a5fa;
+            background: #D0E3FF;
+            color: #334EAC;
             font-weight: 700;
             font-size: .85rem;
             margin-bottom: .9rem;
         }
-        .step-card h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
-        .step-card p { margin: 0; color: #94a3b8; font-size: .88rem; line-height: 1.55; }
+        .step-card h3 { margin: 0 0 .4rem; font-size: 1.05rem; color: #081F5C; }
+        .step-card p { margin: 0; color: #4A5D85; font-size: .88rem; line-height: 1.55; }
 
         /* Footer CTA */
         .cta-box {
@@ -309,11 +300,11 @@
             padding: 2.5rem 1.5rem;
             border-radius: 24px;
             text-align: center;
-            background: linear-gradient(135deg, rgb(37 99 235 / 0.18) 0%, rgb(15 23 42 / 0.85) 100%);
-            border: 1px solid rgb(59 130 246 / 0.35);
+            background: linear-gradient(135deg, #D0E3FF 0%, #F7F2EB 100%);
+            border: 1px solid #BAD6EB;
         }
-        .cta-box h2 { margin: 0 0 .6rem; font-size: 1.65rem; }
-        .cta-box p { margin: 0 0 1.5rem; color: #94a3b8; font-size: .95rem; }
+        .cta-box h2 { margin: 0 0 .6rem; font-size: 1.65rem; color: #081F5C; }
+        .cta-box p { margin: 0 0 1.5rem; color: #4A5D85; font-size: .95rem; }
 
         @media (max-width: 900px) {
             .nav-links { display: none; }
@@ -417,7 +408,7 @@
 
         <section class="hero">
             <span class="hero-pill">Platform Lost & Found Real-Time</span>
-            <h1>Temukan & Laporkan Barang <span id="heroTitle" style="font-family:'JetBrains Mono', monospace; color:#60a5fa; display:inline-block; min-height:1.15em;">dengan Cepat.</span></h1>
+            <h1>Temukan & Laporkan Barang <span id="heroTitle" style="font-family:'JetBrains Mono', monospace; color:#334EAC; display:inline-block; min-height:1.15em;">dengan Cepat.</span></h1>
             <p>
                 Laporkan barang hilang atau temuan lengkap dengan titik lokasi peta, komentar real-time, dan chat langsung bersama komunitas.
             </p>
@@ -536,10 +527,10 @@
             width: 100%;
             margin-top: 5rem;
             padding: 3.5rem 1.5rem 2.75rem;
-            background: #000;
-            border-top: 1px solid rgb(255 255 255 / 0.06);
+            background: #F7F2EB;
+            border-top: 1px solid #D0E3FF;
             text-align: center;
-            color: #94a3b8;
+            color: #4A5D85;
         }
         .cb-footer-inner {
             max-width: 1120px;
@@ -553,14 +544,14 @@
             width: 44px;
             height: 44px;
             border-radius: 50%;
-            border: 1px solid rgb(255 255 255 / 0.16);
-            background: transparent;
-            color: #94a3b8;
+            border: 1px solid #D0E3FF;
+            background: #FFFFFF;
+            color: #334EAC;
             display: grid;
             place-items: center;
             transition: border-color .2s, color .2s, transform .2s;
         }
-        .cb-footer-globe:hover { border-color: #38bdf8; color: #fff; transform: scale(1.06); }
+        .cb-footer-globe:hover { border-color: #334EAC; color: #081F5C; transform: scale(1.06); }
         .cb-footer-logo {
             display: inline-flex;
             align-items: center;
@@ -568,7 +559,7 @@
             font-size: 1.35rem;
             font-weight: 800;
             letter-spacing: -0.02em;
-            color: #fff;
+            color: #081F5C;
             text-decoration: none;
             margin-bottom: 1.5rem;
         }
@@ -580,13 +571,13 @@
             margin-bottom: 1.35rem;
         }
         .cb-footer-links a {
-            color: #cbd5e1;
+            color: #4A5D85;
             text-decoration: none;
             font-size: .82rem;
             font-weight: 500;
             transition: color .2s;
         }
-        .cb-footer-links a:hover { color: #38bdf8; }
+        .cb-footer-links a:hover { color: #334EAC; }
         .cb-footer-note {
             max-width: 720px;
             margin: 0 auto 2rem;
@@ -602,7 +593,7 @@
             font-size: clamp(1.35rem, 3vw, 1.9rem);
             font-weight: 800;
             letter-spacing: .24em;
-            color: #f8fafc;
+            color: #081F5C;
             margin-bottom: 1.25rem;
             user-select: none;
         }
@@ -613,14 +604,14 @@
             border-radius: 50%;
             border: 3px solid transparent;
             background:
-                linear-gradient(#000, #000) padding-box,
-                conic-gradient(from 180deg, #38bdf8, #818cf8, #0ea5e9, #38bdf8) border-box;
-            box-shadow: 0 0 18px rgb(56 189 248 / 0.45);
+                linear-gradient(#F7F2EB, #F7F2EB) padding-box,
+                conic-gradient(from 180deg, #334EAC, #7096D1, #BAD6EB, #334EAC) border-box;
+            box-shadow: 0 0 14px rgb(51 78 172 / 0.25);
             margin-right: .16em;
         }
         .cb-footer-copy {
             font-size: .76rem;
-            color: #94a3b8;
+            color: #4A5D85;
             margin: 0;
         }
         @media (max-width: 640px) {
@@ -675,44 +666,64 @@
             const el = document.getElementById('heroTitle');
             if (!el) return;
             const full = el.textContent.trim();
+            el.style.borderRight = '2.5px solid #334EAC';
+            el.style.paddingRight = '4px';
+            el.style.transition = 'opacity .35s ease';
             let i = 0;
             let deleting = false;
-            let delay = 100;
+
+            const caretStyle = document.createElement('style');
+            caretStyle.textContent = '@keyframes cbCaret{0%,100%{border-color:#334EAC}50%{border-color:transparent}}#heroTitle{animation:cbCaret .95s ease-in-out infinite;}';
+            document.head.appendChild(caretStyle);
 
             function step() {
+                let delay;
                 if (deleting) {
-                    el.textContent = full.substring(0, i - 1) || '\u00A0';
                     i--;
-                    delay = 50;
+                    el.textContent = full.substring(0, i) || '\u00A0';
+                    delay = 55;
                 } else {
-                    el.textContent = full.substring(0, i + 1);
                     i++;
-                    delay = 120;
+                    el.textContent = full.substring(0, i);
+                    delay = 85 + Math.random() * 45;
                 }
+
                 if (!deleting && i === full.length) {
                     deleting = true;
-                    delay = 2000;
+                    delay = 2200;
                 } else if (deleting && i === 0) {
                     deleting = false;
-                    delay = 500;
+                    delay = 550;
                 }
                 setTimeout(step, delay);
             }
-            step();
+            setTimeout(step, 350);
         })();
 
         (function () {
             const grid = document.getElementById('stepsGrid');
-            if (!grid) return;
-            const obs = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        grid.querySelectorAll('.step-card').forEach((c) => c.classList.add('in-view'));
-                        obs.disconnect();
-                    }
-                });
-            }, { threshold: 0.2 });
-            obs.observe(grid);
+            if (grid) {
+                const obs = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        grid.querySelectorAll('.step-card').forEach((c) => {
+                            c.classList.toggle('in-view', entry.isIntersecting);
+                        });
+                    });
+                }, { threshold: 0.15 });
+                obs.observe(grid);
+            }
+
+            const fan = document.getElementById('fitur');
+            if (fan) {
+                fan.style.transition = 'opacity .6s ease, transform .6s ease';
+                const fanObs = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        fan.style.opacity = entry.isIntersecting ? '1' : '0.18';
+                        fan.style.transform = entry.isIntersecting ? 'translateY(0)' : 'translateY(28px)';
+                    });
+                }, { threshold: 0.12 });
+                fanObs.observe(fan);
+            }
         })();
 
         (function () {
@@ -728,26 +739,23 @@
             });
 
             const particles = [];
-            const colors = [
-                '37, 99, 235',
-                '56, 189, 248',
-                '15, 23, 42'
-            ];
-
             let mouseX = w / 2;
             let mouseY = h / 2;
             let tick = 0;
 
             const spawn = (x, y, count = 1) => {
+                if (particles.length > 90) return;
                 for (let i = 0; i < count; i++) {
                     particles.push({
-                        x: x + (Math.random() - 0.5) * 10,
-                        y: y + (Math.random() - 0.5) * 10,
-                        vx: (Math.random() - 0.5) * 0.9,
-                        vy: (Math.random() - 0.5) * 0.9 - 0.35,
-                        r: 18 + Math.random() * 22,
-                        alpha: 0.22,
-                        color: colors[Math.floor(Math.random() * colors.length)]
+                        x: x + (Math.random() - 0.5) * 18,
+                        y: y + (Math.random() - 0.5) * 18,
+                        vx: (Math.random() - 0.5) * 0.7,
+                        vy: -0.55 - Math.random() * 0.85,
+                        r: 7 + Math.random() * 14,
+                        alpha: 0.72,
+                        lw: 1.6 + Math.random() * 0.9,
+                        arcStart: Math.PI * (1.08 + (Math.random() - 0.5) * 0.12),
+                        arcLen: Math.PI * (0.42 + Math.random() * 0.12)
                     });
                 }
             };
@@ -755,29 +763,36 @@
             window.addEventListener('pointermove', (e) => {
                 mouseX = e.clientX;
                 mouseY = e.clientY;
-                spawn(mouseX, mouseY, 2);
+                if (tick % 2 === 0) spawn(mouseX, mouseY, 1);
             }, { passive: true });
 
             const draw = () => {
-                if (++tick % 3 === 0) spawn(mouseX, mouseY, 1);
+                if (++tick % 18 === 0) spawn(mouseX, mouseY, 1);
                 ctx.clearRect(0, 0, w, h);
+                ctx.lineCap = 'round';
                 for (let i = particles.length - 1; i >= 0; i--) {
                     const p = particles[i];
-                    p.x += p.vx;
+                    p.x += p.vx + Math.sin(tick * 0.04 + i) * 0.15;
                     p.y += p.vy;
-                    p.r += 0.65;
-                    p.alpha -= 0.0045;
+                    p.r += 0.08;
+                    p.alpha -= 0.008;
                     if (p.alpha <= 0) {
                         particles.splice(i, 1);
                         continue;
                     }
-                    const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-                    grad.addColorStop(0, `rgba(${p.color}, ${p.alpha})`);
-                    grad.addColorStop(1, `rgba(${p.color}, 0)`);
-                    ctx.fillStyle = grad;
+                    ctx.save();
+                    ctx.strokeStyle = `rgba(17, 24, 39, ${p.alpha})`;
+                    ctx.lineWidth = p.lw;
+                    // Outer bubble ring
                     ctx.beginPath();
                     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.stroke();
+                    // Inner curved highlight arc
+                    ctx.lineWidth = p.lw * 0.85;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * 0.62, p.arcStart, p.arcStart + p.arcLen);
+                    ctx.stroke();
+                    ctx.restore();
                 }
                 requestAnimationFrame(draw);
             };
@@ -827,6 +842,42 @@
                 });
                 btn.addEventListener('pointerleave', () => {
                     btn.style.transform = '';
+                });
+            });
+
+            // 3D interactive tilt for the 5 feature cards and 3 step cards
+            const tiltStyle = document.createElement('style');
+            tiltStyle.textContent = `
+                .cards-fan, .steps-grid { perspective: 1100px; }
+                .f-card, .step-card {
+                    transform-style: preserve-3d;
+                    will-change: transform;
+                }
+                .f-card .f-icon, .f-card .f-title, .step-card .step-num, .step-card h3 {
+                    transform: translateZ(22px);
+                }
+                .f-card .f-desc, .f-card .f-status, .step-card p {
+                    transform: translateZ(12px);
+                }
+                .f-card.is-tilting, .step-card.is-tilting {
+                    transition: transform .08s ease-out, box-shadow .2s ease, border-color .2s ease !important;
+                }
+            `;
+            document.head.appendChild(tiltStyle);
+
+            document.querySelectorAll('.f-card, .step-card').forEach((card) => {
+                card.addEventListener('pointermove', (e) => {
+                    const r = card.getBoundingClientRect();
+                    const px = (e.clientX - r.left) / r.width;
+                    const py = (e.clientY - r.top) / r.height;
+                    const rx = (0.5 - py) * 18;
+                    const ry = (px - 0.5) * 18;
+                    card.classList.add('is-tilting');
+                    card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-10px) scale(1.03)`;
+                });
+                card.addEventListener('pointerleave', () => {
+                    card.classList.remove('is-tilting');
+                    card.style.transform = '';
                 });
             });
         })();

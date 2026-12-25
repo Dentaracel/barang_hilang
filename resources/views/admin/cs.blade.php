@@ -20,7 +20,7 @@
   .adm-nav a svg { width: 18px; height: 18px; flex: none; }
   .adm-nav a:hover { background: rgb(255 255 255 / 0.05); color: var(--text); }
   .adm-nav a.active { background: var(--accent-soft); color: #60a5fa; border: 1px solid rgb(59 130 246 / 0.25); }
-  .adm-side-box { padding: 1rem; border-radius: 16px; background: linear-gradient(145deg, rgb(37 99 235 / 0.18), rgb(15 23 42 / 0.9)); border: 1px solid rgb(59 130 246 / 0.3); }
+  .adm-side-box { padding: 1rem; border-radius: 16px; background: linear-gradient(145deg, #D0E3FF 0%, #F7F2EB 100%); border: 1px solid #BAD6EB; }
   .adm-side-box h4 { margin: 0 0 .3rem; font-size: .92rem; color: var(--text); }
   .adm-side-box p { margin: 0 0 .85rem; font-size: .78rem; color: var(--muted); line-height: 1.45; }
   .adm-side-btn { display: block; text-align: center; padding: .55rem .8rem; border-radius: 10px; background: var(--aurora); color: #fff; text-decoration: none; font-size: .82rem; font-weight: 600; }
@@ -44,10 +44,10 @@
   .adm-card { padding: 1.2rem; border-radius: 20px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); min-width: 0; }
   .cs-filter-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
   .adm-tabs { display: flex; gap: .45rem; flex-wrap: wrap; }
-  .adm-tab { padding: .48rem .95rem; border-radius: 999px; text-decoration: none; font-size: .84rem; font-weight: 600; color: var(--muted); background: rgb(6 9 19 / 0.55); border: 1px solid var(--line); }
+  .adm-tab { padding: .48rem .95rem; border-radius: 999px; text-decoration: none; font-size: .84rem; font-weight: 600; color: var(--muted); background: #F7F2EB; border: 1px solid var(--line); }
   .adm-tab.active { background: var(--aurora); color: #fff; border-color: transparent; }
   .cs-search { display: flex; gap: .45rem; }
-  .cs-search input { padding: .48rem .85rem; border-radius: 10px; background: rgb(6 9 19 / 0.65); border: 1px solid var(--line); color: var(--text); font-size: .85rem; outline: none; min-width: 220px; }
+  .cs-search input { padding: .48rem .85rem; border-radius: 10px; background: #F7F2EB; border: 1px solid var(--line); color: var(--text); font-size: .85rem; outline: none; min-width: 220px; }
   .cs-search button { padding: .48rem .9rem; border-radius: 10px; border: 0; background: var(--aurora); color: #fff; font-size: .84rem; font-weight: 600; cursor: pointer; }
 
   .cs-list { display: grid; gap: .8rem; }
@@ -62,7 +62,7 @@
 
   .cs-form { display: grid; gap: .55rem; padding-top: .7rem; border-top: 1px solid var(--line-soft); }
   .cs-form-row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
-  .cs-form textarea, .cs-form select { padding: .55rem .75rem; border-radius: 10px; background: rgb(6 9 19 / 0.65); border: 1px solid var(--line); color: var(--text); font-size: .85rem; outline: none; }
+  .cs-form textarea, .cs-form select { padding: .55rem .75rem; border-radius: 10px; background: #F7F2EB; border: 1px solid var(--line); color: var(--text); font-size: .85rem; outline: none; }
   .cs-form textarea { width: 100%; min-height: 68px; resize: vertical; scrollbar-width: none; }
   .cs-form textarea::-webkit-scrollbar { display: none; }
 

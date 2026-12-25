@@ -69,7 +69,7 @@
             position: absolute;
             inset: 0;
             z-index: -1;
-            background: linear-gradient(to bottom, rgb(6 9 19 / 0.85) 0%, rgb(6 9 19 / 0.45) 55%, transparent 100%);
+            background: linear-gradient(to bottom, rgb(255 249 240 / 0.92) 0%, rgb(255 249 240 / 0.55) 55%, transparent 100%);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             mask-image: linear-gradient(to bottom, black 45%, transparent 100%);
@@ -96,17 +96,18 @@
             border-radius: 50%;
             display: grid;
             place-items: center;
-            color: #e2e8f0;
-            background: rgb(15 23 42 / 0.55);
-            border: 1px solid rgb(255 255 255 / 0.12);
+            color: #081F5C;
+            background: #FFFFFF;
+            border: 1px solid #D0E3FF;
+            box-shadow: 0 4px 12px rgb(8 31 92 / 0.06);
             cursor: pointer;
             text-decoration: none;
             transition: background .2s, color .2s, border-color .2s;
         }
         .tb-icon-btn:hover {
-            background: rgb(37 99 235 / 0.25);
-            border-color: rgb(59 130 246 / 0.5);
-            color: #fff;
+            background: #D0E3FF;
+            border-color: #7096D1;
+            color: #081F5C;
         }
         .tb-icon-btn svg { width: 18px; height: 18px; }
         .post-overlay { opacity: 0; visibility: hidden; }
@@ -140,61 +141,67 @@
             align-items: center;
             justify-content: center;
             padding: 1.25rem;
-            background: rgb(2 6 23 / 0.72);
+            background: rgb(8 31 92 / 0.42);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             overscroll-behavior: contain;
         }
         .notif-overlay.open { display: flex; }
         .notif-panel {
-            width: min(600px, calc(100vw - 2rem));
+            width: min(620px, calc(100vw - 2rem));
             max-height: 82vh;
             overflow-y: auto;
             overscroll-behavior: contain;
             scrollbar-width: none;
             -ms-overflow-style: none;
-            border-radius: 22px;
-            background: rgb(11 18 35 / 0.96);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgb(59 130 246 / 0.28);
-            box-shadow: 0 28px 70px rgb(0 0 0 / 0.65);
-            padding: 1.2rem 1.3rem;
+            border-radius: 24px;
+            background: #FFF9F0;
+            border: 1px solid #D0E3FF;
+            box-shadow: 0 24px 64px rgb(8 31 92 / 0.18);
+            padding: 1.35rem 1.45rem;
         }
         .notif-panel::-webkit-scrollbar { display: none; }
         .notif-head {
             display: flex; align-items: center; justify-content: space-between;
-            padding: 0 0 .85rem; margin-bottom: .85rem;
-            border-bottom: 1px solid rgb(255 255 255 / 0.08);
-            font-size: 1.05rem; font-weight: 800; color: #f8fafc;
+            padding: 0 0 .9rem; margin-bottom: 1rem;
+            border-bottom: 1px solid #D0E3FF;
+            font-size: 1.1rem; font-weight: 800; color: #081F5C; letter-spacing: -0.02em;
         }
         .notif-close {
             width: 34px; height: 34px; border-radius: 50%;
-            border: 1px solid rgb(255 255 255 / 0.12);
-            background: rgb(255 255 255 / 0.05);
-            color: #e2e8f0; font-size: 1.2rem; line-height: 1;
+            border: 1px solid #D0E3FF;
+            background: #FFFFFF;
+            color: #081F5C; font-size: 1.2rem; line-height: 1;
             display: grid; place-items: center; cursor: pointer;
-            transition: background .2s, border-color .2s;
+            transition: background .2s, border-color .2s, transform .2s;
         }
-        .notif-close:hover { background: rgb(248 113 113 / 0.18); border-color: rgb(248 113 113 / 0.4); color: #fca5a5; }
-        .notif-list { display: grid; gap: .7rem; }
+        .notif-close:hover { background: #FEE2E2; border-color: #FCA5A5; color: #DC2626; transform: rotate(90deg); }
+        .notif-list { display: grid; gap: .8rem; }
         .notif-item {
-            padding: .95rem 1rem; border-radius: 16px;
-            background: rgb(255 255 255 / 0.035);
-            border: 1px solid rgb(255 255 255 / 0.07);
+            padding: 1rem 1.1rem; border-radius: 16px;
+            background: #FFFFFF;
+            border: 1px solid #E2ECFB;
+            box-shadow: 0 6px 18px rgb(8 31 92 / 0.05);
             min-width: 0; overflow: hidden;
+            transition: border-color .2s, box-shadow .2s, transform .2s;
         }
-        .notif-item-top { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; margin-bottom: .4rem; min-width: 0; }
+        .notif-item:hover {
+            border-color: #BAD6EB;
+            box-shadow: 0 10px 24px rgb(8 31 92 / 0.08);
+            transform: translateY(-1px);
+        }
+        .notif-item-top { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; margin-bottom: .45rem; min-width: 0; }
         .notif-badge {
-            font-size: .72rem; font-weight: 700; padding: .2rem .58rem; border-radius: 999px; flex: none;
+            font-size: .71rem; font-weight: 700; padding: .22rem .62rem; border-radius: 999px; flex: none;
+            letter-spacing: .01em;
         }
-        .notif-badge.info { background: rgb(59 130 246 / 0.2); color: #60a5fa; }
-        .notif-badge.warning { background: rgb(245 158 11 / 0.2); color: #fbbf24; }
-        .notif-badge.success { background: rgb(52 211 153 / 0.2); color: #34d399; }
-        .notif-title { font-size: .95rem; font-weight: 700; color: #f1f5f9; overflow-wrap: anywhere; word-break: break-word; }
-        .notif-msg { font-size: .88rem; color: #cbd5e1; line-height: 1.55; margin: 0 0 .45rem; white-space: pre-line; overflow-wrap: anywhere; word-break: break-word; }
-        .notif-time { font-size: .75rem; color: #64748b; }
-        .notif-empty { font-size: .88rem; color: #94a3b8; text-align: center; padding: 1.8rem .5rem; margin: 0; }
+        .notif-badge.info { background: #D0E3FF; color: #334EAC; }
+        .notif-badge.warning { background: #FEF3C7; color: #B45309; }
+        .notif-badge.success { background: #DCFCE7; color: #15803D; }
+        .notif-title { font-size: .96rem; font-weight: 700; color: #081F5C; overflow-wrap: anywhere; word-break: break-word; }
+        .notif-msg { font-size: .88rem; color: #4A5D85; line-height: 1.6; margin: 0 0 .5rem; white-space: pre-line; overflow-wrap: anywhere; word-break: break-word; }
+        .notif-time { font-size: .75rem; color: #7096D1; font-weight: 500; }
+        .notif-empty { font-size: .9rem; color: #4A5D85; text-align: center; padding: 2.2rem .5rem; margin: 0; }
         .cs-panel {
             height: min(560px, 82vh);
             display: flex;
@@ -203,52 +210,52 @@
         }
         .cs-tabs { display: flex; gap: .4rem; margin-bottom: 1rem; flex-wrap: wrap; flex: none; }
         .cs-tab-btn {
-            padding: .46rem .9rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.1);
-            background: rgb(255 255 255 / 0.04); color: #94a3b8; font-size: .82rem; font-weight: 600; cursor: pointer;
+            padding: .46rem .9rem; border-radius: 999px; border: 1px solid #D0E3FF;
+            background: #F7F2EB; color: #4A5D85; font-size: .82rem; font-weight: 600; cursor: pointer;
             transition: background .2s, color .2s, border-color .2s;
         }
-        .cs-tab-btn.active { background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; border-color: transparent; }
+        .cs-tab-btn.active { background: #334EAC; color: #fff; border-color: transparent; }
         .cs-pane { display: none; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; }
         .cs-pane::-webkit-scrollbar { display: none; }
         .cs-pane.active { display: block; }
         .cs-faq { display: grid; gap: .55rem; }
         .cs-faq details {
-            border-radius: 12px; background: rgb(255 255 255 / 0.035); border: 1px solid rgb(255 255 255 / 0.07);
+            border-radius: 12px; background: #F7F2EB; border: 1px solid #E8F0FC;
             padding: .75rem .9rem;
         }
-        .cs-faq summary { font-size: .88rem; font-weight: 700; color: #f1f5f9; cursor: pointer; list-style: none; }
-        .cs-faq details p { margin: .5rem 0 0; font-size: .84rem; color: #cbd5e1; line-height: 1.5; }
+        .cs-faq summary { font-size: .88rem; font-weight: 700; color: #081F5C; cursor: pointer; list-style: none; }
+        .cs-faq details p { margin: .5rem 0 0; font-size: .84rem; color: #4A5D85; line-height: 1.5; }
         .cs-m-form { display: grid; gap: .75rem; }
-        .cs-m-field label { display: block; font-size: .78rem; font-weight: 600; color: #94a3b8; margin-bottom: .3rem; }
+        .cs-m-field label { display: block; font-size: .78rem; font-weight: 600; color: #4A5D85; margin-bottom: .3rem; }
         .cs-m-input, .cs-m-textarea {
             width: 100%; padding: .62rem .8rem; border-radius: 11px;
-            background: rgb(6 9 19 / 0.7); border: 1px solid rgb(255 255 255 / 0.1);
-            color: #f8fafc; font-size: .88rem; outline: none;
+            background: #F7F2EB; border: 1px solid #D0E3FF;
+            color: #081F5C; font-size: .88rem; outline: none;
         }
-        .cs-m-input:focus, .cs-m-textarea:focus { border-color: #3b82f6; }
+        .cs-m-input:focus, .cs-m-textarea:focus { border-color: #334EAC; background: #FFFFFF; }
         .cs-m-textarea { min-height: 86px; resize: vertical; scrollbar-width: none; }
         .cs-m-textarea::-webkit-scrollbar { display: none; }
         .cs-m-submit {
             padding: .65rem 1.2rem; border-radius: 11px; border: 0;
-            background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff;
+            background: #334EAC; color: #fff;
             font-size: .88rem; font-weight: 700; cursor: pointer; justify-self: start;
         }
         .cs-m-msg { padding: .6rem .85rem; border-radius: 10px; font-size: .83rem; font-weight: 600; display: none; }
-        .cs-m-msg.ok { display: block; background: rgb(52 211 153 / 0.14); color: #34d399; border: 1px solid rgb(52 211 153 / 0.3); }
-        .cs-m-msg.err { display: block; background: rgb(248 113 113 / 0.14); color: #fca5a5; border: 1px solid rgb(248 113 113 / 0.3); }
-        .cs-m-foot { margin-top: .95rem; padding-top: .75rem; border-top: 1px solid rgb(255 255 255 / 0.08); font-size: .78rem; color: #64748b; text-align: center; }
-        .cs-m-foot a { color: #60a5fa; text-decoration: none; }
+        .cs-m-msg.ok { display: block; background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
+        .cs-m-msg.err { display: block; background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; }
+        .cs-m-foot { margin-top: .95rem; padding-top: .75rem; border-top: 1px solid #E8F0FC; font-size: .78rem; color: #4A5D85; text-align: center; }
+        .cs-m-foot a { color: #334EAC; text-decoration: none; font-weight: 600; }
     </style>
 </head>
 <body>
     <header class="top-bar">
         <a href="{{ auth()->check() ? route('beranda') : route('home') }}" class="tb-brand">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#334EAC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8"/>
                 <path d="m21 21-4.35-4.35"/>
-                <path d="M11 7.5a3 3 0 0 1 3 3c0 2-3 4.5-3 4.5s-3-2.5-3-4.5a3 3 0 0 1 3-3z" fill="#38bdf8" stroke="none"/>
+                <path d="M11 7.5a3 3 0 0 1 3 3c0 2-3 4.5-3 4.5s-3-2.5-3-4.5a3 3 0 0 1 3-3z" fill="#334EAC" stroke="none"/>
             </svg>
-            <span><span style="color:#fff;">Cari</span><span style="color:#38bdf8;">Barang</span></span>
+            <span><span style="color:#081F5C;">Cari</span><span style="color:#334EAC;">Barang</span></span>
         </a>
         <div class="tb-actions">
             <div class="notif-wrap" id="notifWrap">
@@ -1298,5 +1305,79 @@
         })();
     </script>
     @endauth
+
+    <canvas id="bubbleCanvas" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:-1;"></canvas>
+    <script>
+        (function () {
+            if (!window.matchMedia('(pointer: fine)').matches) return;
+            const canvas = document.getElementById('bubbleCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w = (canvas.width = window.innerWidth);
+            let h = (canvas.height = window.innerHeight);
+            window.addEventListener('resize', () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+
+            const particles = [];
+            let mouseX = w / 2;
+            let mouseY = h / 2;
+            let tick = 0;
+
+            const spawn = (x, y, count = 1) => {
+                if (particles.length > 90) return;
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: x + (Math.random() - 0.5) * 18,
+                        y: y + (Math.random() - 0.5) * 18,
+                        vx: (Math.random() - 0.5) * 0.7,
+                        vy: -0.55 - Math.random() * 0.85,
+                        r: 7 + Math.random() * 14,
+                        alpha: 0.72,
+                        lw: 1.6 + Math.random() * 0.9,
+                        arcStart: Math.PI * (1.08 + (Math.random() - 0.5) * 0.12),
+                        arcLen: Math.PI * (0.42 + Math.random() * 0.12)
+                    });
+                }
+            };
+
+            window.addEventListener('pointermove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                if (tick % 2 === 0) spawn(mouseX, mouseY, 1);
+            }, { passive: true });
+
+            const draw = () => {
+                if (++tick % 18 === 0) spawn(mouseX, mouseY, 1);
+                ctx.clearRect(0, 0, w, h);
+                ctx.lineCap = 'round';
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx + Math.sin(tick * 0.04 + i) * 0.15;
+                    p.y += p.vy;
+                    p.r += 0.08;
+                    p.alpha -= 0.008;
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+                    ctx.save();
+                    ctx.strokeStyle = `rgba(17, 24, 39, ${p.alpha})`;
+                    ctx.lineWidth = p.lw;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.lineWidth = p.lw * 0.85;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * 0.62, p.arcStart, p.arcStart + p.arcLen);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                requestAnimationFrame(draw);
+            };
+            draw();
+        })();
+    </script>
 </body>
 </html>

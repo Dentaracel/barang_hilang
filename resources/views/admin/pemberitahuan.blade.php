@@ -39,8 +39,8 @@
   }
   .adm-side-box {
     padding: 1rem; border-radius: 16px;
-    background: linear-gradient(145deg, rgb(37 99 235 / 0.18), rgb(15 23 42 / 0.9));
-    border: 1px solid rgb(59 130 246 / 0.3);
+    background: linear-gradient(145deg, #D0E3FF 0%, #F7F2EB 100%);
+    border: 1px solid #BAD6EB;
   }
   .adm-side-box h4 { margin: 0 0 .3rem; font-size: .92rem; color: var(--text); }
   .adm-side-box p { margin: 0 0 .85rem; font-size: .78rem; color: var(--muted); line-height: 1.45; }
@@ -82,13 +82,13 @@
   .ann-field label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .35rem; }
   .ann-input, .ann-textarea {
     width: 100%; padding: .68rem .85rem; border-radius: 12px;
-    background: rgb(6 9 19 / 0.65); border: 1px solid var(--line);
+    background: #F7F2EB; border: 1px solid var(--line);
     color: var(--text); font-size: .9rem; outline: none; transition: border-color .2s;
   }
-  .ann-input:focus, .ann-textarea:focus { border-color: var(--accent); }
+  .ann-input:focus, .ann-textarea:focus { border-color: var(--accent); background: #FFFFFF; }
   .ann-seg {
     display: inline-flex; padding: .24rem; border-radius: 12px; gap: .24rem;
-    background: rgb(6 9 19 / 0.72); border: 1px solid var(--line);
+    background: #F7F2EB; border: 1px solid var(--line);
   }
   .ann-seg input { position: absolute; opacity: 0; pointer-events: none; }
   .ann-seg label {
