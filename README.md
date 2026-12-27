@@ -1,4 +1,12 @@
-# CariBarang
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/images/caribarang-banner-dark.jpg">
+    <source media="(prefers-color-scheme: light)" srcset="public/images/caribarang-banner-light.png">
+    <img src="public/images/caribarang-banner-dark.jpg" alt="Banner CariBarang" width="420">
+  </picture>
+</p>
+
+<h1 align="center">CariBarang</h1>
 
 **CariBarang** adalah platform **Lost & Found Real-Time** berbasis web untuk melaporkan, mencari, dan mendiskusikan barang hilang atau temuan secara cepat bersama komunitas.
 
@@ -82,6 +90,13 @@
    ```bash
    npm run build
    ```
+
+## Aset Logo
+
+| Versi | Banner | Logo |
+|---|---|---|
+| **Gelap** | `public/images/caribarang-banner-dark.jpg` | `public/images/caribarang-logo-dark.jpg` |
+| **Terang** | `public/images/caribarang-banner-light.png` | `public/images/caribarang-logo-light.png` |
 
 ## Lisensi
 
