@@ -125,6 +125,8 @@ Route::get('/pemberitahuan/latest', function () {
 
 Route::post('/cs/tickets', [SupportTicketController::class, 'store'])->name('cs.tickets.store');
 Route::get('/cs/tickets/me', [SupportTicketController::class, 'mine'])->middleware('auth')->name('cs.tickets.mine');
+Route::get('/cs/chat/{ticket}', [SupportTicketController::class, 'showChat'])->middleware('auth')->name('cs.chat.show');
+Route::post('/cs/chat/{ticket}/messages', [SupportTicketController::class, 'sendMessage'])->middleware('auth')->name('cs.chat.send');
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/', function () {
@@ -150,6 +152,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::delete('/pemberitahuan/{announcement}', [AdminController::class, 'destroyAnnouncement'])->name('admin.pemberitahuan.destroy');
 
     Route::get('/cs', [AdminController::class, 'cs'])->name('admin.cs');
-    Route::patch('/cs/{ticket}', [AdminController::class, 'replyTicket'])->name('admin.cs.reply');
+    Route::patch('/cs/{ticket}/status', [AdminController::class, 'updateTicketStatus'])->name('admin.cs.status');
     Route::delete('/cs/{ticket}', [AdminController::class, 'destroyTicket'])->name('admin.cs.destroy');
 });

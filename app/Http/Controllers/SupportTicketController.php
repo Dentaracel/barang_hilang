@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\SupportMessageSent;
+use App\Models\SupportMessage;
 use App\Models\SupportTicket;
 use Illuminate\Http\Request;
 
@@ -11,7 +13,7 @@ class SupportTicketController extends Controller
     {
         $tickets = SupportTicket::where('user_id', $request->user()->id)
             ->latest()
-            ->limit(20)
+            ->limit(25)
             ->get()
             ->map(fn (SupportTicket $t) => [
                 'id' => $t->id,
@@ -20,8 +22,7 @@ class SupportTicketController extends Controller
                 'message' => $t->message,
                 'attachment_url' => $t->attachment ? asset('storage/'.$t->attachment) : null,
                 'status' => $t->status,
-                'admin_reply' => $t->admin_reply,
-                'replied_at' => $t->replied_at?->diffForHumans(),
+                'chat_url' => route('cs.chat.show', $t),
                 'time_ago' => $t->created_at?->diffForHumans(),
             ]);
 
@@ -57,16 +58,73 @@ class SupportTicketController extends Controller
             'subject' => $data['subject'],
             'message' => $data['message'],
             'attachment' => $attachmentPath,
-            'status' => 'open',
+            'status' => 'pending',
         ]);
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Pesan berhasil dikirim ke Customer Service.',
+                'message' => 'Pesan berhasil dikirim. Menunggu persetujuan admin.',
                 'ticket' => $ticket,
+                'chat_url' => $request->user() ? route('cs.chat.show', $ticket) : null,
             ], 201);
         }
 
-        return back()->with('status', 'Pesan berhasil dikirim ke Customer Service.');
+        if ($request->user()) {
+            return redirect()->route('cs.chat.show', $ticket)->with('status', 'Pesan berhasil dikirim. Menunggu persetujuan admin.');
+        }
+
+        return back()->with('status', 'Pesan berhasil dikirim. Menunggu persetujuan admin.');
+    }
+
+    public function showChat(Request $request, SupportTicket $ticket)
+    {
+        $user = $request->user();
+        abort_unless($user->isAdmin() || $ticket->user_id === $user->id, 403);
+
+        $ticket->load(['user', 'messages.user']);
+
+        return view('cs.chat', compact('ticket'));
+    }
+
+    public function sendMessage(Request $request, SupportTicket $ticket)
+    {
+        $user = $request->user();
+        $isAdmin = $user->isAdmin();
+        abort_unless($isAdmin || $ticket->user_id === $user->id, 403);
+
+        if (! $isAdmin && $ticket->status !== 'approved') {
+            return back()->with('error', 'Anda tidak dapat mengirim pesan saat ini.');
+        }
+
+        if ($isAdmin && in_array($ticket->status, ['rejected', 'closed'], true)) {
+            return back()->with('error', 'Chat ini sudah ditutup atau ditolak.');
+        }
+
+        $data = $request->validate([
+            'body' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $message = SupportMessage::create([
+            'support_ticket_id' => $ticket->id,
+            'user_id' => $user->id,
+            'body' => trim($data['body']),
+            'is_admin' => $isAdmin,
+        ]);
+
+        event(new SupportMessageSent($message));
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'id' => $message->id,
+                'support_ticket_id' => $message->support_ticket_id,
+                'user_id' => $message->user_id,
+                'is_admin' => $message->is_admin,
+                'sender_name' => $isAdmin ? 'Admin' : $user->name,
+                'body' => $message->body,
+                'time_formatted' => $message->created_at?->timezone('Asia/Jakarta')->format('H:i'),
+            ], 201);
+        }
+
+        return back();
     }
 }

@@ -11,3 +11,9 @@ Broadcast::channel('chat.{conversationId}', function ($user, $conversationId) {
 
     return $conversation && $conversation->hasParticipant((int) $user->id);
 });
+
+Broadcast::channel('cs.chat.{ticketId}', function ($user, $ticketId) {
+    $ticket = \App\Models\SupportTicket::find($ticketId);
+
+    return $ticket && ($user->isAdmin() || (int) $ticket->user_id === (int) $user->id);
+});

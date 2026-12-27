@@ -67,9 +67,10 @@
   .cs-form textarea::-webkit-scrollbar { display: none; }
 
   .adm-badge { display: inline-block; padding: .2rem .58rem; border-radius: 999px; font-size: .72rem; font-weight: 600; }
-  .adm-badge.open { background: rgb(245 158 11 / 0.16); color: #fbbf24; }
-  .adm-badge.in_progress { background: rgb(59 130 246 / 0.16); color: #60a5fa; }
-  .adm-badge.closed { background: rgb(52 211 153 / 0.14); color: var(--success); }
+  .adm-badge.pending, .adm-badge.open { background: #FEF3C7; color: #B45309; }
+  .adm-badge.approved, .adm-badge.in_progress { background: #D0E3FF; color: #334EAC; }
+  .adm-badge.rejected { background: #FEE2E2; color: #DC2626; }
+  .adm-badge.closed { background: #DCFCE7; color: #15803D; }
   .adm-badge.cat { background: rgb(148 163 184 / 0.16); color: var(--text); }
 
   .adm-act-btn { padding: .42rem .8rem; border-radius: 9px; font-size: .78rem; font-weight: 600; border: 1px solid var(--line); background: var(--card-solid); color: var(--text); cursor: pointer; }
@@ -153,8 +154,9 @@
       <div class="cs-filter-bar">
         <div class="adm-tabs">
           <a href="{{ route('admin.cs', ['status' => 'semua', 'q' => $q]) }}" class="adm-tab {{ $status === 'semua' ? 'active' : '' }}">Semua</a>
-          <a href="{{ route('admin.cs', ['status' => 'open', 'q' => $q]) }}" class="adm-tab {{ $status === 'open' ? 'active' : '' }}">Menunggu</a>
-          <a href="{{ route('admin.cs', ['status' => 'in_progress', 'q' => $q]) }}" class="adm-tab {{ $status === 'in_progress' ? 'active' : '' }}">Diproses</a>
+          <a href="{{ route('admin.cs', ['status' => 'pending', 'q' => $q]) }}" class="adm-tab {{ $status === 'pending' ? 'active' : '' }}">Menunggu</a>
+          <a href="{{ route('admin.cs', ['status' => 'approved', 'q' => $q]) }}" class="adm-tab {{ $status === 'approved' ? 'active' : '' }}">Disetujui</a>
+          <a href="{{ route('admin.cs', ['status' => 'rejected', 'q' => $q]) }}" class="adm-tab {{ $status === 'rejected' ? 'active' : '' }}">Ditolak</a>
           <a href="{{ route('admin.cs', ['status' => 'closed', 'q' => $q]) }}" class="adm-tab {{ $status === 'closed' ? 'active' : '' }}">Selesai</a>
         </div>
         <form method="GET" action="{{ route('admin.cs') }}" class="cs-search">
@@ -170,12 +172,12 @@
             <div class="cs-item-head">
               <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;">
                 <span class="adm-badge {{ $t->status }}">
-                  {{ $t->status === 'closed' ? 'Selesai' : ($t->status === 'in_progress' ? 'Diproses' : 'Menunggu') }}
+                  {{ $t->status === 'closed' ? 'Selesai' : ($t->status === 'approved' ? 'Disetujui' : ($t->status === 'rejected' ? 'Ditolak' : 'Menunggu')) }}
                 </span>
                 <span class="adm-badge cat">{{ ucfirst($t->category) }}</span>
                 <span class="cs-item-title">{{ $t->subject }}</span>
               </div>
-              <form method="POST" action="{{ route('admin.cs.destroy', $t) }}" onsubmit="return confirm('Hapus tiket ini?')">
+              <form method="POST" action="{{ route('admin.cs.destroy', $t) }}" data-confirm="1" data-confirm-title="Hapus Riwayat Chat?" data-confirm-msg="Riwayat pesan tiket ini akan dihapus secara permanen." data-confirm-ok="Ya, Hapus" data-confirm-tone="danger">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="adm-act-btn danger">Hapus</button>
@@ -190,25 +192,27 @@
             <div class="cs-item-meta">
               Dari {{ $t->user?->name ?? $t->guest_name ?? 'Tamu' }} ({{ $t->user?->email ?? $t->guest_email ?? '-' }}) · {{ $t->created_at?->diffForHumans() }}
             </div>
-            @if ($t->admin_reply)
-              <div class="cs-reply-box">
-                <strong>Balasan Admin:</strong> {{ $t->admin_reply }}
-                <div style="font-size:.73rem;opacity:.75;margin-top:.25rem;">{{ $t->replier?->name ?? 'Admin' }} · {{ $t->replied_at?->diffForHumans() }}</div>
-              </div>
-            @endif
-            <form method="POST" action="{{ route('admin.cs.reply', $t) }}" class="cs-form">
-              @csrf
-              @method('PATCH')
-              <textarea name="admin_reply" placeholder="Tulis balasan untuk pengguna...">{{ old('admin_reply', $t->admin_reply) }}</textarea>
-              <div class="cs-form-row">
-                <select name="status">
-                  <option value="open" {{ $t->status === 'open' ? 'selected' : '' }}>Menunggu</option>
-                  <option value="in_progress" {{ $t->status === 'in_progress' ? 'selected' : '' }}>Diproses</option>
-                  <option value="closed" {{ $t->status === 'closed' ? 'selected' : '' }}>Selesai</option>
-                </select>
-                <button type="submit" class="adm-act-btn ok">Simpan &amp; Balas</button>
-              </div>
-            </form>
+            <div class="cs-form-row" style="padding-top:.6rem;border-top:1px solid var(--line-soft);">
+              <a href="{{ route('cs.chat.show', $t) }}" class="adm-act-btn ok" style="text-decoration:none;">Buka Chat</a>
+              @if ($t->status === 'pending')
+                <form method="POST" action="{{ route('admin.cs.status', $t) }}">
+                  @csrf @method('PATCH')
+                  <input type="hidden" name="status" value="approved">
+                  <button type="submit" class="adm-act-btn">Setujui</button>
+                </form>
+                <form method="POST" action="{{ route('admin.cs.status', $t) }}" data-confirm="1" data-confirm-title="Tolak Permintaan Chat?" data-confirm-msg="User tidak akan dapat mengirim pesan pada tiket ini." data-confirm-ok="Ya, Tolak" data-confirm-tone="danger">
+                  @csrf @method('PATCH')
+                  <input type="hidden" name="status" value="rejected">
+                  <button type="submit" class="adm-act-btn danger">Tolak</button>
+                </form>
+              @elseif ($t->status === 'approved')
+                <form method="POST" action="{{ route('admin.cs.status', $t) }}" data-confirm="1" data-confirm-title="Selesaikan Chat?" data-confirm-msg="Chat akan ditutup dan user tidak dapat mengirim pesan lagi." data-confirm-ok="Ya, Selesaikan" data-confirm-tone="success">
+                  @csrf @method('PATCH')
+                  <input type="hidden" name="status" value="closed">
+                  <button type="submit" class="adm-act-btn">Selesaikan</button>
+                </form>
+              @endif
+            </div>
           </div>
         @empty
           <p style="margin:0;color:var(--muted);font-size:.9rem;">Belum ada tiket masuk.</p>
@@ -221,4 +225,53 @@
     </div>
   </section>
 </div>
+
+<div class="notif-overlay" id="csConfirmOverlay" role="dialog" aria-modal="true" aria-labelledby="csConfirmTitle">
+  <div style="width:min(400px,calc(100vw - 2rem));border-radius:22px;background:#FFF9F0;border:1px solid #D0E3FF;box-shadow:0 24px 64px rgb(8 31 92 / 0.22);padding:1.4rem;text-align:center;">
+    <h3 id="csConfirmTitle" style="margin:0 0 .45rem;font-size:1.1rem;font-weight:800;color:#081F5C;">Konfirmasi</h3>
+    <p id="csConfirmMsg" style="margin:0 0 1.25rem;font-size:.88rem;color:#4A5D85;line-height:1.5;">Apakah Anda yakin?</p>
+    <div style="display:flex;gap:.6rem;justify-content:center;">
+      <button type="button" id="csConfirmCancel" style="flex:1;padding:.62rem 1rem;border-radius:12px;border:1px solid #D0E3FF;background:#FFFFFF;color:#081F5C;font-size:.88rem;font-weight:700;cursor:pointer;">Batal</button>
+      <button type="button" id="csConfirmOk" style="flex:1;padding:.62rem 1rem;border-radius:12px;border:0;background:#DC2626;color:#fff;font-size:.88rem;font-weight:700;cursor:pointer;">Ya</button>
+    </div>
+  </div>
+</div>
+<script>
+  (() => {
+    const ov = document.getElementById('csConfirmOverlay');
+    const titleEl = document.getElementById('csConfirmTitle');
+    const msgEl = document.getElementById('csConfirmMsg');
+    const cancelBtn = document.getElementById('csConfirmCancel');
+    const okBtn = document.getElementById('csConfirmOk');
+    let pendingForm = null;
+    if (!ov) return;
+
+    const close = () => {
+      ov.classList.remove('open');
+      pendingForm = null;
+    };
+
+    document.querySelectorAll('form[data-confirm]').forEach((f) => {
+      f.addEventListener('submit', (e) => {
+        if (f.dataset.confirmed === '1') return;
+        e.preventDefault();
+        pendingForm = f;
+        titleEl.textContent = f.dataset.confirmTitle || 'Konfirmasi';
+        msgEl.textContent = f.dataset.confirmMsg || 'Apakah Anda yakin?';
+        okBtn.textContent = f.dataset.confirmOk || 'Ya';
+        okBtn.style.background = f.dataset.confirmTone === 'success' ? '#15803D' : '#DC2626';
+        ov.classList.add('open');
+      });
+    });
+
+    cancelBtn.addEventListener('click', close);
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ov.classList.contains('open')) close(); });
+    okBtn.addEventListener('click', () => {
+      if (!pendingForm) return;
+      pendingForm.dataset.confirmed = '1';
+      pendingForm.submit();
+    });
+  })();
+</script>
 @endsection

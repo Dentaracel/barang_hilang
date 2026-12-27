@@ -167,6 +167,27 @@
             overscroll-behavior: contain;
         }
         .notif-overlay.open { display: flex; }
+        #csConfirmOverlay {
+            display: flex !important;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity .22s ease, visibility .22s ease;
+        }
+        #csConfirmOverlay > div {
+            transform: scale(0.94) translateY(10px);
+            opacity: 0;
+            transition: transform .26s cubic-bezier(.22, 1, .36, 1), opacity .22s ease;
+        }
+        #csConfirmOverlay.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        #csConfirmOverlay.open > div {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
         .notif-panel {
             width: min(620px, calc(100vw - 2rem));
             max-height: 82vh;
@@ -274,6 +295,33 @@
         .cs-m-foot { margin-top: .95rem; padding-top: .75rem; border-top: 1px solid #E8F0FC; font-size: .78rem; color: #4A5D85; text-align: center; }
         .cs-m-foot a { color: #334EAC; text-decoration: none; font-weight: 600; }
     </style>
+    @if (request()->routeIs('admin.*'))
+    <style>
+        .adm-shell { display: block !important; }
+        .adm-side {
+            position: fixed !important;
+            top: 1.25rem;
+            left: max(1rem, calc((100vw - 1240px) / 2 + 1rem));
+            width: 230px;
+            height: calc(100vh - 2.5rem);
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            z-index: 40;
+        }
+        .adm-side::-webkit-scrollbar { display: none; }
+        .adm-main { margin-left: calc(230px + 1.25rem); }
+        @media (max-width: 960px) {
+            .adm-side {
+                position: static !important;
+                width: auto !important;
+                height: auto !important;
+                margin-bottom: 1rem;
+            }
+            .adm-main { margin-left: 0 !important; }
+        }
+    </style>
+    @endif
 </head>
 <body>
     <header class="top-bar">
@@ -306,29 +354,12 @@
                 </button>
             </div>
             <div class="cs-tabs">
-                <button type="button" class="cs-tab-btn active" data-cs-tab="faq">FAQ</button>
-                <button type="button" class="cs-tab-btn" data-cs-tab="send">Kirim Pesan</button>
+                <button type="button" class="cs-tab-btn active" data-cs-tab="send">Kirim Pesan</button>
                 @auth
-                <button type="button" class="cs-tab-btn" data-cs-tab="mine">Riwayat Tiket</button>
+                <button type="button" class="cs-tab-btn" data-cs-tab="mine">Riwayat Pesan</button>
                 @endauth
             </div>
-            <div class="cs-pane active" data-cs-pane="faq">
-                <div class="cs-faq">
-                    <details open>
-                        <summary>Bagaimana cara melaporkan barang hilang atau ditemukan?</summary>
-                        <p>Masuk ke halaman Beranda lalu tekan tombol + di pojok kanan bawah untuk membuat postingan baru beserta foto dan lokasi.</p>
-                    </details>
-                    <details>
-                        <summary>Bagaimana cara menghubungi pemilik/penemu barang?</summary>
-                        <p>Buka profil pengguna melalui postingan, lalu tekan tombol Chat untuk berkomunikasi secara langsung.</p>
-                    </details>
-                    <details>
-                        <summary>Apa yang harus dilakukan jika melihat postingan spam atau penipuan?</summary>
-                        <p>Tekan ikon titik tiga pada postingan tersebut lalu pilih Laporkan agar segera ditinjau oleh admin.</p>
-                    </details>
-                </div>
-            </div>
-            <div class="cs-pane" data-cs-pane="send">
+            <div class="cs-pane active" data-cs-pane="send">
                 <div id="csFormFeedback" class="cs-m-msg" role="alert"></div>
                 <form id="csTicketForm" class="cs-m-form" enctype="multipart/form-data">
                     @csrf
@@ -392,33 +423,35 @@
             if (!btn || !overlay) return;
 
             const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-            const statusLabel = (s) => s === 'closed' ? 'Selesai' : (s === 'in_progress' ? 'Diproses' : 'Menunggu');
-            const statusClass = (s) => s === 'closed' ? 'success' : (s === 'in_progress' ? 'info' : 'warning');
+            const statusLabel = (s) => s === 'closed' ? 'Selesai' : (s === 'approved' ? 'Disetujui' : (s === 'rejected' ? 'Ditolak' : 'Menunggu'));
+            const statusClass = (s) => s === 'closed' ? 'success' : (s === 'approved' ? 'info' : (s === 'rejected' ? 'warning' : 'warning'));
 
             async function loadMine() {
                 if (!mineList) return;
-                mineList.innerHTML = '<p class="notif-empty">Memuat riwayat tiket...</p>';
+                mineList.innerHTML = '<p class="notif-empty">Memuat riwayat pesan...</p>';
                 try {
                     const res = await fetch('{{ route("cs.tickets.mine") }}', { headers: { 'Accept': 'application/json' } });
                     const data = await res.json();
                     const items = data.tickets || [];
                     if (!items.length) {
-                        mineList.innerHTML = '<p class="notif-empty">Belum ada tiket yang dikirim.</p>';
+                        mineList.innerHTML = '<p class="notif-empty">Belum ada pesan yang dikirim.</p>';
                         return;
                     }
                     mineList.innerHTML = items.map((t) => `
                         <div class="notif-item">
-                            <div class="notif-item-top">
-                                <span class="notif-badge ${statusClass(t.status)}">${statusLabel(t.status)}</span>
-                                <span class="notif-title">${esc(t.subject)}</span>
+                            <div class="notif-item-top" style="justify-content:space-between;">
+                                <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;min-width:0;">
+                                    <span class="notif-badge ${statusClass(t.status)}">${statusLabel(t.status)}</span>
+                                    <span class="notif-title">${esc(t.subject)}</span>
+                                </div>
+                                <a href="${esc(t.chat_url)}" style="padding:.3rem .72rem;border-radius:999px;background:#334EAC;color:#fff;font-size:.74rem;font-weight:700;text-decoration:none;flex:none;">Buka Chat</a>
                             </div>
                             <p class="notif-msg">${esc(t.message)}</p>
-                            ${t.admin_reply ? `<p class="notif-msg" style="color:#93c5fd;margin-top:.35rem;"><strong>Balasan Admin:</strong> ${esc(t.admin_reply)}</p>` : ''}
                             <div class="notif-time">${esc(t.time_ago || '')}</div>
                         </div>
                     `).join('');
                 } catch (e) {
-                    mineList.innerHTML = '<p class="notif-empty">Gagal memuat riwayat tiket.</p>';
+                    mineList.innerHTML = '<p class="notif-empty">Gagal memuat riwayat pesan.</p>';
                 }
             }
 

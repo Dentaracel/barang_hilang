@@ -191,11 +191,11 @@ class AdminController extends Controller
         $q = trim((string) $request->query('q', ''));
 
         $totalTickets = SupportTicket::count();
-        $openTickets = SupportTicket::where('status', 'open')->count();
+        $openTickets = SupportTicket::where('status', 'pending')->count();
         $closedTickets = SupportTicket::where('status', 'closed')->count();
 
         $tickets = SupportTicket::with(['user', 'replier'])
-            ->when(in_array($status, ['open', 'in_progress', 'closed'], true), fn ($query) => $query->where('status', $status))
+            ->when(in_array($status, ['pending', 'approved', 'rejected', 'closed'], true), fn ($query) => $query->where('status', $status))
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($sub) use ($q) {
                     $sub->where('subject', 'like', "%{$q}%")
@@ -212,22 +212,25 @@ class AdminController extends Controller
         return view('admin.cs', compact('tickets', 'status', 'q', 'totalTickets', 'openTickets', 'closedTickets'));
     }
 
-    public function replyTicket(Request $request, SupportTicket $ticket)
+    public function updateTicketStatus(Request $request, SupportTicket $ticket)
     {
         $data = $request->validate([
-            'status' => ['required', 'in:open,in_progress,closed'],
-            'admin_reply' => ['nullable', 'string', 'max:2000'],
+            'status' => ['required', 'in:approved,rejected,closed'],
         ]);
 
-        $ticket->status = $data['status'];
-        if (array_key_exists('admin_reply', $data) && trim((string) $data['admin_reply']) !== '') {
-            $ticket->admin_reply = trim((string) $data['admin_reply']);
-            $ticket->replied_by = $request->user()->id;
-            $ticket->replied_at = now();
-        }
-        $ticket->save();
+        $ticket->update([
+            'status' => $data['status'],
+            'replied_by' => $request->user()->id,
+            'replied_at' => now(),
+        ]);
 
-        return back()->with('status', 'Tiket Customer Service berhasil diperbarui.');
+        $msg = match ($data['status']) {
+            'approved' => 'Tiket disetujui. Ruang chat sekarang aktif.',
+            'rejected' => 'Tiket ditolak.',
+            'closed' => 'Chat telah diselesaikan. User tidak dapat mengirim pesan lagi.',
+        };
+
+        return back()->with('status', $msg);
     }
 
     public function destroyTicket(SupportTicket $ticket)
