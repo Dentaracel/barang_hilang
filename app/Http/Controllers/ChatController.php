@@ -20,7 +20,7 @@ class ChatController extends Controller
         Cache::remember(
             'chat:last_prune',
             now()->addHour(),
-            fn () => Message::where('expires_at', '<=', now())->delete()
+            fn () => Message::pruneExpired()
         );
 
         $userId = (int) $request->user()->id;
@@ -81,17 +81,29 @@ class ChatController extends Controller
         abort_unless($conversation->hasParticipant($userId), 403);
 
         $validated = $request->validate([
-            'body' => ['required', 'string', 'max:2000'],
+            'body' => ['nullable', 'string', 'max:2000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'image.image' => 'File harus berupa gambar.',
+            'image.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran foto maksimal 2 MB.',
         ]);
 
-        $body = trim($validated['body']);
-        if ($body === '') {
-            return response()->json(['message' => 'Pesan tidak boleh kosong.'], 422);
+        $body = isset($validated['body']) ? trim($validated['body']) : '';
+        $body = $body === '' ? null : $body;
+
+        if ($body === null && ! $request->hasFile('image')) {
+            return response()->json(['message' => 'Pesan atau foto tidak boleh kosong.'], 422);
         }
+
+        $imagePath = $request->hasFile('image')
+            ? $request->file('image')->store('chat', 'public')
+            : null;
 
         $message = $conversation->messages()->create([
             'sender_id' => $userId,
             'body' => $body,
+            'image_path' => $imagePath,
             'expires_at' => now()->addHours(Message::EXPIRATION_HOURS),
         ]);
 
@@ -105,6 +117,7 @@ class ChatController extends Controller
                 'conversation_id' => $message->conversation_id,
                 'sender_id' => $message->sender_id,
                 'body' => $message->body,
+                'image_url' => $message->image_url,
                 'time_formatted' => $message->created_at->timezone('Asia/Jakarta')->format('H:i'),
                 'created_at' => $message->created_at->toIso8601String(),
             ],

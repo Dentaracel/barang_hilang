@@ -200,7 +200,13 @@
           <div class="chat-item-bottom">
             @if ($latest)
               <span class="chat-item-preview">
-                {{ $latest->sender_id === auth()->id() ? 'Kamu: ' : '' }}{{ \Illuminate\Support\Str::limit($latest->body, 60) }}
+                @php
+                  $prefix = $latest->sender_id === auth()->id() ? 'Kamu: ' : '';
+                  $previewText = $latest->image_path
+                    ? ($latest->body ? '📷 ' . \Illuminate\Support\Str::limit($latest->body, 55) : '📷 Foto')
+                    : \Illuminate\Support\Str::limit($latest->body, 60);
+                @endphp
+                {{ $prefix }}{{ $previewText }}
               </span>
             @else
               <span class="chat-item-preview expired">Riwayat pesan telah kedaluwarsa</span>
@@ -271,7 +277,14 @@
           const preview = existing.querySelector('.chat-item-preview');
           if (preview) {
             preview.classList.remove('expired');
-            preview.textContent = e.body.length > 60 ? e.body.slice(0, 60) + '…' : e.body;
+            const bodyText = e.body || '';
+            if (e.image_url) {
+              preview.textContent = bodyText
+                ? '📷 ' + (bodyText.length > 55 ? bodyText.slice(0, 55) + '…' : bodyText)
+                : '📷 Foto';
+            } else {
+              preview.textContent = bodyText.length > 60 ? bodyText.slice(0, 60) + '…' : bodyText;
+            }
           }
 
           const timeEl = existing.querySelector('.chat-item-time');

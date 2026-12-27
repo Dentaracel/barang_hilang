@@ -759,22 +759,6 @@
                 }, 150);
             });
         })();
-
-        document.addEventListener('DOMContentLoaded', () => {
-            if (!window.Echo) return;
-            const dot = document.getElementById('navChatDot');
-            const toggleDot = document.getElementById('navToggleDot');
-            if (!dot && !toggleDot) return;
-
-            const isChatPage = @json(request()->is('chat*'));
-
-            window.Echo.private('App.Models.User.{{ auth()->id() }}')
-                .listen('.message.sent', (e) => {
-                    if (isChatPage || window.activeChatConversationId === Number(e.conversation_id)) return;
-                    dot?.classList.add('show');
-                    toggleDot?.classList.add('show');
-                });
-        });
     </script>
 
     @auth
@@ -1133,22 +1117,6 @@
                 }, 150);
             });
         })();
-
-        document.addEventListener('DOMContentLoaded', () => {
-            if (!window.Echo) return;
-            const dot = document.getElementById('navChatDot');
-            const toggleDot = document.getElementById('navToggleDot');
-            if (!dot && !toggleDot) return;
-
-            const isChatPage = @json(request()->is('chat*'));
-
-            window.Echo.private('App.Models.User.{{ auth()->id() }}')
-                .listen('.message.sent', (e) => {
-                    if (isChatPage || window.activeChatConversationId === Number(e.conversation_id)) return;
-                    dot?.classList.add('show');
-                    toggleDot?.classList.add('show');
-                });
-        });
     </script>
 
     @auth
