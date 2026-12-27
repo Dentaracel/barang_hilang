@@ -25,9 +25,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="turbo-cache-control" content="no-cache">
     <title>@yield('title', 'Barang Hilang')</title>
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
+    <link rel="preload" as="image" href="{{ asset('images/app-bg.jpg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -323,7 +325,8 @@
     </style>
     @endif
 </head>
-<body>
+<body style="position:relative;isolation:isolate;">
+    <div id="cbAppBg" data-turbo-permanent aria-hidden="true" style="position:fixed;inset:0;z-index:-2;pointer-events:none;background:#FFF9F0 url('{{ asset('images/app-bg.jpg') }}') center / cover no-repeat;opacity:0.35;filter:saturate(0.75);"></div>
     <header class="top-bar">
         <a href="{{ auth()->check() ? route('beranda') : route('home') }}" class="tb-brand">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#334EAC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1041,7 +1044,7 @@
             @endif
         })();
 
-        document.addEventListener('DOMContentLoaded', () => {
+        (() => {
             if (!window.Echo) return;
             const dot = document.getElementById('navChatDot');
             const toggleDot = document.getElementById('navToggleDot');
@@ -1055,7 +1058,7 @@
                     dot?.classList.add('show');
                     toggleDot?.classList.add('show');
                 });
-        });
+        })();
     </script>
     @endauth
     </nav>
@@ -1369,7 +1372,7 @@
     </script>
     @endauth
 
-    <canvas id="bubbleCanvas" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:-1;"></canvas>
+    <canvas id="bubbleCanvas" data-turbo-permanent style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:-1;"></canvas>
     <script>
         (function () {
             if (!window.matchMedia('(pointer: fine)').matches) return;
@@ -1387,9 +1390,10 @@
             let mouseX = w / 2;
             let mouseY = h / 2;
             let tick = 0;
+            let lastSpawn = 0;
 
             const spawn = (x, y, count = 1) => {
-                if (particles.length > 90) return;
+                if (particles.length > 28) return;
                 for (let i = 0; i < count; i++) {
                     particles.push({
                         x: x + (Math.random() - 0.5) * 18,
@@ -1408,11 +1412,15 @@
             window.addEventListener('pointermove', (e) => {
                 mouseX = e.clientX;
                 mouseY = e.clientY;
-                if (tick % 2 === 0) spawn(mouseX, mouseY, 1);
+                const now = performance.now();
+                if (now - lastSpawn >= 95) {
+                    lastSpawn = now;
+                    spawn(mouseX, mouseY, 1);
+                }
             }, { passive: true });
 
             const draw = () => {
-                if (++tick % 18 === 0) spawn(mouseX, mouseY, 1);
+                if (++tick % 38 === 0) spawn(mouseX, mouseY, 1);
                 ctx.clearRect(0, 0, w, h);
                 ctx.lineCap = 'round';
                 for (let i = particles.length - 1; i >= 0; i--) {

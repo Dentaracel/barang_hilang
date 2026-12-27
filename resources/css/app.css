@@ -80,7 +80,6 @@ body::after {
     z-index: -1;
 }
 
-/* Ambient background aurora removed - clean Milky Way background */
 body::before {
     content: none;
 }

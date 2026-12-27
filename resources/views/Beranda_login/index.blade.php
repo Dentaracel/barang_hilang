@@ -1244,7 +1244,7 @@
 </div>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
+  (() => {
     const carousels = new Map();
 
     document.querySelectorAll('.img-carousel').forEach(carousel => {
@@ -1639,11 +1639,11 @@
       document.getElementById('confirmDeleteModal').setAttribute('aria-hidden', 'true');
     };
 
-    document.getElementById('cancelDelete').addEventListener('click', hideDeleteModal);
-    document.getElementById('confirmDeleteModal').addEventListener('click', (e) => {
+    document.getElementById('cancelDelete')?.addEventListener('click', hideDeleteModal);
+    document.getElementById('confirmDeleteModal')?.addEventListener('click', (e) => {
       if (e.target.id === 'confirmDeleteModal') hideDeleteModal();
     });
-    document.getElementById('confirmDelete').addEventListener('click', async () => {
+    document.getElementById('confirmDelete')?.addEventListener('click', async () => {
       if (!pendingDeleteTarget) return;
       const { id, isComment } = pendingDeleteTarget;
       if (isComment) {
@@ -2478,7 +2478,7 @@
         }
       }
     });
-  });
+  })();
 </script>
 <script>
   document.addEventListener('click', async (e) => {
@@ -2661,6 +2661,104 @@
         submitBtn.textContent = 'Kirim Laporan';
       }
     });
+  })();
+</script>
+
+<style>
+  .cb-wp-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: rgb(8 31 92 / 0.45);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .35s ease, visibility .35s ease;
+  }
+  .cb-wp-overlay.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .cb-wp-card {
+    position: relative;
+    width: min(760px, calc(100vw - 2rem));
+    border-radius: 24px;
+    overflow: hidden;
+    background: #FFF9F0;
+    border: 1px solid #D0E3FF;
+    box-shadow: 0 28px 70px rgb(8 31 92 / 0.25);
+    transform: scale(0.92) translateY(16px);
+    opacity: 0;
+    transition: transform .42s cubic-bezier(.22, 1, .36, 1), opacity .35s ease;
+  }
+  .cb-wp-overlay.open .cb-wp-card {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  .cb-wp-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .cb-wp-close {
+    position: absolute;
+    top: .85rem;
+    right: .85rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #D0E3FF;
+    background: rgb(255 255 255 / 0.92);
+    color: #081F5C;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgb(8 31 92 / 0.14);
+    transition: background .2s, color .2s, transform .25s ease;
+  }
+  .cb-wp-close:hover {
+    background: #FEE2E2;
+    color: #DC2626;
+  }
+</style>
+
+<div class="cb-wp-overlay" id="cbWelcomePopup" role="dialog" aria-modal="true" aria-label="Selamat datang di CariBarang">
+  <div class="cb-wp-card">
+    <button type="button" class="cb-wp-close" id="cbWpClose" aria-label="Tutup">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img src="{{ asset('images/welcome-popup.jpg') }}" alt="CariBarang — Temukan Kembali Barangmu">
+  </div>
+</div>
+
+<script>
+  (() => {
+    const ov = document.getElementById('cbWelcomePopup');
+    const closeBtn = document.getElementById('cbWpClose');
+    if (!ov) return;
+
+    const KEY = 'cb_welcome_popup_shown';
+    if (sessionStorage.getItem(KEY)) return;
+
+    const openPopup = () => {
+      ov.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      sessionStorage.setItem(KEY, '1');
+    };
+    const closePopup = () => {
+      ov.classList.remove('open');
+      document.body.style.overflow = '';
+    };
+
+    setTimeout(openPopup, 260);
+    closeBtn?.addEventListener('click', closePopup);
+    ov.addEventListener('click', (e) => { if (e.target === ov) closePopup(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ov.classList.contains('open')) closePopup(); });
   })();
 </script>
 @endsection

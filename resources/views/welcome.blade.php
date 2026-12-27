@@ -18,11 +18,22 @@
             min-height: 100vh;
             background: #FFF9F0;
             color: #081F5C;
+            position: relative;
             font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
             scrollbar-width: none;
             -ms-overflow-style: none;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: #FFF9F0 url('/images/bg-pattern.jpg') top center / 100% auto repeat-y;
+            opacity: 0.24;
+            filter: saturate(0.55);
+            z-index: 0;
+            pointer-events: none;
         }
         html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
@@ -742,9 +753,10 @@
             let mouseX = w / 2;
             let mouseY = h / 2;
             let tick = 0;
+            let lastSpawn = 0;
 
             const spawn = (x, y, count = 1) => {
-                if (particles.length > 90) return;
+                if (particles.length > 28) return;
                 for (let i = 0; i < count; i++) {
                     particles.push({
                         x: x + (Math.random() - 0.5) * 18,
@@ -763,11 +775,15 @@
             window.addEventListener('pointermove', (e) => {
                 mouseX = e.clientX;
                 mouseY = e.clientY;
-                if (tick % 2 === 0) spawn(mouseX, mouseY, 1);
+                const now = performance.now();
+                if (now - lastSpawn >= 95) {
+                    lastSpawn = now;
+                    spawn(mouseX, mouseY, 1);
+                }
             }, { passive: true });
 
             const draw = () => {
-                if (++tick % 18 === 0) spawn(mouseX, mouseY, 1);
+                if (++tick % 38 === 0) spawn(mouseX, mouseY, 1);
                 ctx.clearRect(0, 0, w, h);
                 ctx.lineCap = 'round';
                 for (let i = particles.length - 1; i >= 0; i--) {

@@ -26,33 +26,40 @@ window.addEventListener('pageshow', () => {
 });
 
 (function () {
-  const nav = document.getElementById('bottomNav');
-  const toggle = document.getElementById('navToggle');
-  const backdrop = document.getElementById('navBackdrop');
-  if (!nav || !toggle) return;
-
   const setOpen = (open) => {
+    const nav = document.getElementById('bottomNav');
+    const toggle = document.getElementById('navToggle');
+    const backdrop = document.getElementById('navBackdrop');
+    if (!nav || !toggle) return;
     nav.classList.toggle('open', open);
     backdrop?.classList.toggle('show', open);
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   };
 
-  toggle.addEventListener('click', (e) => {
-    e.stopPropagation();
-    setOpen(!nav.classList.contains('open'));
-  });
-
   document.addEventListener('click', (e) => {
+    const toggle = e.target.closest('#navToggle');
+    const nav = document.getElementById('bottomNav');
+    if (!nav) return;
+
+    if (toggle) {
+      e.stopPropagation();
+      setOpen(!nav.classList.contains('open'));
+      return;
+    }
+
     if (nav.classList.contains('open') && !nav.contains(e.target)) {
       setOpen(false);
     }
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && nav.classList.contains('open')) {
+    const nav = document.getElementById('bottomNav');
+    if (e.key === 'Escape' && nav?.classList.contains('open')) {
       setOpen(false);
     }
   });
+
+  document.addEventListener('turbo:before-cache', () => setOpen(false));
 })();
 
 // Interactive Aurora Cursor Glow (desktop)
@@ -79,4 +86,5 @@ if (window.matchMedia('(pointer: fine)').matches) {
  * allow your team to quickly build robust real-time web applications.
  */
 
+import '@hotwired/turbo';
 import './echo';
