@@ -479,7 +479,7 @@
   </div>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    (() => {
       const authId = {{ (int) auth()->id() }};
       const conversationId = {{ (int) $conversation->id }};
       window.activeChatConversationId = conversationId;
@@ -716,6 +716,6 @@
             }
           });
       }
-    });
+    })();
   </script>
 @endsection

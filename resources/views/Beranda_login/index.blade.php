@@ -2231,11 +2231,11 @@
       }
     };
 
-    document.getElementById('cancelEditComment').addEventListener('click', hideEditModal);
-    document.getElementById('editCommentModal').addEventListener('click', (e) => {
+    document.getElementById('cancelEditComment')?.addEventListener('click', hideEditModal);
+    document.getElementById('editCommentModal')?.addEventListener('click', (e) => {
       if (e.target.id === 'editCommentModal') hideEditModal();
     });
-    document.getElementById('confirmEditComment').addEventListener('click', async () => {
+    document.getElementById('confirmEditComment')?.addEventListener('click', async () => {
       if (!pendingEditCommentId) return;
       const content = document.getElementById('editCommentInput').value.trim();
       if (!content) {

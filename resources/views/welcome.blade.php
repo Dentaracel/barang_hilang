@@ -63,7 +63,7 @@
             background: rgb(255 255 255 / 0.88);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
-            border: 1px solid #D0E3FF;
+            border: 1.8px solid #111827;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -97,6 +97,7 @@
             border-radius: 999px;
             background: #334EAC;
             color: #fff;
+            border: 1.8px solid #111827;
             text-decoration: none;
             font-weight: 700;
             font-size: .85rem;
@@ -117,7 +118,7 @@
             padding: .35rem .9rem;
             border-radius: 999px;
             background: #D0E3FF;
-            border: 1px solid #BAD6EB;
+            border: 1.6px solid #111827;
             color: #334EAC;
             font-size: .78rem;
             font-weight: 600;
@@ -158,6 +159,7 @@
             border-radius: 999px;
             background: linear-gradient(135deg, #334EAC 0%, #4A68C2 100%);
             color: #fff;
+            border: 1.8px solid #111827;
             text-decoration: none;
             font-weight: 600;
             font-size: .95rem;
@@ -174,6 +176,7 @@
             border-radius: 50%;
             background: #fff;
             color: #334EAC;
+            border: 1.6px solid #111827;
             display: grid;
             place-items: center;
             font-weight: 700;
@@ -191,18 +194,18 @@
             width: 210px;
             min-height: 255px;
             padding: 1.25rem;
-            border-radius: 20px;
-            background: #FFFFFF;
-            border: 1px solid #D0E3FF;
-            box-shadow: 0 14px 32px rgb(8 31 92 / 0.08);
+            border-radius: 22px 18px 24px 16px / 18px 24px 16px 22px;
+            background: rgb(255 255 255 / 0.94);
+            border: 1.8px solid #111827;
+            box-shadow: 4px 5px 0 rgb(51 78 172 / 0.08), 0 12px 28px rgb(8 31 92 / 0.06);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             transition: transform .45s cubic-bezier(.22, 1, .36, 1), border-color .35s ease, box-shadow .45s ease;
         }
         .f-card:hover {
-            border-color: #7096D1;
-            box-shadow: 0 20px 42px rgb(8 31 92 / 0.12);
+            border-color: #334EAC;
+            box-shadow: 6px 8px 0 rgb(51 78 172 / 0.14), 0 18px 36px rgb(8 31 92 / 0.10);
         }
         .f-card.c1:hover { transform: rotate(-3deg) translateY(-10px) scale(1.02); }
         .f-card.c2:hover { transform: rotate(-1.5deg) translateY(-12px) scale(1.02); }
@@ -214,8 +217,8 @@
         .f-card.c3 {
             width: 240px;
             min-height: 280px;
-            border-color: #334EAC;
-            box-shadow: 0 18px 44px rgb(51 78 172 / 0.16);
+            border-color: #111827;
+            box-shadow: 5px 6px 0 rgb(17 24 39 / 0.14), 0 18px 44px rgb(51 78 172 / 0.12);
         }
         .f-card.c4 { transform: rotate(3deg) translateY(6px); }
         .f-card.c5 { transform: rotate(6deg) translateY(18px); }
@@ -232,7 +235,7 @@
             height: 44px;
             border-radius: 12px;
             background: #D0E3FF;
-            border: 1px solid #BAD6EB;
+            border: 1.6px solid #111827;
             color: #334EAC;
             display: grid;
             place-items: center;
@@ -255,6 +258,23 @@
             height: 7px;
             border-radius: 50%;
             background: #34d399;
+        }
+        .card-sketch {
+            position: absolute;
+            right: -6px;
+            bottom: -6px;
+            width: 112px;
+            height: 112px;
+            color: #7096D1;
+            opacity: 0.16;
+            pointer-events: none;
+            transition: opacity .35s ease, transform .45s cubic-bezier(.22, 1, .36, 1);
+            transform: translateZ(6px);
+        }
+        .f-card:hover .card-sketch,
+        .step-card:hover .card-sketch {
+            opacity: 0.28;
+            transform: translateZ(10px) scale(1.06) rotate(-4deg);
         }
 
         /* Workflow Section */
@@ -284,10 +304,10 @@
         }
         .step-card {
             padding: 1.5rem;
-            border-radius: 20px;
-            background: #FFFFFF;
-            border: 1px solid #D0E3FF;
-            box-shadow: 0 10px 26px rgb(8 31 92 / 0.06);
+            border-radius: 20px 24px 18px 22px / 22px 18px 24px 20px;
+            background: rgb(255 255 255 / 0.94);
+            border: 1.8px solid #111827;
+            box-shadow: 4px 5px 0 rgb(51 78 172 / 0.08), 0 10px 24px rgb(8 31 92 / 0.05);
         }
         .step-num {
             display: inline-grid;
@@ -296,6 +316,7 @@
             height: 32px;
             border-radius: 10px;
             background: #D0E3FF;
+            border: 1.6px solid #111827;
             color: #334EAC;
             font-weight: 700;
             font-size: .85rem;
@@ -309,10 +330,11 @@
             max-width: 980px;
             margin: 0 auto;
             padding: 2.5rem 1.5rem;
-            border-radius: 24px;
+            border-radius: 26px 20px 24px 18px / 20px 26px 18px 24px;
             text-align: center;
             background: linear-gradient(135deg, #D0E3FF 0%, #F7F2EB 100%);
-            border: 1px solid #BAD6EB;
+            border: 1.8px solid #111827;
+            box-shadow: 5px 6px 0 rgb(51 78 172 / 0.08);
         }
         .cta-box h2 { margin: 0 0 .6rem; font-size: 1.65rem; color: #081F5C; }
         .cta-box p { margin: 0 0 1.5rem; color: #4A5D85; font-size: .95rem; }
@@ -447,6 +469,13 @@
                     <p class="f-desc">Unggah foto barang hilang atau temuan dalam hitungan detik.</p>
                 </div>
                 <span class="f-status">Aktif</span>
+                <svg class="card-sketch" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="14" y="28" width="72" height="50" rx="10" stroke-dasharray="4 3"/>
+                    <path d="M35 28l6-10h18l6 10"/>
+                    <circle cx="50" cy="53" r="14"/>
+                    <circle cx="50" cy="53" r="6"/>
+                    <path d="M74 38h2"/>
+                </svg>
             </div>
 
             <div class="f-card c2">
@@ -457,6 +486,11 @@
                     <p class="f-desc">Tandai titik lokasi kejadian langsung di peta interaktif.</p>
                 </div>
                 <span class="f-status">Akurat</span>
+                <svg class="card-sketch" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 72l24-12 28 12 24-12v22L64 94 36 82 12 94z" stroke-dasharray="4 3"/>
+                    <path d="M50 14c-12 0-20 8-20 19 0 15 20 33 20 33s20-18 20-33c0-11-8-19-20-19z"/>
+                    <circle cx="50" cy="33" r="7"/>
+                </svg>
             </div>
 
             <div class="f-card c3">
@@ -467,6 +501,12 @@
                     <p class="f-desc">Temukan laporan terbaru berdasarkan judul, barang hilang, atau temuan.</p>
                 </div>
                 <span class="f-status">Real-time</span>
+                <svg class="card-sketch" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="44" cy="44" r="26" stroke-dasharray="4 3"/>
+                    <circle cx="44" cy="44" r="18"/>
+                    <path d="M63 63l22 22"/>
+                    <path d="M36 38h16M36 46h10"/>
+                </svg>
             </div>
 
             <div class="f-card c4">
@@ -477,6 +517,11 @@
                     <p class="f-desc">Diskusi di kolom komentar atau hubungi langsung lewat chat pribadi.</p>
                 </div>
                 <span class="f-status">Terhubung</span>
+                <svg class="card-sketch" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 24h52a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10H36L20 80V66h-4a10 10 0 0 1-10-10V34a10 10 0 0 1 10-10z" stroke-dasharray="4 3"/>
+                    <path d="M26 42h30M26 52h20"/>
+                    <path d="M84 56h4a6 6 0 0 1 6 6v14l-12-8h-8"/>
+                </svg>
             </div>
 
             <div class="f-card c5">
@@ -487,6 +532,10 @@
                     <p class="f-desc">Simpan postingan penting dan beri rating keakuratan laporan.</p>
                 </div>
                 <span class="f-status">Tersedia</span>
+                <svg class="card-sketch" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M26 16h48v68L50 66 26 84z" stroke-dasharray="4 3"/>
+                    <path d="M50 30l4 8 9 1-6.5 6 1.5 9-8-4.5-8 4.5 1.5-9-6.5-6 9-1z"/>
+                </svg>
             </div>
         </section>
 
@@ -500,16 +549,33 @@
                     <span class="step-num">1</span>
                     <h3>Masuk atau Daftar</h3>
                     <p>Masuk dengan akunmu atau Google untuk mulai membuat laporan dan berinteraksi.</p>
+                    <svg class="card-sketch" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="44" cy="34" r="14" stroke-dasharray="4 3"/>
+                        <path d="M18 80c0-14 12-22 26-22s26 8 26 22"/>
+                        <path d="M72 36l6 6 12-12"/>
+                    </svg>
                 </div>
                 <div class="step-card step-2">
                     <span class="step-num">2</span>
                     <h3>Buat Laporan & Pin Lokasi</h3>
                     <p>Unggah foto barang, tulis deskripsi singkat, lalu tandai titik lokasi di peta.</p>
+                    <svg class="card-sketch" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="18" y="18" width="52" height="66" rx="8" stroke-dasharray="4 3"/>
+                        <path d="M30 34h28M30 46h28M30 58h18"/>
+                        <circle cx="72" cy="68" r="14"/>
+                        <path d="M72 62v12M66 68h12"/>
+                    </svg>
                 </div>
                 <div class="step-card step-3">
                     <span class="step-num">3</span>
                     <h3>Terhubung Secara Real-Time</h3>
                     <p>Diskusikan lewat komentar atau hubungi langsung pemilik barang melalui chat.</p>
+                    <svg class="card-sketch" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="30" cy="40" r="12"/>
+                        <circle cx="70" cy="60" r="12"/>
+                        <path d="M40 46l20 8" stroke-dasharray="3 3"/>
+                        <path d="M22 22c14-10 38-8 52 4" stroke-dasharray="4 3"/>
+                    </svg>
                 </div>
             </div>
         </section>
@@ -555,7 +621,7 @@
             width: 44px;
             height: 44px;
             border-radius: 50%;
-            border: 1px solid #D0E3FF;
+            border: 1.6px solid #111827;
             background: #FFFFFF;
             color: #334EAC;
             display: grid;

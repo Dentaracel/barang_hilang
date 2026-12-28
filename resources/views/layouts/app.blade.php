@@ -323,6 +323,75 @@
             .adm-main { margin-left: 0 !important; }
         }
     </style>
+    @else
+    <style>
+        .glass,
+        .hm-card,
+        .pf-hero,
+        .pf-card,
+        .pf-stat,
+        .pf-tabs,
+        .pf-panel,
+        .pf-post,
+        .cs-shell,
+        .notif-panel,
+        .post-box,
+        .post-detail-modal,
+        .corner-profile,
+        .bottom-nav,
+        .tb-icon-btn,
+        .back-btn,
+        .hm-search,
+        .hm-filter,
+        .tab,
+        .chat-item,
+        .chat-search,
+        .chat-empty,
+        .chat-room-wrap,
+        .chat-back-btn,
+        .sv-card,
+        .sv-filter,
+        .sv-empty {
+            border-color: #111827 !important;
+            border-width: 1.6px !important;
+        }
+        .glass,
+        .hm-card,
+        .pf-hero,
+        .pf-card,
+        .pf-stat,
+        .pf-panel,
+        .pf-post,
+        .cs-shell,
+        .notif-panel,
+        .post-box,
+        .post-detail-modal,
+        .chat-item,
+        .chat-empty,
+        .chat-room-wrap,
+        .sv-card,
+        .sv-empty {
+            box-shadow: 4px 5px 0 rgb(17 24 39 / 0.09), 0 12px 28px rgb(8 31 92 / 0.06) !important;
+        }
+        .input,
+        .cs-compose input,
+        .cs-m-input,
+        .cs-m-textarea {
+            border-color: #111827 !important;
+        }
+        .btn,
+        .nav-center,
+        .cs-send,
+        .cs-m-submit,
+        .hm-search button {
+            border: 1.6px solid #111827 !important;
+        }
+        .hm-filter.active,
+        .pf-tab.active,
+        .cs-tab-btn.active {
+            border-color: #111827 !important;
+        }
+    </style>
     @endif
 </head>
 <body style="position:relative;isolation:isolate;">

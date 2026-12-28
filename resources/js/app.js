@@ -37,6 +37,14 @@ window.addEventListener('pageshow', () => {
   };
 
   document.addEventListener('click', (e) => {
+    const tab = e.target.closest('.pf-tab');
+    if (tab && tab.dataset.t) {
+      document.querySelectorAll('.pf-tab, .pf-panel').forEach((el) => el.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('t-' + tab.dataset.t)?.classList.add('active');
+      return;
+    }
+
     const toggle = e.target.closest('#navToggle');
     const nav = document.getElementById('bottomNav');
     if (!nav) return;

@@ -233,7 +233,7 @@
 </div>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
+  (() => {
     const searchInput = document.getElementById('chatSearchInput');
     const chatList = document.getElementById('chatList');
 
@@ -306,6 +306,6 @@
           chatList.prepend(existing);
         });
     }
-  });
+  })();
 </script>
 @endsection

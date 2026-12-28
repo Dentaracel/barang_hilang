@@ -273,8 +273,8 @@
   </div>
 
   <div class="pf-tabs">
-    <button class="pf-tab active" data-t="a">Kehilangan</button>
-    <button class="pf-tab" data-t="b">Ditemukan</button>
+    <button type="button" class="pf-tab active" data-t="a">Kehilangan</button>
+    <button type="button" class="pf-tab" data-t="b">Ditemukan</button>
   </div>
 
   <div class="glass pf-panel active" id="t-a">
@@ -395,11 +395,7 @@
 </div>
 
 <script>
-  document.querySelectorAll('.pf-tab').forEach(t => t.addEventListener('click', () => {
-    document.querySelectorAll('.pf-tab, .pf-panel').forEach(e => e.classList.remove('active'));
-    t.classList.add('active');
-    document.getElementById('t-' + t.dataset.t).classList.add('active');
-  }));
+  // .pf-tab handled globally via event delegation in resources/js/app.js
 
   const lb = document.getElementById('imgLightbox');
   const lbImg = document.getElementById('lightboxImg');
