@@ -51,12 +51,21 @@ class PostingController extends Controller
 
         $data = $request->validate([
             'deskripsi' => ['required', 'string', 'max:3000'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
 
-        $post->update([
+        $updateData = [
             'deskripsi' => $data['deskripsi'],
             'is_edited' => true,
-        ]);
+        ];
+
+        if (isset($data['latitude']) && isset($data['longitude'])) {
+            $updateData['latitude'] = $data['latitude'];
+            $updateData['longitude'] = $data['longitude'];
+        }
+
+        $post->update($updateData);
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -65,11 +74,13 @@ class PostingController extends Controller
                     'id' => $post->id,
                     'deskripsi' => $post->deskripsi,
                     'is_edited' => true,
+                    'latitude' => $post->latitude,
+                    'longitude' => $post->longitude,
                 ],
             ]);
         }
 
-        return back()->with('status', 'Deskripsi berhasil diperbarui.');
+        return back()->with('status', 'Postingan berhasil diperbarui.');
     }
 
     public function destroy(Request $request, Post $post)

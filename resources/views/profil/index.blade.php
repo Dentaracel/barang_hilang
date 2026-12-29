@@ -748,6 +748,37 @@
     lbDragging = false;
   });
 
+  document.querySelectorAll('.js-desc-text').forEach(desc => {
+    const toggle = desc.nextElementSibling;
+    if (!toggle) return;
+    if (desc.scrollHeight > desc.clientHeight) {
+      toggle.style.display = 'block';
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('js-desc-toggle')) {
+      e.stopPropagation();
+      const toggle = e.target;
+      const postCard = toggle.closest('.pf-post');
+      const postIdMatch = postCard?.querySelector('img')?.dataset.postId?.match(/\d+/);
+      const postId = postIdMatch?.[0];
+      if (postId) {
+        const currentUrl = window.location.pathname;
+        window.location.href = `/beranda?open_post=${postId}&view=details&back=${encodeURIComponent(currentUrl)}`;
+      }
+    }
+    
+    if (e.target.classList.contains('js-open-edit-post')) {
+      e.stopPropagation();
+      const postId = e.target.dataset.postId;
+      if (postId) {
+        const currentUrl = window.location.pathname;
+        window.location.href = `/beranda?open_post=${postId}&edit=true&back=${encodeURIComponent(currentUrl)}`;
+      }
+    }
+  });
+
   const delModal = document.getElementById('deletePostModal');
   let targetDeleteForm = null;
   const openDel = (form) => {

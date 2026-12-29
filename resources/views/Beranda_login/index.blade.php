@@ -174,7 +174,6 @@
   .hm-body:first-of-type { padding: 0; border-top: 1px solid var(--line); }
    .hm-title { margin: 0 0 .3rem; font-size: 1.05rem; font-weight: 700; color: var(--text); }
   .hm-desc { margin: 0; color: var(--text); font-size: .95rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
-  .hm-desc.expanded { display: block; -webkit-line-clamp: unset; white-space: pre-wrap; }
   .hm-meta {
     display: flex; flex-wrap: wrap; gap: .45rem .85rem;
     font-size: .8rem; color: var(--muted); align-items: center;
@@ -350,6 +349,25 @@
     border-radius: 4px;
   }
 
+  .pdm-toggle-view {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(0, 0, 0, 0.6);
+    border: 0;
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    z-index: 10001;
+    white-space: nowrap;
+  }
+
+  .pdm-toggle-view:hover {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
   .pdm-close {
     position: fixed;
     top: 1rem;
@@ -371,6 +389,66 @@
 
   .pdm-close:hover {
     opacity: 0.6;
+  }
+
+  .pdm-details-view {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.2rem;
+    display: none;
+  }
+
+  .pdm-details-view::-webkit-scrollbar {
+    width: 0;
+    display: none;
+  }
+
+  .pdm-details-view {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .pdm-details-view.show {
+    display: block;
+  }
+
+  .pdm-details-view.show ~ .pdm-comments-expanded,
+  .pdm-details-view.show ~ .pdm-comment-input-wrapper {
+    display: none !important;
+  }
+
+  .pdm-details-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.8rem;
+  }
+
+  .pdm-details-desc {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 0.8rem;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+  }
+
+  .pdm-details-location {
+    font-size: 0.9rem;
+    color: var(--text);
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .pdm-details-rating {
+    font-size: 0.95rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
   }
 
   .pdm-body {
@@ -1092,23 +1170,25 @@
         @endif
 
         <div class="hm-body" data-post-id="{{ $p->id }}">
-          <div class="hm-badge-row">
-            <span class="hm-badge {{ $p->jenis }}" style="flex:none; font-size:.75rem; padding:.2rem .5rem; border-radius:6px; display:inline-block;">{{ $p->jenis === 'ditemukan' ? 'Barang Temuan' : 'Barang Hilang' }}</span>
-            <div style="display:flex; align-items:center; gap:.25rem;">
-              <button type="button" class="hm-comment-btn js-open-comments" data-post-id="{{ $p->id }}" title="Komentar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
-                <span>{{ $p->comments()->count() }}</span>
-              </button>
-              @php $isSaved = \Illuminate\Support\Facades\DB::table('saved_posts')->where('user_id', auth()->id())->where('post_id', $p->id)->exists(); @endphp
-              <button type="button" class="hm-comment-btn js-save-post {{ $isSaved ? 'saved' : '' }}" data-post-id="{{ $p->id }}" title="Simpan postingan" style="{{ $isSaved ? 'color:var(--accent);' : '' }}">
-                <svg viewBox="0 0 24 24" fill="{{ $isSaved ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px; height:20px;"><path d="M6 4h12v16l-6-4-6 4V4z"/></svg>
-              </button>
+          <div class="hm-body-clickable">
+            <div class="hm-badge-row">
+              <span class="hm-badge {{ $p->jenis }}" style="flex:none; font-size:.75rem; padding:.2rem .5rem; border-radius:6px; display:inline-block;">{{ $p->jenis === 'ditemukan' ? 'Barang Temuan' : 'Barang Hilang' }}</span>
+              <div style="display:flex; align-items:center; gap:.25rem;">
+                <button type="button" class="hm-comment-btn js-open-comments" data-post-id="{{ $p->id }}" title="Komentar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+                  <span>{{ $p->comments()->count() }}</span>
+                </button>
+                @php $isSaved = \Illuminate\Support\Facades\DB::table('saved_posts')->where('user_id', auth()->id())->where('post_id', $p->id)->exists(); @endphp
+                <button type="button" class="hm-comment-btn js-save-post {{ $isSaved ? 'saved' : '' }}" data-post-id="{{ $p->id }}" title="Simpan postingan" style="{{ $isSaved ? 'color:var(--accent);' : '' }}">
+                  <svg viewBox="0 0 24 24" fill="{{ $isSaved ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px; height:20px;"><path d="M6 4h12v16l-6-4-6 4V4z"/></svg>
+                </button>
+              </div>
             </div>
-          </div>
-          <h3 class="hm-title">{{ $p->judul }}</h3>
-          <div style="position:relative;">
-            <p class="hm-desc js-desc-text">{{ $p->deskripsi }}@if($p->is_edited)<span style="font-size:.7rem; color:var(--muted); margin-left:4px;">(edited)</span>@endif</p>
-            <span class="js-desc-toggle" style="display:none; color:var(--accent); cursor:pointer; font-size:.88rem; font-weight:600; margin-top:.3rem;">see more</span>
+            <h3 class="hm-title">{{ $p->judul }}</h3>
+            <div style="position:relative;">
+              <p class="hm-desc js-desc-text">{{ $p->deskripsi }}@if($p->is_edited)<span style="font-size:.7rem; color:var(--muted); margin-left:4px;">(edited)</span>@endif</p>
+              <span class="js-desc-toggle" style="display:none; color:var(--accent); cursor:pointer; font-size:.88rem; font-weight:600; margin-top:.3rem;">see more</span>
+            </div>
           </div>
           <div class="hm-meta">
             @if ($p->lokasi_nama)<span style="display:inline-flex; align-items:center; gap:.3rem;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Lokasi: {{ $p->lokasi_nama }}</span>@endif
@@ -1156,6 +1236,7 @@
         <div class="pdm-zone right" data-action="next"></div>
       </div>
       <div class="pdm-dots" id="pdmDots"></div>
+      <button type="button" class="pdm-toggle-view" id="pdmToggleView">Lihat Komentar</button>
       <button type="button" class="pdm-close" id="closePdm" aria-label="Tutup">✕</button>
     </div>
     <div class="pdm-right">
@@ -1172,6 +1253,17 @@
           </button>
           <div class="pdm-dropdown" id="pdmDropdown"></div>
         </div>
+      </div>
+
+      <div class="pdm-details-view" id="pdmDetailsView">
+        <h2 class="pdm-details-title" id="pdmDetailsTitle"></h2>
+        <p class="pdm-details-desc" id="pdmDetailsDesc"></p>
+        <div class="pdm-details-location" id="pdmDetailsLocation"></div>
+        <div id="pdmDetailsMapContainer" style="display:none; margin-top:1rem;">
+          <div id="pdmDetailsMap" style="width:100%; height:250px; border-radius:12px; overflow:hidden;"></div>
+          <a id="pdmDetailsGoogleMapsLink" target="_blank" rel="noopener" style="display:inline-block; margin-top:.5rem; color:var(--accent); font-weight:600; font-size:.9rem; text-decoration:none;">Buka di Google Maps →</a>
+        </div>
+        <div class="pdm-details-rating" id="pdmDetailsRating" style="margin-top:1rem;"></div>
       </div>
 
       <div class="pdm-body" style="display:none;">
@@ -1230,8 +1322,8 @@
   </div>
 </div>
 
-<div class="post-detail-overlay" id="mapOverlay" aria-hidden="true">
-  <div class="map-modal">
+<div class="post-detail-overlay" id="mapOverlay" aria-hidden="true" style="z-index:310;pointer-events:none;">
+  <div class="map-modal" style="pointer-events:auto;">
     <div class="map-modal-header">
       <h3>Lokasi</h3>
       <button type="button" class="map-modal-close" id="closeMapOverlay" aria-label="Tutup">✕</button>
@@ -1245,6 +1337,7 @@
 
 <script>
   (() => {
+    console.log('IIFE started');
     const carousels = new Map();
 
     document.querySelectorAll('.img-carousel').forEach(carousel => {
@@ -1459,7 +1552,13 @@
       const userAvatarBg = avatarEl?.style.background || '';
       const userInitial = avatarEl?.textContent?.trim() || '';
 
-      postDataMap.set(postId, { judul, deskripsi, lokasi, images, jenis, isOwner, userId, username, latitude, longitude, userName, userSub, userAvatarBg, userInitial });
+      const ratingWrap = card.querySelector('.hm-rating');
+      const ratingText = ratingWrap?.querySelector('.js-rating-text')?.textContent?.trim() || '';
+      const ratingAvg = ratingText.split('★')[0]?.trim() || 'N/A';
+      const ratingCount = ratingText.match(/\((\d+)\)/)?.[1] || '0';
+      const userRating = Array.from(ratingWrap?.querySelectorAll('.js-rate-star') || []).filter(s => s.style.color === 'rgb(245, 158, 11)').length;
+
+      postDataMap.set(postId, { judul, deskripsi, lokasi, images, jenis, isOwner, userId, username, latitude, longitude, userName, userSub, userAvatarBg, userInitial, rating_avg: ratingAvg, rating_count: ratingCount, user_rating: userRating });
     });
 
     document.querySelectorAll('.js-rate-star').forEach(btn => {
@@ -1513,16 +1612,6 @@
       });
     });
 
-    document.querySelectorAll('.js-open-comments').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openPostDetail(btn.dataset.postId);
-        setTimeout(() => {
-          document.getElementById('pdmComments')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 120);
-      });
-    });
-
     document.querySelectorAll('.hm-menu-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1572,20 +1661,36 @@
       const card = document.querySelector(`.hm-card[data-user-id] .hm-menu[data-post-id="${postId}"]`)?.closest('.hm-card');
       const descEl = card?.querySelector('.js-desc-text');
       const currentDesc = descEl?.textContent || '';
+      const mapBtn = card?.querySelector('.js-view-map');
+      const currentLat = mapBtn?.dataset.lat || '';
+      const currentLng = mapBtn?.dataset.lng || '';
+      
       pendingEditPostId = postId;
       document.getElementById('editPostInput').value = currentDesc;
+      document.getElementById('editPostLat').value = currentLat;
+      document.getElementById('editPostLng').value = currentLng;
       document.getElementById('editPostModal').classList.add('show');
       document.getElementById('editPostModal').setAttribute('aria-hidden', 'false');
     };
 
     const hideEditPostModal = () => {
+      console.log('hideEditPostModal called');
       pendingEditPostId = null;
-      document.getElementById('editPostModal').classList.remove('show');
-      document.getElementById('editPostModal').setAttribute('aria-hidden', 'true');
+      const modal = document.getElementById('editPostModal');
+      console.log('Modal element:', modal);
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+      console.log('Modal classes after:', modal.className);
     };
 
-    const updatePostDeskripsi = async (postId, deskripsi) => {
+    const updatePostDeskripsi = async (postId, deskripsi, latitude, longitude) => {
       try {
+        const payload = { deskripsi };
+        if (latitude && longitude) {
+          payload.latitude = parseFloat(latitude);
+          payload.longitude = parseFloat(longitude);
+        }
+        
         const response = await fetch(`/posting/${postId}`, {
           method: 'PUT',
           headers: {
@@ -1593,7 +1698,7 @@
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
             'Accept': 'application/json',
           },
-          body: JSON.stringify({ deskripsi }),
+          body: JSON.stringify(payload),
         });
 
         const data = await response.json();
@@ -1602,22 +1707,82 @@
         }
       } catch (error) {
         console.error('Error updating post:', error);
-        showToast('Gagal mengedit deskripsi postingan');
+        showToast('Gagal mengedit postingan');
       }
     };
 
-    document.getElementById('cancelEditPost')?.addEventListener('click', hideEditPostModal);
+    document.getElementById('cancelEditPost')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideEditPostModal();
+    });
     document.getElementById('editPostModal')?.addEventListener('click', (e) => {
       if (e.target.id === 'editPostModal') hideEditPostModal();
     });
+    
+    document.getElementById('useCurrentLocation')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const btn = document.getElementById('useCurrentLocation');
+      if (!navigator.geolocation) {
+        showToast('Geolocation tidak didukung di browser ini');
+        return;
+      }
+      
+      btn.textContent = '⏳ Mendapatkan lokasi...';
+      btn.disabled = true;
+      
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          document.getElementById('editPostLat').value = position.coords.latitude.toFixed(6);
+          document.getElementById('editPostLng').value = position.coords.longitude.toFixed(6);
+          btn.textContent = '📍 Gunakan Lokasi Saat Ini';
+          btn.disabled = false;
+          showToast('Lokasi berhasil didapatkan');
+        },
+        (error) => {
+          btn.textContent = '📍 Gunakan Lokasi Saat Ini';
+          btn.disabled = false;
+          if (error.code === error.PERMISSION_DENIED) {
+            showToast('Izin akses lokasi ditolak');
+          } else if (error.code === error.POSITION_UNAVAILABLE) {
+            showToast('Lokasi tidak tersedia');
+          } else {
+            showToast('Gagal mendapatkan lokasi');
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    });
+    
     document.getElementById('confirmEditPost')?.addEventListener('click', async () => {
       if (!pendingEditPostId) return;
       const desc = document.getElementById('editPostInput').value.trim();
+      const lat = document.getElementById('editPostLat').value.trim();
+      const lng = document.getElementById('editPostLng').value.trim();
+      
       if (!desc) {
         showToast('Deskripsi tidak boleh kosong');
         return;
       }
-      await updatePostDeskripsi(pendingEditPostId, desc);
+      
+      if ((lat && !lng) || (!lat && lng)) {
+        showToast('Latitude dan Longitude harus diisi keduanya atau kosongkan keduanya');
+        return;
+      }
+      
+      if (lat && lng) {
+        const latNum = parseFloat(lat);
+        const lngNum = parseFloat(lng);
+        if (isNaN(latNum) || isNaN(lngNum)) {
+          showToast('Format koordinat tidak valid');
+          return;
+        }
+        if (latNum < -90 || latNum > 90 || lngNum < -180 || lngNum > 180) {
+          showToast('Koordinat diluar jangkauan yang valid');
+          return;
+        }
+      }
+      
+      await updatePostDeskripsi(pendingEditPostId, desc, lat, lng);
       hideEditPostModal();
     });
 
@@ -1691,6 +1856,10 @@
     const pdmDropdown = document.getElementById('pdmDropdown');
     const pdmInfo = document.querySelector('.pdm-info');
     const closePdm = document.getElementById('closePdm');
+    const pdmToggleView = document.getElementById('pdmToggleView');
+    const pdmDetailsView = document.getElementById('pdmDetailsView');
+    const pdmCommentsExpanded = document.getElementById('pdmCommentsExpanded');
+    const pdmCommentInputWrapper = document.querySelector('.pdm-comment-input-wrapper');
     
     let pdCurrentIndex = 0;
     let pdStartX = 0;
@@ -1709,7 +1878,48 @@
       updatePdCarousel();
     };
 
-    const openPostDetail = (postId) => {
+    const resetPdmView = () => {
+      pdModal.classList.remove('expanded');
+      pdmDetailsView.classList.remove('show');
+      pdmCommentsExpanded.style.display = '';
+      pdmCommentInputWrapper.style.display = '';
+      pdmToggleView.textContent = 'Lihat Komentar';
+    };
+
+    pdmToggleView.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isExpanded = pdModal.classList.contains('expanded');
+      const isShowingDetails = pdmDetailsView.classList.contains('show');
+
+      if (!isExpanded && !isShowingDetails) {
+        // Show comments
+        pdModal.classList.add('expanded');
+        pdmDetailsView.classList.remove('show');
+        pdmCommentsExpanded.style.display = '';
+        pdmCommentInputWrapper.style.display = '';
+        pdmToggleView.textContent = 'Lihat Deskripsi';
+      } else if (isExpanded && !isShowingDetails) {
+        // Switch to details
+        pdModal.classList.remove('expanded');
+        pdmDetailsView.classList.add('show');
+        pdmCommentsExpanded.style.display = 'none';
+        pdmCommentInputWrapper.style.display = 'none';
+        pdmToggleView.textContent = 'Lihat Komentar';
+        setTimeout(() => {
+          const pdmDetailsMap = document.getElementById('pdmDetailsMap');
+          if (pdmDetailsMap?._leaflet_map) pdmDetailsMap._leaflet_map.invalidateSize();
+        }, 100);
+      } else {
+        // Back to comments
+        pdmDetailsView.classList.remove('show');
+        pdmCommentsExpanded.style.display = '';
+        pdmCommentInputWrapper.style.display = '';
+        pdModal.classList.add('expanded');
+        pdmToggleView.textContent = 'Lihat Deskripsi';
+      }
+    });
+
+    const openPostDetail = (postId, forceComments = false) => {
       currentPostId = postId;
       const data = postDataMap.get(postId);
       if (!data) return;
@@ -1719,6 +1929,15 @@
       pdmTrack.style.transform = 'translateX(0)';
       pdCurrentIndex = 0;
       pdImages = data.images;
+      resetPdmView();
+
+      if (forceComments) {
+        pdModal.classList.add('expanded');
+        pdmDetailsView.classList.remove('show');
+        pdmCommentsExpanded.style.display = '';
+        pdmCommentInputWrapper.style.display = '';
+        pdmToggleView.textContent = 'Lihat Deskripsi';
+      }
 
       data.images.forEach((img) => {
         const imgEl = document.createElement('img');
@@ -1819,15 +2038,110 @@
          } else {
            pdmMap._leaflet_map.setView([data.latitude, data.longitude], 15);
          }
-         setTimeout(() => pdmMap._leaflet_map.invalidateSize(), 100);
-       } else {
-         pdmMapContainer.style.display = 'none';
-       }
+        setTimeout(() => pdmMap._leaflet_map.invalidateSize(), 100);
+        } else {
+          pdmMapContainer.style.display = 'none';
+        }
 
-       pdOverlay.classList.add('show');
-       pdOverlay.setAttribute('aria-hidden', 'false');
-       document.documentElement.style.overflow = 'hidden';
-       document.body.style.overflow = 'hidden';
+        // Update details view
+        document.getElementById('pdmDetailsTitle').textContent = data.judul;
+        document.getElementById('pdmDetailsDesc').textContent = data.deskripsi;
+        document.getElementById('pdmDetailsLocation').innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${data.lokasi || 'Lokasi tidak tersedia'}`;
+        
+        console.log('Rating debug - isOwner:', data.isOwner, 'userId:', data.userId, 'authId:', '{{ auth()->id() }}');
+        const detailsRating = document.getElementById('pdmDetailsRating');
+        const ratingNum = parseFloat(data.rating_avg) || 0;
+        const roundedRating = Math.round(ratingNum);
+        
+        let displayStarsHtml = '<div style="display:flex;gap:2px;">';
+        for (let i = 1; i <= 5; i++) {
+          const color = i <= roundedRating ? '#f59e0b' : '#cbd5e1';
+          displayStarsHtml += `<span style="font-size:1.2rem;color:${color};line-height:1;">★</span>`;
+        }
+        displayStarsHtml += '</div>';
+        
+        if (data.isOwner) {
+          detailsRating.innerHTML = `
+            <div style="font-size:.9rem;color:var(--muted);margin-bottom:.5rem;">Rating</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+              ${displayStarsHtml}
+              <span style="font-size:.95rem;color:var(--text);">${data.rating_avg} <span style="color:#f59e0b">★</span> (${data.rating_count})</span>
+            </div>`;
+        } else {
+          let interactiveStarsHtml = '<div style="font-size:.9rem;color:var(--muted);margin-bottom:.5rem;">Beri Rating</div><div style="display:flex;align-items:center;justify-content:space-between;width:100%;"><div style="display:flex;gap:2px;">';
+          for (let i = 1; i <= 5; i++) {
+            const color = i <= data.user_rating ? '#f59e0b' : '#cbd5e1';
+            interactiveStarsHtml += `<button type="button" class="js-pdm-rate-star" data-star="${i}" style="background:none;border:0;padding:0;cursor:pointer;font-size:1.2rem;color:${color};line-height:1;">★</button>`;
+          }
+          interactiveStarsHtml += `</div></div><div style="display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:.5rem;">${displayStarsHtml}<span class="pdm-rating-text" style="font-size:.95rem;color:var(--text);">${data.rating_avg} <span style="color:#f59e0b">★</span> (${data.rating_count})</span></div>`;
+          detailsRating.innerHTML = interactiveStarsHtml;
+
+          detailsRating.querySelectorAll('.js-pdm-rate-star').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const rating = Number(btn.dataset.star);
+              const res = await fetch(`/posting/${postId}/rating`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                  'Accept': 'application/json'
+                },
+                body: JSON.stringify({ rating })
+              });
+              if (!res.ok) return;
+              const result = await res.json();
+              detailsRating.querySelectorAll('.js-pdm-rate-star').forEach(s => {
+                s.style.color = Number(s.dataset.star) <= result.user_rating ? '#f59e0b' : '#cbd5e1';
+              });
+              detailsRating.querySelector('.pdm-rating-text').innerHTML = `${result.avg} <span style="color:#f59e0b">★</span> (${result.count})`;
+              
+              const roundedNew = Math.round(parseFloat(result.avg) || 0);
+              const displayStars = detailsRating.querySelectorAll('div:last-child > div:first-child span');
+              displayStars.forEach((star, idx) => {
+                star.style.color = (idx + 1) <= roundedNew ? '#f59e0b' : '#cbd5e1';
+              });
+              
+              const mapData = postDataMap.get(postId);
+              if (mapData) {
+                mapData.rating_avg = result.avg;
+                mapData.rating_count = result.count;
+                mapData.user_rating = result.user_rating;
+              }
+            });
+          });
+        }
+
+        const pdmDetailsMapContainer = document.getElementById('pdmDetailsMapContainer');
+        const pdmDetailsMap = document.getElementById('pdmDetailsMap');
+        const pdmDetailsGoogleMapsLink = document.getElementById('pdmDetailsGoogleMapsLink');
+        console.log('Details map - lat:', data.latitude, 'lng:', data.longitude);
+        if (data.latitude && data.longitude) {
+          pdmDetailsMapContainer.style.display = 'block';
+          pdmDetailsGoogleMapsLink.href = `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
+          if (!pdmDetailsMap._leaflet_id) {
+            const detailsMap = L.map(pdmDetailsMap).setView([data.latitude, data.longitude], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '© OpenStreetMap'
+            }).addTo(detailsMap);
+            L.marker([data.latitude, data.longitude]).addTo(detailsMap);
+            pdmDetailsMap._leaflet_map = detailsMap;
+            console.log('Details map created');
+          } else {
+            pdmDetailsMap._leaflet_map.setView([data.latitude, data.longitude], 15);
+            console.log('Details map updated');
+          }
+          setTimeout(() => {
+            if (pdmDetailsMap._leaflet_map) pdmDetailsMap._leaflet_map.invalidateSize();
+          }, 100);
+        } else {
+          pdmDetailsMapContainer.style.display = 'none';
+          console.log('No lat/lng, hiding details map');
+        }
+
+        pdOverlay.classList.add('show');
+        pdOverlay.setAttribute('aria-hidden', 'false');
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
        
         pdmZones.querySelectorAll('.pdm-zone').forEach(zone => {
           zone.addEventListener('click', (e) => {
@@ -1851,11 +2165,27 @@
            pdIsDragging = true;
          });
        });
-       
-       fetchComments(postId);
-     };
+        
+        fetchComments(postId);
+      };
 
-    pdmTrack.addEventListener('touchmove', (e) => {
+      console.log('About to export openPostDetail');
+      window.openPostDetail = (postId, forceComments = false) => {
+          openPostDetail(postId, forceComments);
+      };
+      console.log('openPostDetail exported successfully');
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.js-open-comments');
+        if (btn) {
+          console.log('Comment button clicked, postId:', btn.dataset.postId);
+          e.stopPropagation();
+          e.preventDefault();
+          openPostDetail(btn.dataset.postId, true);
+        }
+      });
+
+     pdmTrack.addEventListener('touchmove', (e) => {
       if (!pdIsDragging) return;
       const currentX = e.touches[0].clientX;
       const diff = pdStartX - currentX;
@@ -1905,13 +2235,23 @@
      });
 
       const closePdDetail = () => {
-        if (new URLSearchParams(window.location.search).get('from') === 'admin_laporan') {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('from') === 'admin_laporan') {
           window.location.href = '{{ route('admin.laporan', ['tab' => 'postingan']) }}';
+          return;
+        }
+        const backUrl = urlParams.get('back');
+        if (backUrl) {
+          window.location.href = backUrl;
           return;
         }
         pdOverlay.classList.remove('show');
         pdOverlay.setAttribute('aria-hidden', 'true');
         pdModal.classList.remove('expanded');
+        pdmDetailsView.classList.remove('show');
+        pdmCommentsExpanded.style.display = '';
+        pdmCommentInputWrapper.style.display = '';
+        pdmToggleView.textContent = 'Lihat Komentar';
         document.documentElement.style.overflow = '';
         document.body.style.overflow = '';
       };
@@ -1947,10 +2287,11 @@
 
     const openMapOverlay = (lat, lng, label) => {
       const cleanLabel = label.replace(/📍\s*/, '');
+      const pdOverlay = document.getElementById('postDetailOverlay');
+      if (pdOverlay) pdOverlay.style.display = 'none';
+      
       mapOverlay.classList.add('show');
       mapOverlay.setAttribute('aria-hidden', 'false');
-      document.documentElement.style.overflow = 'hidden';
-      document.body.style.overflow = 'hidden';
       
       document.querySelector('#mapOverlay h3').textContent = cleanLabel;
       document.getElementById('googleMapsLink').href = `https://www.google.com/maps?q=${lat},${lng}`;
@@ -1971,8 +2312,10 @@
     const closeMapOverlayFn = () => {
       mapOverlay.classList.remove('show');
       mapOverlay.setAttribute('aria-hidden', 'true');
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
+      const pdOverlay = document.getElementById('postDetailOverlay');
+      if (pdOverlay && pdOverlay.classList.contains('show')) {
+        pdOverlay.style.display = '';
+      }
     };
 
     closeMapOverlay.addEventListener('click', closeMapOverlayFn);
@@ -2448,11 +2791,38 @@
       return div.innerHTML;
     };
 
+    const openPostDetailWithDetails = (postId) => {
+      const data = postDataMap.get(postId);
+      if (!data) return;
+      openPostDetail(postId, false);
+      setTimeout(() => {
+        pdModal.classList.remove('expanded');
+        pdmDetailsView.classList.add('show');
+        pdmCommentsExpanded.style.display = 'none';
+        pdmCommentInputWrapper.style.display = 'none';
+        pdmToggleView.textContent = 'Lihat Komentar';
+        const pdmDetailsMap = document.getElementById('pdmDetailsMap');
+        if (pdmDetailsMap?._leaflet_map) pdmDetailsMap._leaflet_map.invalidateSize();
+      }, 50);
+    };
+
     const authUserId = {{ auth()->id() ?? '0' }};
-    const openPostParam = new URLSearchParams(window.location.search).get('open_post');
+    const urlParams = new URLSearchParams(window.location.search);
+    const openPostParam = urlParams.get('open_post');
+    const viewParam = urlParams.get('view');
+    const editParam = urlParams.get('edit');
+    
     if (openPostParam && postDataMap.has(String(openPostParam))) {
-      openPostDetail(String(openPostParam));
-      document.getElementById('pdmCommentsExpanded')?.classList.add('show');
+      if (editParam === 'true') {
+        setTimeout(() => {
+          showEditPostModal(String(openPostParam));
+        }, 100);
+      } else if (viewParam === 'details') {
+        openPostDetailWithDetails(String(openPostParam));
+      } else {
+        openPostDetail(String(openPostParam));
+        document.getElementById('pdmCommentsExpanded')?.classList.add('show');
+      }
     }
 
     // Check desc overflow and show toggle
@@ -2467,26 +2837,60 @@
     // Toggle desc expand
     document.addEventListener('click', (e) => {
       if (e.target.classList.contains('js-desc-toggle')) {
+        e.stopPropagation();
         const toggle = e.target;
-        const desc = toggle.previousElementSibling;
-        if (desc.classList.contains('expanded')) {
-          desc.classList.remove('expanded');
-          toggle.textContent = 'see more';
-        } else {
-          desc.classList.add('expanded');
-          toggle.textContent = 'see less';
+        const card = toggle.closest('.hm-card');
+        const postId = card?.querySelector('.hm-body')?.dataset.postId;
+        if (postId && window.openPostDetail) {
+          openPostDetailWithDetails(postId);
         }
       }
     });
   })();
 </script>
-<script>
+ <script>
+  // Fallback definition in case the main IIFE hasn't executed
+  if (typeof window.openPostDetail !== 'function') {
+    window.openPostDetail = (postId, forceComments = false) => {
+      console.warn('openPostDetail not loaded yet');
+    };
+  }
+
   document.addEventListener('click', async (e) => {
-    const trigger = e.target.closest('.js-open-comments, .hm-see-more, .hm-body');
+    const trigger = e.target.closest('.js-open-comments, .hm-see-more, .hm-body-clickable');
     if (!trigger) return;
-    const body = trigger.classList.contains('hm-body') ? trigger : trigger.closest('.hm-body');
+    const body = trigger.closest('.hm-body');
+    const isCommentBtn = trigger.classList.contains('js-open-comments');
     const postId = trigger.dataset?.postId || body?.dataset?.postId;
     if (!postId) return;
+
+    if (isCommentBtn) {
+      window.openPostDetail(postId, true);
+    } else if (trigger.classList.contains('hm-body-clickable')) {
+      if (typeof openPostDetailWithDetails === 'function') {
+        openPostDetailWithDetails(postId);
+      } else {
+        window.openPostDetail(postId, false);
+        setTimeout(() => {
+          const pdModal = document.getElementById('postDetailModal');
+          const pdmDetailsView = document.getElementById('pdmDetailsView');
+          const pdmCommentsExpanded = document.getElementById('pdmCommentsExpanded');
+          const pdmCommentInputWrapper = document.querySelector('.pdm-comment-input-wrapper');
+          const pdmToggleView = document.getElementById('pdmToggleView');
+          if (pdModal && pdmDetailsView) {
+            pdModal.classList.remove('expanded');
+            pdmDetailsView.classList.add('show');
+            if (pdmCommentsExpanded) pdmCommentsExpanded.style.display = 'none';
+            if (pdmCommentInputWrapper) pdmCommentInputWrapper.style.display = 'none';
+            if (pdmToggleView) pdmToggleView.textContent = 'Lihat Komentar';
+            const pdmDetailsMap = document.getElementById('pdmDetailsMap');
+            if (pdmDetailsMap?._leaflet_map) pdmDetailsMap._leaflet_map.invalidateSize();
+          }
+        }, 50);
+      }
+    } else {
+      window.openPostDetail(postId);
+    }
 
     setTimeout(async () => {
       const listEl = document.getElementById('pdmCommentsListExpanded');
@@ -2515,9 +2919,20 @@
 </script>
 
 <div class="confirm-overlay" id="editPostModal" aria-hidden="true">
-  <div class="confirm-box" style="text-align:left;">
-    <h2 style="margin-bottom:1rem;">Edit deskripsi</h2>
+  <div class="confirm-box" style="text-align:left; max-width:500px;">
+    <h2 style="margin-bottom:1rem;">Edit Postingan</h2>
     <textarea id="editPostInput" class="input" rows="4" style="width:100%; margin-bottom:1rem; resize:vertical;" placeholder="Tulis deskripsi..."></textarea>
+    <div style="margin-bottom:1rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem;">
+        <label style="font-weight:600; font-size:.9rem; color:var(--text);">Koordinat (opsional)</label>
+        <button type="button" id="useCurrentLocation" style="background:none; border:0; color:var(--accent); font-size:.8rem; font-weight:600; cursor:pointer; padding:.25rem .5rem;">📍 Gunakan Lokasi Saat Ini</button>
+      </div>
+      <div style="display:flex; gap:.5rem;">
+        <input type="text" id="editPostLat" class="input" placeholder="Latitude" style="flex:1; font-size:.9rem;">
+        <input type="text" id="editPostLng" class="input" placeholder="Longitude" style="flex:1; font-size:.9rem;">
+      </div>
+      <div style="margin-top:.5rem; font-size:.8rem; color:var(--muted);">Contoh: -6.2088, 106.8456</div>
+    </div>
     <div class="confirm-actions">
       <button type="button" class="confirm-back" id="cancelEditPost">Batal</button>
       <button type="button" class="confirm-delete" id="confirmEditPost" style="background:var(--aurora);">Simpan</button>
