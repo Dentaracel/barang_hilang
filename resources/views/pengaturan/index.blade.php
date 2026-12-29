@@ -246,12 +246,14 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeM(); });
   })();
 
+(() => {
   const closeD = () => document.body.classList.remove('menu-open');
-document.getElementById('openMenu').addEventListener('click', () => document.body.classList.add('menu-open'));
-document.getElementById('closeMenu').addEventListener('click', closeD);
+document.getElementById('openMenu')?.addEventListener('click', () => document.body.classList.add('menu-open'));
+document.getElementById('closeMenu')?.addEventListener('click', closeD);
 document.getElementById('drawerBg').addEventListener('click', closeD);
 document.querySelectorAll('[data-open-logout]').forEach(b =>
   b.addEventListener('click', () => { closeD(); modal.classList.add('show'); modal.setAttribute('aria-hidden', 'false'); }));
+})();
 </script>
 <div class="lg-overlay" id="deletePostModal" aria-hidden="true">
   <div class="glass lg-box">
@@ -265,6 +267,7 @@ document.querySelectorAll('[data-open-logout]').forEach(b =>
 </div>
 
 <script>
+(() => {
   const delModal = document.getElementById('deletePostModal');
   let targetDeleteForm = null;
   const openDel = (form) => { targetDeleteForm = form; delModal?.classList.add('show'); delModal?.setAttribute('aria-hidden', 'false'); };
@@ -274,6 +277,7 @@ document.querySelectorAll('[data-open-logout]').forEach(b =>
   document.getElementById('confirmDeletePost')?.addEventListener('click', () => targetDeleteForm?.submit());
   delModal?.addEventListener('click', (e) => { if (e.target === delModal) closeDel(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && delModal?.classList.contains('show')) closeDel(); });
+})();
 </script>
 <div class="lg-overlay" id="deleteAccountModal" aria-hidden="true">
   <div class="glass lg-box">
@@ -287,6 +291,7 @@ document.querySelectorAll('[data-open-logout]').forEach(b =>
 </div>
 
 <script>
+(() => {
   const delAccModal = document.getElementById('deleteAccountModal');
   const delAccForm = document.getElementById('deleteAccountForm');
   const openDelAcc = () => {
@@ -303,5 +308,6 @@ document.querySelectorAll('[data-open-logout]').forEach(b =>
   document.getElementById('confirmDeleteAccount')?.addEventListener('click', () => delAccForm?.submit());
   delAccModal?.addEventListener('click', (e) => { if (e.target === delAccModal) closeDelAcc(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && delAccModal?.classList.contains('show')) closeDelAcc(); });
+})();
 </script>
 @endsection

@@ -547,6 +547,7 @@
 </div>
 
 <script>
+(() => {
   // .pf-tab handled globally via event delegation in resources/js/app.js
   const modal = document.getElementById('logoutModal');
   if (modal) {
@@ -766,5 +767,6 @@
   document.getElementById('confirmDeletePost')?.addEventListener('click', () => targetDeleteForm?.submit());
   delModal?.addEventListener('click', (e) => { if (e.target === delModal) closeDel(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && delModal?.getAttribute('aria-hidden') === 'false') closeDel(); });
+})();
 </script>
 @endsection

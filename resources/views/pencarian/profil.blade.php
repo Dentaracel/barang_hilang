@@ -395,6 +395,7 @@
 </div>
 
 <script>
+(() => {
   // .pf-tab handled globally via event delegation in resources/js/app.js
 
   const lb = document.getElementById('imgLightbox');
@@ -585,5 +586,6 @@
     }
     lbDragging = false;
   });
+})();
 </script>
 @endsection
